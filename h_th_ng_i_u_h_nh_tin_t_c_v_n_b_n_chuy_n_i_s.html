@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Điều hành Tin tức &amp; Văn bản Chuyển đổi số</title>
+  <meta name="description" content="Cổng điều hành tự động tổng hợp tin tức chuyển đổi số và văn bản quy định kỹ thuật, công nghệ, tài chính từ Chính phủ, Văn phòng Trung ương, Bộ Công an, Bộ Khoa học và Công nghệ, Bộ Tư pháp, Bộ Tài chính." />
+
+  <!-- Thẻ Open Graph sạch cho Zalo, Facebook và trình xem trước liên kết -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="Hệ thống Điều hành Chuyển đổi số" />
+  <meta property="og:title" content="Hệ thống Điều hành Tin tức &amp; Văn bản Chuyển đổi số" />
+  <meta property="og:description" content="Theo dõi tin tức chuyển đổi số mới nhất và văn bản chỉ đạo, quy định kỹ thuật công nghệ, tài chính từ các cơ quan Trung ương và Bộ ngành." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            gov: {
+              50: '#f3f7fc',
+              100: '#e4edf9',
+              200: '#c3d7f2',
+              600: '#1e40af',
+              700: '#1d3a8a',
+              800: '#16295e',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#f4f7fb] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Dải định danh công vụ trên cùng -->
+  <div class="bg-gov-800 text-slate-100 text-xs border-b border-gov-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span class="font-medium tracking-wide truncate">TRUNG TÂM ĐIỀU HÀNH THÔNG TIN &amp; VĂN BẢN CHUYỂN ĐỔI SỐ</span>
+      </div>
+      <div class="flex items-center gap-3 text-slate-300 shrink-0 whitespace-nowrap">
+        <span>Đồng bộ dữ liệu: <strong id="top-sync-time" class="text-white font-mono">--/--/---- --:--:--</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>Bản tin sáng: <strong class="text-white">07:30</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh tiêu đề & Điều hướng chính -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-gov-700 text-white flex items-center justify-center shrink-0 border border-gov-800">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">
+                Hệ thống Điều hành Tin tức &amp; Văn bản Chuyển đổi số
+              </h1>
+              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 bg-gov-50 text-gov-700 border-gov-200">
+                <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-gov-600"></span>
+                <span id="connection-text">Dữ liệu mẫu</span>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
+              Tổng hợp tin tức CĐS mới nhất &amp; văn bản quy định kỹ thuật, công nghệ, tài chính từ Chính phủ, Văn phòng Trung ương và các Bộ
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="toggleEndpointBar()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap"
+            title="Cấu hình địa chỉ kết nối Web App"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            <span>Nguồn dữ liệu</span>
+          </button>
+
+          <button
+            id="btn-refresh-data"
+            type="button"
+            onclick="fetchDynamicSheetData('manual')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gov-700 text-white hover:bg-gov-800 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer whitespace-nowrap"
+          >
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="btn-refresh-label">Làm mới dữ liệu</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openPreviewModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-gov-700 border border-gov-200 hover:bg-gov-50 transition cursor-pointer whitespace-nowrap"
+          >
+            <span>Xem trước bản tin 7h30</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="exportAllCSV()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer whitespace-nowrap"
+          >
+            <span>Xuất CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh nhập URL Web App thu gọn (ẩn/hiện khi bấm Nguồn dữ liệu) -->
+      <div id="endpoint-bar" class="hidden pb-3.5 pt-1 border-t border-slate-100">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-semibold text-slate-700 whitespace-nowrap">URL Web App (/exec):</span>
+            <span id="connection-detail" class="text-xs text-slate-500 truncate">Chưa gắn địa chỉ Web App, đang hiển thị bộ dữ liệu mẫu</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <input
+              id="web-app-url-input"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full sm:w-80 px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600"
+            />
+            <button
+              type="button"
+              onclick="saveAndSyncEndpoint()"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gov-700 text-white hover:bg-gov-800 transition cursor-pointer whitespace-nowrap"
+            >
+              Kết nối &amp; Lưu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh Tab Navigation chính: 2 Tab độc lập -->
+      <nav class="flex items-center gap-1 overflow-x-auto -mb-px" aria-label="Điều hướng phân hệ">
+        <button
+          id="tab-btn-dashboard"
+          type="button"
+          onclick="switchMainTab('dashboard')"
+          class="inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-gov-700 text-gov-700"
+        >
+          <span>Trang Điều hành (Tin tức &amp; Văn bản)</span>
+          <span id="tab-badge-items" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gov-100 text-gov-800">0</span>
+        </button>
+
+        <button
+          id="tab-btn-errors"
+          type="button"
+          onclick="switchMainTab('errors')"
+          class="inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition cursor-pointer border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300"
+        >
+          <span>Giám sát Lỗi &amp; Vận hành (Error_Log)</span>
+          <span id="tab-badge-errors" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: TRANG ĐIỀU HÀNH (2 PHẦN: TIN TỨC MỚI NHẤT & VĂN BẢN MỚI NHẤT)   -->
+    <!-- ======================================================================= -->
+    <div id="panel-dashboard" class="space-y-6">
+
+      <!-- Dải chỉ số tổng hợp nhanh -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tin mới Chuyển đổi số</p>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpi-news-total" class="text-2xl font-bold text-slate-900">0</span>
+              <span class="text-xs text-slate-500">bài viết</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-gov-50 text-gov-700 border border-gov-200 whitespace-nowrap">Phần 1</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Văn bản chỉ đạo &amp; quy định</p>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpi-docs-total" class="text-2xl font-bold text-gov-800">0</span>
+              <span class="text-xs text-slate-500">văn bản</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">Phần 2</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ưu tiên Cao / Rất cao</p>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpi-high-total" class="text-2xl font-bold text-rose-700">0</span>
+              <span class="text-xs text-slate-500">nội dung trọng tâm</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">Trọng điểm</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Chờ điểm báo 07:30</p>
+            <div class="mt-1.5 flex items-baseline gap-2">
+              <span id="kpi-pending-total" class="text-2xl font-bold text-amber-700">0</span>
+              <span class="text-xs text-slate-500">chưa phát hành</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Hàng đợi</span>
+        </div>
+      </section>
+
+      <!-- Thanh chuyển nhanh tầm nhìn trên màn hình nhỏ hoặc xem song song -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-2xs">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold text-slate-700">Chế độ hiển thị điều hành:</span>
+          <button id="view-both-btn" type="button" onclick="setDashboardLayout('both')" class="px-3 py-1.5 rounded-lg font-semibold bg-gov-700 text-white transition cursor-pointer">
+            Song song 2 phần
+          </button>
+          <button id="view-news-btn" type="button" onclick="setDashboardLayout('news')" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Chỉ Tin mới CĐS
+          </button>
+          <button id="view-docs-btn" type="button" onclick="setDashboardLayout('docs')" class="px-3 py-1.5 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Chỉ Văn bản mới nhất
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500">
+          Nguồn văn bản theo dõi: <strong class="text-slate-700">Chính phủ, Văn phòng TW, Bộ Công an, Bộ KH&amp;CN, Bộ Tư pháp, Bộ Tài chính</strong>
+        </div>
+      </div>
+
+      <!-- LƯỚI 2 PHẦN CHÍNH CỦA TRANG ĐIỀU HÀNH -->
+      <div id="dashboard-grid" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- ================================================================= -->
+        <!-- PHẦN 1: TIN MỚI NHẤT TRONG LĨNH VỰC CHUYỂN ĐỔI SỐ                 -->
+        <!-- ================================================================= -->
+        <section id="block-news" class="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-200 bg-gradient-to-r from-gov-50 via-white to-white">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-gov-700 text-white">Phần 1</span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Tin mới nhất trong lĩnh vực Chuyển đổi số</h2>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Tin tức, sự kiện, công nghệ số, dữ liệu số, kinh tế số, xã hội số và an toàn thông tin (Cấu trúc 10 cột A–J)
+                </p>
+              </div>
+              <span id="news-count-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gov-100 text-gov-800 whitespace-nowrap shrink-0">
+                0 tin
+              </span>
+            </div>
+
+            <!-- Bộ lọc riêng cho Phần 1: Tin tức -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <input
+                  id="news-filter-keyword"
+                  type="text"
+                  oninput="renderDashboard()"
+                  placeholder="Tìm tiêu đề, tóm tắt, nguồn tin..."
+                  class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <select
+                  id="news-filter-topic"
+                  onchange="renderDashboard()"
+                  class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600"
+                >
+                  <option value="ALL">Tất cả lĩnh vực CĐS</option>
+                  <option value="Chính phủ số">Chính phủ số</option>
+                  <option value="Chuyển đổi số">Chuyển đổi số</option>
+                  <option value="Kinh tế số">Kinh tế số</option>
+                  <option value="Xã hội số">Xã hội số</option>
+                  <option value="Dữ liệu số">Dữ liệu số</option>
+                  <option value="Hạ tầng số">Hạ tầng số</option>
+                  <option value="An ninh mạng & ATTT">An ninh mạng &amp; ATTT</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <select
+                  id="news-filter-priority"
+                  onchange="renderDashboard()"
+                  class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600"
+                >
+                  <option value="ALL">Mọi mức độ</option>
+                  <option value="Rất cao">Rất cao</option>
+                  <option value="Cao">Cao</option>
+                  <option value="Trung bình">Trung bình</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danh sách thẻ tin tức chi tiết -->
+          <div id="news-list-container" class="p-4 sm:p-5 space-y-3.5 max-h-[840px] overflow-y-auto divide-y divide-transparent"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PHẦN 2: VĂN BẢN MỚI NHẤT LIÊN QUAN ĐẾN CHUYỂN ĐỔI SỐ              -->
+        <!-- ================================================================= -->
+        <section id="block-docs" class="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+          <div class="p-5 border-b border-slate-200 bg-gradient-to-r from-indigo-50/80 via-white to-white">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-700 text-white">Phần 2</span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">Văn bản mới nhất liên quan Chuyển đổi số</h2>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Quy định kỹ thuật công nghệ, tài chính, dữ liệu, pháp lý từ Chính phủ, Văn phòng TW, Bộ Công an, Bộ KH&amp;CN, Bộ Tư pháp, Bộ Tài chính
+                </p>
+              </div>
+              <span id="docs-count-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 whitespace-nowrap shrink-0">
+                0 văn bản
+              </span>
+            </div>
+
+            <!-- Thanh lọc nhanh theo Cơ quan ban hành -->
+            <div class="mt-3.5 flex flex-wrap items-center gap-1.5" id="agency-pills">
+              <button type="button" data-agency="ALL" onclick="selectAgencyPill('ALL')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-700 text-white transition cursor-pointer">
+                Tất cả cơ quan
+              </button>
+              <button type="button" data-agency="Chính phủ" onclick="selectAgencyPill('Chính phủ')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Chính phủ
+              </button>
+              <button type="button" data-agency="Văn phòng Trung ương" onclick="selectAgencyPill('Văn phòng Trung ương')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Văn phòng TW
+              </button>
+              <button type="button" data-agency="Bộ Công an" onclick="selectAgencyPill('Bộ Công an')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Bộ Công an
+              </button>
+              <button type="button" data-agency="Bộ Khoa học và Công nghệ" onclick="selectAgencyPill('Bộ Khoa học và Công nghệ')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Bộ KH&amp;CN
+              </button>
+              <button type="button" data-agency="Bộ Tư pháp" onclick="selectAgencyPill('Bộ Tư pháp')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Bộ Tư pháp
+              </button>
+              <button type="button" data-agency="Bộ Tài chính" onclick="selectAgencyPill('Bộ Tài chính')" class="agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Bộ Tài chính
+              </button>
+            </div>
+
+            <!-- Bộ lọc tìm kiếm số hiệu/trích yếu và nhóm quy định -->
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-7">
+                <input
+                  id="docs-filter-keyword"
+                  type="text"
+                  oninput="renderDashboard()"
+                  placeholder="Tìm số hiệu văn bản, trích yếu, nội dung..."
+                  class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                />
+              </div>
+              <div class="sm:col-span-5">
+                <select
+                  id="docs-filter-category"
+                  onchange="renderDashboard()"
+                  class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                >
+                  <option value="ALL">Tất cả nhóm quy định</option>
+                  <option value="Quy định kỹ thuật & Công nghệ">Quy định kỹ thuật &amp; Công nghệ</option>
+                  <option value="Tài chính & Đầu tư CNTT">Tài chính &amp; Đầu tư CNTT</option>
+                  <option value="Dữ liệu & An ninh mạng">Dữ liệu &amp; An ninh mạng</option>
+                  <option value="Chỉ đạo điều hành & Pháp lý">Chỉ đạo điều hành &amp; Pháp lý</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danh sách thẻ văn bản chi tiết -->
+          <div id="docs-list-container" class="p-4 sm:p-5 space-y-3.5 max-h-[840px] overflow-y-auto"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: GIÁM SÁT LỖI & VẬN HÀNH (ERROR_LOG TÁCH RIÊNG HOÀN TOÀN)         -->
+    <!-- ======================================================================= -->
+    <div id="panel-errors" class="hidden space-y-6">
+
+      <!-- Thẻ thống kê tình trạng lỗi & vận hành -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tổng bản ghi 24h qua</span>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="err-kpi-total" class="text-3xl font-bold text-slate-900">0</span>
+            <span class="text-xs text-slate-500">sự kiện</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Mức độ ERROR</span>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="err-kpi-error" class="text-3xl font-bold text-rose-700">0</span>
+            <span class="text-xs text-slate-500">cần xử lý</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Mức độ WARN</span>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="err-kpi-warn" class="text-3xl font-bold text-amber-700">0</span>
+            <span class="text-xs text-slate-500">cảnh báo nhẹ</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Chính sách lưu giữ log</span>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span class="text-3xl font-bold text-gov-700">30</span>
+            <span class="text-xs text-slate-500">ngày tự động dọn</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Khung bảng nhật ký Error_Log -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Nhật ký vận hành &amp; cảnh báo lỗi hệ thống (<code class="font-mono text-sm bg-slate-100 px-1.5 py-0.5 rounded">Error_Log</code>)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Theo dõi lỗi thu thập RSS, trích xuất văn bản, phân tích Gemini và gửi thông báo Telegram / Zalo OA trong 24 giờ qua.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              id="err-filter-level"
+              onchange="renderErrorTab()"
+              class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gov-600"
+            >
+              <option value="ALL">Tất cả mức độ (ERROR &amp; WARN)</option>
+              <option value="ERROR">Chỉ lỗi nghiêm trọng (ERROR)</option>
+              <option value="WARN">Chỉ cảnh báo (WARN)</option>
+            </select>
+
+            <button
+              type="button"
+              onclick="simulateErrorRecord()"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer whitespace-nowrap"
+            >
+              Thử nghiệm cảnh báo ERROR
+            </button>
+
+            <button
+              type="button"
+              onclick="clearSimulatedErrors()"
+              class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap"
+            >
+              Làm sạch nhật ký thử
+            </button>
+          </div>
+        </div>
+
+        <div id="error-status-banner"></div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-50 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Thời gian</th>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Mức độ</th>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Hàm / Tiến trình</th>
+                <th class="px-4 py-3 text-left">Nội dung chi tiết</th>
+                <th class="px-4 py-3 text-left">Ngữ cảnh / Nguồn URL</th>
+              </tr>
+            </thead>
+            <tbody id="error-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Trạng thái giám sát các cổng nguồn chính thống -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Danh mục cổng nguồn tin tức &amp; văn bản đang theo dõi</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Các luồng RSS và chuyên mục cổng thông tin điện tử được bot quét định kỳ</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">Cổng TTĐT Chính phủ &amp; Công báo</div>
+              <div class="text-slate-500 font-mono truncate mt-0.5">chinhphu.vn / congbao.chinhphu.vn</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Hoạt động</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">Văn phòng Trung ương Đảng</div>
+              <div class="text-slate-500 font-mono truncate mt-0.5">dangcongsan.vn / CĐS trong cơ quan Đảng</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Hoạt động</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">Bộ Khoa học và Công nghệ</div>
+              <div class="text-slate-500 font-mono truncate mt-0.5">mst.gov.vn/rss/chuyen-doi-so</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Hoạt động</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">Bộ Công an (Đề án 06 &amp; ATTT)</div>
+              <div class="text-slate-500 font-mono truncate mt-0.5">bocongan.gov.vn</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Hoạt động</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">Bộ Tư pháp (Pháp luật &amp; CĐS)</div>
+              <div class="text-slate-500 font-mono truncate mt-0.5">moj.gov.vn</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Hoạt động</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">Bộ Tài chính (Tài chính số &amp; Đấu thầu)</div>
+              <div class="text-slate-500 font-mono truncate mt-0.5">mof.gov.vn</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Hoạt động</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Chân trang -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Hệ thống Điều hành Tin tức &amp; Văn bản Chuyển đổi số</span>
+      <span>Tự động tổng hợp tin tức CĐS và văn bản quy định kỹ thuật, công nghệ, tài chính</span>
+    </div>
+  </footer>
+
+  <!-- Modal xem trước bản tin 07:30 sáng -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Xem trước bản tin tổng hợp 07:30 sáng</h3>
+          <p class="text-xs text-slate-500">Tự động ưu tiên tin và văn bản mức độ Rất cao / Cao lên đầu bản tin</p>
+        </div>
+        <button type="button" onclick="closePreviewModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 max-h-96 overflow-y-auto">
+        <pre id="preview-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 leading-relaxed"></pre>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="copyPreviewBulletin()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer">Sao chép bản tin</button>
+        <button type="button" onclick="closePreviewModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gov-700 text-white hover:bg-gov-800 cursor-pointer">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Đã cập nhật</span>
+  </div>
+
+  <script>
+    const APP_CONFIG = {
+      DEFAULT_WEB_APP_URL: "",
+      STORAGE_KEY_URL: "dx_portal_webapp_url_v2",
+      FETCH_TIMEOUT_MS: 12000
+    };
+
+    // Dữ liệu mẫu Phần 1: Tin mới nhất trong lĩnh vực Chuyển đổi số (chuẩn 10 cột A-J)
+    const SAMPLE_NEWS = [
+      {
+        loai: "TIN",
+        thoiGianQuet: "13/12/2026 07:00",
+        nguon: "Bộ Khoa học và Công nghệ",
+        tieuDe: "Thúc đẩy nền tảng dữ liệu dùng chung và trí tuệ nhân tạo phục vụ điều hành thông minh",
+        ngayXuatBan: "13/12/2026 06:30",
+        link: "https://mst.gov.vn/rss/tin-tuc-su-kien/chuyen-doi-so.rss",
+        tuKhoa: "chuyển đổi số, dữ liệu số, trí tuệ nhân tạo",
+        linhVuc: "Dữ liệu số",
+        mucDo: "Rất cao",
+        tomTat: "- Kết nối, làm sạch và chia sẻ dữ liệu thời gian thực giữa các bộ, ngành và địa phương.\n- Ứng dụng mô hình ngôn ngữ tiếng Việt hỗ trợ xử lý hồ sơ công vụ và tổng hợp báo cáo.\n- Chuẩn hóa giao thức API mở bảo đảm an toàn, thông suốt toàn trình.",
+        trangThaiGui: ""
+      },
+      {
+        loai: "TIN",
+        thoiGianQuet: "13/12/2026 07:00",
+        nguon: "Báo Chính phủ",
+        tieuDe: "Đẩy mạnh dịch vụ công trực tuyến toàn trình gắn với định danh điện tử VNeID",
+        ngayXuatBan: "13/12/2026 06:10",
+        link: "https://baochinhphu.vn/khoa-hoc-cong-nghe.htm",
+        tuKhoa: "chính phủ số, đề án 06, dịch vụ công",
+        linhVuc: "Chính phủ số",
+        mucDo: "Cao",
+        tomTat: "- Cắt giảm thành phần hồ sơ giấy nhờ tái sử dụng dữ liệu từ Cơ sở dữ liệu quốc gia về dân cư.\n- Mở rộng tiện ích xác thực điện tử trên VNeID trong lĩnh vực y tế, giáo dục và an sinh.\n- Nâng cao tỷ lệ giải quyết thủ tục hành chính đúng hạn trên môi trường số.",
+        trangThaiGui: ""
+      },
+      {
+        loai: "TIN",
+        thoiGianQuet: "13/12/2026 06:00",
+        nguon: "VnExpress Số hóa",
+        tieuDe: "Tăng cường diễn tập ứng cứu sự cố an ninh mạng cho các hệ thống thông tin trọng yếu",
+        ngayXuatBan: "12/12/2026 20:15",
+        link: "https://vnexpress.net/so-hoa",
+        tuKhoa: "an ninh mạng, an toàn thông tin, hạ tầng số",
+        linhVuc: "An ninh mạng & ATTT",
+        mucDo: "Cao",
+        tomTat: "- Rà soát, phê duyệt hồ sơ đề xuất cấp độ an toàn hệ thống thông tin theo quy định mới.\n- Kết nối hệ thống giám sát SOC tập trung để phát hiện sớm mã độc và tấn công có chủ đích.\n- Bảo vệ dữ liệu cá nhân và bí mật nhà nước trên hạ tầng điện toán đám mây.",
+        trangThaiGui: "Đã gửi"
+      },
+      {
+        loai: "TIN",
+        thoiGianQuet: "13/12/2026 05:00",
+        nguon: "Vietnamnet CNTT",
+        tieuDe: "Mở rộng thanh toán không dùng tiền mặt và hóa đơn điện tử khởi tạo từ máy tính tiền",
+        ngayXuatBan: "12/12/2026 18:40",
+        link: "https://vietnamnet.vn/cong-nghe",
+        tuKhoa: "kinh tế số, xã hội số, thanh toán số",
+        linhVuc: "Kinh tế số",
+        mucDo: "Trung bình",
+        tomTat: "- Thúc đẩy chuyển đổi số trong doanh nghiệp nhỏ và vừa, hộ kinh doanh bán lẻ.\n- Đồng bộ dữ liệu hóa đơn điện tử giúp minh bạch giao dịch và thuận tiện quyết toán thuế.\n- Phát triển hạ tầng thanh toán số tại khu vực nông thôn, vùng sâu vùng xa.",
+        trangThaiGui: "Đã gửi"
+      }
+    ];
+
+    // Dữ liệu mẫu Phần 2: Văn bản mới nhất từ Chính phủ, Văn phòng TW, Bộ Công an, Bộ KH&CN, Bộ Tư pháp, Bộ Tài chính
+    const SAMPLE_DOCS = [
+      {
+        loai: "VAN_BAN",
+        thoiGianQuet: "13/12/2026 07:00",
+        coQuan: "Chính phủ",
+        nguon: "Công báo Chính phủ",
+        soHieu: "Nghị định về kết nối, chia sẻ dữ liệu bắt buộc",
+        tieuDe: "Quy định danh mục cơ sở dữ liệu dùng chung và chuẩn kết nối, chia sẻ dữ liệu số trong cơ quan nhà nước",
+        ngayXuatBan: "13/12/2026",
+        link: "https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss",
+        nhomQuyDinh: "Dữ liệu & An ninh mạng",
+        mucDo: "Rất cao",
+        tomTat: "- Quy định trách nhiệm cung cấp, cập nhật dữ liệu gốc và không yêu cầu người dân nộp lại giấy tờ đã số hóa.\n- Chuẩn hóa nền tảng tích hợp, chia sẻ dữ liệu quốc gia và cơ chế giám sát chất lượng dữ liệu.\n- Áp dụng đồng bộ đối với các bộ, cơ quan ngang bộ và UBND các tỉnh, thành phố.",
+        trangThaiGui: ""
+      },
+      {
+        loai: "VAN_BAN",
+        thoiGianQuet: "13/12/2026 07:00",
+        coQuan: "Văn phòng Trung ương",
+        nguon: "Văn phòng Trung ương Đảng",
+        soHieu: "Hướng dẫn triển khai CĐS trong cơ quan Đảng",
+        tieuDe: "Hướng dẫn quy trình số hóa hồ sơ, xử lý văn bản trên môi trường mạng và bảo đảm bảo mật thông tin trong các cơ quan Đảng",
+        ngayXuatBan: "12/12/2026",
+        link: "https://dangcongsan.vn",
+        nhomQuyDinh: "Chỉ đạo điều hành & Pháp lý",
+        mucDo: "Rất cao",
+        tomTat: "- Thống nhất quy trình gửi, nhận, xử lý văn bản điện tử và sử dụng chữ ký số chuyên dùng.\n- Quy định chặt chẽ phân quyền truy cập, lưu trữ dữ liệu nghiệp vụ trên mạng diện rộng.\n- Đẩy mạnh ứng dụng công nghệ số phục vụ công tác tham mưu, tổng hợp.",
+        trangThaiGui: ""
+      },
+      {
+        loai: "VAN_BAN",
+        thoiGianQuet: "13/12/2026 06:30",
+        coQuan: "Bộ Công an",
+        nguon: "Cổng TTĐT Bộ Công an",
+        soHieu: "Thông tư hướng dẫn bảo vệ dữ liệu & Đề án 06",
+        tieuDe: "Quy định tiêu chuẩn kỹ thuật kết nối, xác thực định danh điện tử và đánh giá tác động xử lý dữ liệu cá nhân",
+        ngayXuatBan: "12/12/2026",
+        link: "https://bocongan.gov.vn",
+        nhomQuyDinh: "Dữ liệu & An ninh mạng",
+        mucDo: "Cao",
+        tomTat: "- Hướng dẫn hồ sơ thông báo, đánh giá tác động xử lý và chuyển dữ liệu cá nhân ra nước ngoài.\n- Quy định yêu cầu kỹ thuật bảo đảm an ninh mạng khi tích hợp hệ thống với nền tảng VNeID.\n- Tăng cường kiểm tra, giám sát an toàn dữ liệu tại các tổ chức cung cấp dịch vụ số.",
+        trangThaiGui: ""
+      },
+      {
+        loai: "VAN_BAN",
+        thoiGianQuet: "13/12/2026 06:15",
+        coQuan: "Bộ Khoa học và Công nghệ",
+        nguon: "Cổng TTĐT Bộ KH&CN",
+        soHieu: "Quy chuẩn kỹ thuật nền tảng số & AI",
+        tieuDe: "Ban hành hướng dẫn khung kiến trúc chính phủ số, tiêu chuẩn kỹ thuật dữ liệu mở và đánh giá an toàn hệ thống trí tuệ nhân tạo",
+        ngayXuatBan: "11/12/2026",
+        link: "https://mst.gov.vn/rss/chuyen-doi-so-quoc-gia.rss",
+        nhomQuyDinh: "Quy định kỹ thuật & Công nghệ",
+        mucDo: "Cao",
+        tomTat: "- Cập nhật mô hình tham chiếu kiến trúc số và tiêu chuẩn tương thích dữ liệu liên ngành.\n- Quy định tiêu chí kiểm thử, đánh giá độ tin cậy và quản trị rủi ro khi triển khai AI trong cơ quan nhà nước.\n- Thúc đẩy sử dụng nền tảng số dùng chung quốc gia tránh đầu tư trùng lặp.",
+        trangThaiGui: ""
+      },
+      {
+        loai: "VAN_BAN",
+        thoiGianQuet: "12/12/2026 17:30",
+        coQuan: "Bộ Tài chính",
+        nguon: "Cổng TTĐT Bộ Tài chính",
+        soHieu: "Thông tư định mức chi & đầu tư CNTT",
+        tieuDe: "Hướng dẫn lập dự toán, quản lý và sử dụng kinh phí chi thường xuyên cho hoạt động chuyển đổi số, thuê dịch vụ công nghệ thông tin",
+        ngayXuatBan: "11/12/2026",
+        link: "https://mof.gov.vn",
+        nhomQuyDinh: "Tài chính & Đầu tư CNTT",
+        mucDo: "Cao",
+        tomTat: "- Làm rõ nguyên tắc phân bổ nguồn vốn chi đầu tư phát triển và chi thường xuyên cho nhiệm vụ CĐS.\n- Hướng dẫn xác định chi phí thuê dịch vụ CNTT, duy trì vận hành hệ thống và bảo đảm an toàn thông tin.\n- Tăng cường công khai, minh bạch quy trình mua sắm và đấu thầu trên hệ thống mạng đấu thầu quốc gia.",
+        trangThaiGui: "Đã gửi"
+      },
+      {
+        loai: "VAN_BAN",
+        thoiGianQuet: "12/12/2026 16:00",
+        coQuan: "Bộ Tư pháp",
+        nguon: "Cổng TTĐT Bộ Tư pháp",
+        soHieu: "Văn bản rà soát pháp lý giao dịch điện tử",
+        tieuDe: "Hướng dẫn rà soát, hoàn thiện thể chế công nhận giá trị pháp lý của chứng từ điện tử, chữ ký số và hộ tịch điện tử",
+        ngayXuatBan: "10/12/2026",
+        link: "https://moj.gov.vn",
+        nhomQuyDinh: "Chỉ đạo điều hành & Pháp lý",
+        mucDo: "Trung bình",
+        tomTat: "- Chuẩn hóa quy trình cấp bản sao trích lục hộ tịch điện tử và chứng thực bản sao điện tử từ bản chính.\n- Tháo gỡ vướng mắc pháp lý trong việc sử dụng hồ sơ điện tử thay thế văn bản giấy trong giao dịch hành chính.\n- Đồng bộ Cơ sở dữ liệu hộ tịch điện tử với dữ liệu dân cư toàn quốc.",
+        trangThaiGui: "Đã gửi"
+      }
+    ];
+
+    const SAMPLE_ERRORS = [
+      {
+        timestamp: formatDateTime(true),
+        level: "WARN",
+        fn: "layVanBanTuUrl",
+        message: "HTTP 403 khi tải toàn văn trực tiếp — đã tự động chuyển sang tóm tắt từ mô tả RSS",
+        context: "https://congbao.chinhphu.vn/van-ban-mau.htm"
+      }
+    ];
+
+    let newsList = [...SAMPLE_NEWS];
+    let docsList = [...SAMPLE_DOCS];
+    let errorLogs = [...SAMPLE_ERRORS];
+    let selectedAgency = "ALL";
+    let currentLayout = "both";
+    let isFetching = false;
+
+    function formatDateTime(withSeconds = false) {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const base = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return withSeconds ? `${base}:${pad(d.getSeconds())}` : base;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizePriority(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "rất cao" || s === "rat cao" || s === "critical") return "Rất cao";
+      if (s === "cao" || s === "high") return "Cao";
+      if (s === "thấp" || s === "thap" || s === "low") return "Thấp";
+      return "Trung bình";
+    }
+
+    function priorityWeight(val) {
+      const p = normalizePriority(val);
+      if (p === "Rất cao") return 0;
+      if (p === "Cao") return 1;
+      if (p === "Trung bình") return 2;
+      return 3;
+    }
+
+    function priorityBadgeHtml(priority) {
+      const p = normalizePriority(priority);
+      if (p === "Rất cao") {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 whitespace-nowrap">Rất cao</span>`;
+      }
+      if (p === "Cao") {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">Cao</span>`;
+      }
+      if (p === "Thấp") {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Thấp</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Trung bình</span>`;
+    }
+
+    function agencyBadgeStyle(agency) {
+      const map = {
+        "Chính phủ": "bg-red-50 text-red-800 border-red-200",
+        "Văn phòng Trung ương": "bg-rose-50 text-rose-800 border-rose-200",
+        "Bộ Công an": "bg-emerald-50 text-emerald-800 border-emerald-200",
+        "Bộ Khoa học và Công nghệ": "bg-blue-50 text-blue-800 border-blue-200",
+        "Bộ Tư pháp": "bg-purple-50 text-purple-800 border-purple-200",
+        "Bộ Tài chính": "bg-amber-50 text-amber-800 border-amber-200"
+      };
+      return map[agency] || "bg-slate-100 text-slate-800 border-slate-200";
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-msg").textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 2800);
+    }
+
+    function toggleEndpointBar() {
+      document.getElementById("endpoint-bar").classList.toggle("hidden");
+    }
+
+    function switchMainTab(tabName) {
+      const isDashboard = tabName === "dashboard";
+      document.getElementById("panel-dashboard").classList.toggle("hidden", !isDashboard);
+      document.getElementById("panel-errors").classList.toggle("hidden", isDashboard);
+
+      const btnDash = document.getElementById("tab-btn-dashboard");
+      const btnErr = document.getElementById("tab-btn-errors");
+
+      if (isDashboard) {
+        btnDash.className = "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-gov-700 text-gov-700";
+        btnErr.className = "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition cursor-pointer border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300";
+      } else {
+        btnErr.className = "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-gov-700 text-gov-700";
+        btnDash.className = "inline-flex items-center gap-2 px-4 py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition cursor-pointer border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300";
+      }
+    }
+
+    function setDashboardLayout(mode) {
+      currentLayout = mode;
+      const blockNews = document.getElementById("block-news");
+      const blockDocs = document.getElementById("block-docs");
+
+      const buttons = {
+        both: document.getElementById("view-both-btn"),
+        news: document.getElementById("view-news-btn"),
+        docs: document.getElementById("view-docs-btn")
+      };
+
+      Object.keys(buttons).forEach(k => {
+        buttons[k].className = k === mode
+          ? "px-3 py-1.5 rounded-lg font-semibold bg-gov-700 text-white transition cursor-pointer"
+          : "px-3 py-1.5 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+
+      if (mode === "both") {
+        blockNews.classList.remove("hidden", "xl:col-span-12");
+        blockNews.classList.add("xl:col-span-6");
+        blockDocs.classList.remove("hidden", "xl:col-span-12");
+        blockDocs.classList.add("xl:col-span-6");
+      } else if (mode === "news") {
+        blockNews.classList.remove("hidden", "xl:col-span-6");
+        blockNews.classList.add("xl:col-span-12");
+        blockDocs.classList.add("hidden");
+      } else {
+        blockDocs.classList.remove("hidden", "xl:col-span-6");
+        blockDocs.classList.add("xl:col-span-12");
+        blockNews.classList.add("hidden");
+      }
+    }
+
+    function selectAgencyPill(agency) {
+      selectedAgency = agency;
+      document.querySelectorAll(".agency-pill").forEach(btn => {
+        const active = btn.getAttribute("data-agency") === agency;
+        btn.className = active
+          ? "agency-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-700 text-white transition cursor-pointer"
+          : "agency-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+      });
+      renderDashboard();
+    }
+
+    function setConnectionUI(status, badgeText, detailText, syncTime) {
+      const badge = document.getElementById("connection-badge");
+      const dot = document.getElementById("connection-dot");
+      const text = document.getElementById("connection-text");
+      const detail = document.getElementById("connection-detail");
+
+      const styles = {
+        loading: {
+          badge: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 bg-amber-50 text-amber-800 border-amber-200",
+          dot: "w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"
+        },
+        connected: {
+          badge: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700 border-emerald-200",
+          dot: "w-1.5 h-1.5 rounded-full bg-emerald-500"
+        },
+        error: {
+          badge: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 bg-rose-50 text-rose-700 border-rose-200",
+          dot: "w-1.5 h-1.5 rounded-full bg-rose-600"
+        },
+        demo: {
+          badge: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 bg-gov-50 text-gov-700 border-gov-200",
+          dot: "w-1.5 h-1.5 rounded-full bg-gov-600"
+        }
+      };
+
+      const st = styles[status] || styles.demo;
+      badge.className = st.badge;
+      dot.className = st.dot;
+      text.textContent = badgeText;
+      if (detailText) detail.textContent = detailText;
+      if (syncTime) document.getElementById("top-sync-time").textContent = syncTime;
+    }
+
+    function getWebAppUrl() {
+      const val = (document.getElementById("web-app-url-input").value || "").trim();
+      if (val) return val;
+      try {
+        return (localStorage.getItem(APP_CONFIG.STORAGE_KEY_URL) || APP_CONFIG.DEFAULT_WEB_APP_URL || "").trim();
+      } catch (e) {
+        return APP_CONFIG.DEFAULT_WEB_APP_URL || "";
+      }
+    }
+
+    function saveAndSyncEndpoint() {
+      const val = (document.getElementById("web-app-url-input").value || "").trim();
+      try {
+        if (val) localStorage.setItem(APP_CONFIG.STORAGE_KEY_URL, val);
+        else localStorage.removeItem(APP_CONFIG.STORAGE_KEY_URL);
+      } catch (e) {}
+      fetchDynamicSheetData("manual");
+    }
+
+    function detectAgencyFromText(nguon, tieuDe, link) {
+      const hay = `${nguon} ${tieuDe} ${link}`.toLowerCase();
+      if (hay.includes("văn phòng trung ương") || hay.includes("dangcongsan.vn") || hay.includes("cơ quan đảng")) return "Văn phòng Trung ương";
+      if (hay.includes("bộ công an") || hay.includes("bocongan.gov.vn") || hay.includes("đề án 06")) return "Bộ Công an";
+      if (hay.includes("khoa học và công nghệ") || hay.includes("mst.gov.vn") || hay.includes("bộ kh&cn")) return "Bộ Khoa học và Công nghệ";
+      if (hay.includes("bộ tư pháp") || hay.includes("moj.gov.vn")) return "Bộ Tư pháp";
+      if (hay.includes("bộ tài chính") || hay.includes("mof.gov.vn") || hay.includes("thuế") || hay.includes("hải quan")) return "Bộ Tài chính";
+      if (hay.includes("chính phủ") || hay.includes("chinhphu.vn") || hay.includes("thủ tướng")) return "Chính phủ";
+      return "Chính phủ";
+    }
+
+    function detectDocCategory(tieuDe, tomTat, linhVuc) {
+      const hay = `${tieuDe} ${tomTat} ${linhVuc}`.toLowerCase();
+      if (hay.includes("tài chính") || hay.includes("ngân sách") || hay.includes("dự toán") || hay.includes("đấu thầu") || hay.includes("đầu tư")) {
+        return "Tài chính & Đầu tư CNTT";
+      }
+      if (hay.includes("kỹ thuật") || hay.includes("quy chuẩn") || hay.includes("tiêu chuẩn") || hay.includes("kiến trúc") || hay.includes("công nghệ")) {
+        return "Quy định kỹ thuật & Công nghệ";
+      }
+      if (hay.includes("dữ liệu") || hay.includes("an ninh mạng") || hay.includes("an toàn thông tin") || hay.includes("định danh")) {
+        return "Dữ liệu & An ninh mạng";
+      }
+      return "Chỉ đạo điều hành & Pháp lý";
+    }
+
+    function isDocumentRecord(item) {
+      const loai = String(item.loai || "").toUpperCase();
+      if (loai === "VAN_BAN" || loai === "DOCUMENT") return true;
+      const hay = `${item.nguon} ${item.tieuDe} ${item.link} ${item.linhVuc}`.toLowerCase();
+      return (
+        hay.includes("công báo") ||
+        hay.includes("nghị định") ||
+        hay.includes("thông tư") ||
+        hay.includes("quyết định") ||
+        hay.includes("chỉ thị") ||
+        hay.includes("nghị quyết") ||
+        hay.includes("quy chuẩn") ||
+        hay.includes("hướng dẫn quy trình") ||
+        hay.includes("van-ban-moi")
+      );
+    }
+
+    async function fetchDynamicSheetData(mode = "auto") {
+      if (isFetching) return;
+
+      const url = getWebAppUrl();
+      if (!url) {
+        newsList = [...SAMPLE_NEWS];
+        docsList = [...SAMPLE_DOCS];
+        errorLogs = [...SAMPLE_ERRORS];
+        setConnectionUI("demo", "Dữ liệu mẫu", "Chưa gắn URL Web App (/exec), đang hiển thị dữ liệu mẫu", formatDateTime(true));
+        refreshAllViews();
+        if (mode === "manual") showToast("Đang hiển thị dữ liệu mẫu — hãy gắn URL Web App trong mục Nguồn dữ liệu");
+        return;
+      }
+
+      isFetching = true;
+      const btn = document.getElementById("btn-refresh-data");
+      const label = document.getElementById("btn-refresh-label");
+      const icon = document.getElementById("refresh-icon");
+      btn.disabled = true;
+      label.textContent = "Đang đồng bộ...";
+      icon.classList.add("animate-spin");
+      setConnectionUI("loading", "Đang đồng bộ...", url);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), APP_CONFIG.FETCH_TIMEOUT_MS);
+
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        if (!data || data.ok !== true) {
+          throw new Error(data?.error || "Phản hồi JSON từ Web App không hợp lệ");
+        }
+
+        const parsedNews = [];
+        const parsedDocs = [];
+
+        if (Array.isArray(data.news) || Array.isArray(data.documents)) {
+          (data.news || []).forEach(n => parsedNews.push(normalizeNewsItem(n)));
+          (data.documents || []).forEach(d => parsedDocs.push(normalizeDocItem(d)));
+        } else if (Array.isArray(data.items)) {
+          data.items.forEach(item => {
+            if (isDocumentRecord(item)) parsedDocs.push(normalizeDocItem(item));
+            else parsedNews.push(normalizeNewsItem(item));
+          });
+        }
+
+        newsList = parsedNews;
+        docsList = parsedDocs;
+        errorLogs = Array.isArray(data.recentLogs) ? data.recentLogs : [];
+
+        const syncedAt = data.capNhatLuc || formatDateTime(true);
+        const totalItems = newsList.length + docsList.length;
+        setConnectionUI("connected", `Đã kết nối (${totalItems} mục)`, `Đồng bộ thành công từ Google Sheets (${url})`, syncedAt);
+        refreshAllViews();
+        if (mode === "manual") showToast(`Đã đồng bộ ${newsList.length} tin tức và ${docsList.length} văn bản`);
+      } catch (err) {
+        const msg = err.name === "AbortError" ? "Quá thời gian chờ phản hồi" : err.message;
+        newsList = [...SAMPLE_NEWS];
+        docsList = [...SAMPLE_DOCS];
+        errorLogs = [
+          {
+            timestamp: formatDateTime(true),
+            level: "ERROR",
+            fn: "fetchDynamicSheetData",
+            message: `Lỗi kết nối Web App: ${msg}`,
+            context: url
+          }
+        ];
+        setConnectionUI("error", "Lỗi kết nối", `Không thể tải từ Web App (${msg}) — đang dùng dữ liệu dự phòng`, formatDateTime(true));
+        refreshAllViews();
+        if (mode === "manual") showToast(`Lỗi kết nối: ${msg}`);
+      } finally {
+        clearTimeout(timer);
+        isFetching = false;
+        btn.disabled = false;
+        label.textContent = "Làm mới dữ liệu";
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    function normalizeNewsItem(item) {
+      return {
+        loai: "TIN",
+        thoiGianQuet: item.thoiGianQuet || "",
+        nguon: item.nguon || "Nguồn tin CĐS",
+        tieuDe: item.tieuDe || "",
+        ngayXuatBan: item.ngayXuatBan || "",
+        link: item.link || "#",
+        tuKhoa: item.tuKhoa || "",
+        linhVuc: item.linhVuc || "Chuyển đổi số",
+        mucDo: normalizePriority(item.mucDo),
+        tomTat: item.tomTat || "- Chưa có tóm tắt.",
+        trangThaiGui: item.trangThaiGui || ""
+      };
+    }
+
+    function normalizeDocItem(item) {
+      const coQuan = item.coQuan || detectAgencyFromText(item.nguon || "", item.tieuDe || "", item.link || "");
+      return {
+        loai: "VAN_BAN",
+        thoiGianQuet: item.thoiGianQuet || "",
+        coQuan: coQuan,
+        nguon: item.nguon || coQuan,
+        soHieu: item.soHieu || "Văn bản chỉ đạo / quy định",
+        tieuDe: item.tieuDe || "",
+        ngayXuatBan: item.ngayXuatBan || "",
+        link: item.link || "#",
+        nhomQuyDinh: item.nhomQuyDinh || detectDocCategory(item.tieuDe || "", item.tomTat || "", item.linhVuc || ""),
+        mucDo: normalizePriority(item.mucDo),
+        tomTat: item.tomTat || "- Chưa có tóm tắt nội dung văn bản.",
+        trangThaiGui: item.trangThaiGui || ""
+      };
+    }
+
+    function refreshAllViews() {
+      updateKPIs();
+      renderDashboard();
+      renderErrorTab();
+    }
+
+    function updateKPIs() {
+      const totalNews = newsList.length;
+      const totalDocs = docsList.length;
+      const all = [...newsList, ...docsList];
+      const highCount = all.filter(x => ["Rất cao", "Cao"].includes(normalizePriority(x.mucDo))).length;
+      const pendingCount = all.filter(x => String(x.trangThaiGui || "").trim() !== "Đã gửi").length;
+
+      document.getElementById("kpi-news-total").textContent = totalNews;
+      document.getElementById("kpi-docs-total").textContent = totalDocs;
+      document.getElementById("kpi-high-total").textContent = highCount;
+      document.getElementById("kpi-pending-total").textContent = pendingCount;
+      document.getElementById("tab-badge-items").textContent = totalNews + totalDocs;
+
+      const errCount = errorLogs.filter(e => String(e.level).toUpperCase() === "ERROR").length;
+      const warnCount = errorLogs.filter(e => String(e.level).toUpperCase() === "WARN").length;
+      const badgeErr = document.getElementById("tab-badge-errors");
+      badgeErr.textContent = errCount + warnCount;
+      if (errCount > 0) {
+        badgeErr.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800";
+      } else if (warnCount > 0) {
+        badgeErr.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800";
+      } else {
+        badgeErr.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700";
+      }
+    }
+
+    function formatBulletLines(text) {
+      return String(text || "")
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(line => `<p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(line.startsWith("-") ? line : "- " + line)}</p>`)
+        .join("");
+    }
+
+    function renderDashboard() {
+      // 1. Lọc & hiển thị Phần 1: Tin mới nhất Chuyển đổi số
+      const newsKw = (document.getElementById("news-filter-keyword").value || "").trim().toLowerCase();
+      const newsTopic = document.getElementById("news-filter-topic").value;
+      const newsPrio = document.getElementById("news-filter-priority").value;
+
+      const filteredNews = newsList
+        .filter(item => {
+          if (newsTopic !== "ALL" && String(item.linhVuc || "").trim() !== newsTopic) return false;
+          if (newsPrio !== "ALL" && normalizePriority(item.mucDo) !== newsPrio) return false;
+          if (newsKw) {
+            const hay = `${item.tieuDe} ${item.tomTat} ${item.nguon} ${item.tuKhoa} ${item.linhVuc}`.toLowerCase();
+            if (!hay.includes(newsKw)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => priorityWeight(a.mucDo) - priorityWeight(b.mucDo));
+
+      document.getElementById("news-count-badge").textContent = `${filteredNews.length} / ${newsList.length} tin`;
+      const newsContainer = document.getElementById("news-list-container");
+
+      if (filteredNews.length === 0) {
+        newsContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">Không có tin tức nào phù hợp với điều kiện lọc hiện tại.</div>`;
+      } else {
+        newsContainer.innerHTML = filteredNews.map(item => {
+          const isSent = String(item.trangThaiGui || "").trim() === "Đã gửi";
+          const statusTag = isSent
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Đã điểm báo</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Chờ 07:30</span>`;
+
+          const safeHref = /^https?:\/\//i.test(item.link || "") ? item.link : "#";
+
+          return `
+            <article class="p-4 rounded-xl border border-slate-200 bg-white hover:border-gov-300 hover:shadow-xs transition space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${priorityBadgeHtml(item.mucDo)}
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gov-50 text-gov-800 border border-gov-200">${escapeHtml(item.linhVuc)}</span>
+                  <span class="text-[11px] font-medium text-slate-600">• ${escapeHtml(item.nguon)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] font-mono text-slate-400">${escapeHtml(item.ngayXuatBan || item.thoiGianQuet)}</span>
+                  ${statusTag}
+                </div>
+              </div>
+
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">
+                <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="hover:text-gov-700 transition">
+                  ${escapeHtml(item.tieuDe)}
+                </a>
+              </h3>
+
+              <div class="bg-slate-50/90 rounded-lg p-3 border border-slate-100 space-y-1">
+                ${formatBulletLines(item.tomTat)}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                <span class="text-slate-500 truncate max-w-md">Từ khóa: <strong class="font-medium text-slate-700">${escapeHtml(item.tuKhoa || "chuyển đổi số")}</strong></span>
+                <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-gov-700 hover:underline whitespace-nowrap">
+                  Xem nguồn gốc &rarr;
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // 2. Lọc & hiển thị Phần 2: Văn bản mới nhất liên quan Chuyển đổi số
+      const docsKw = (document.getElementById("docs-filter-keyword").value || "").trim().toLowerCase();
+      const docsCat = document.getElementById("docs-filter-category").value;
+
+      const filteredDocs = docsList
+        .filter(doc => {
+          if (selectedAgency !== "ALL" && String(doc.coQuan || "").trim() !== selectedAgency) return false;
+          if (docsCat !== "ALL" && String(doc.nhomQuyDinh || "").trim() !== docsCat) return false;
+          if (docsKw) {
+            const hay = `${doc.soHieu} ${doc.tieuDe} ${doc.tomTat} ${doc.coQuan} ${doc.nhomQuyDinh}`.toLowerCase();
+            if (!hay.includes(docsKw)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => priorityWeight(a.mucDo) - priorityWeight(b.mucDo));
+
+      document.getElementById("docs-count-badge").textContent = `${filteredDocs.length} / ${docsList.length} văn bản`;
+      const docsContainer = document.getElementById("docs-list-container");
+
+      if (filteredDocs.length === 0) {
+        docsContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">Không có văn bản nào phù hợp với cơ quan ban hành hoặc bộ lọc đã chọn.</div>`;
+      } else {
+        docsContainer.innerHTML = filteredDocs.map(doc => {
+          const isSent = String(doc.trangThaiGui || "").trim() === "Đã gửi";
+          const statusTag = isSent
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Đã điểm báo</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Chờ 07:30</span>`;
+
+          const safeHref = /^https?:\/\//i.test(doc.link || "") ? doc.link : "#";
+
+          return `
+            <article class="p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:shadow-xs transition space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${agencyBadgeStyle(doc.coQuan)} whitespace-nowrap">
+                    ${escapeHtml(doc.coQuan)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    ${escapeHtml(doc.nhomQuyDinh)}
+                  </span>
+                  ${priorityBadgeHtml(doc.mucDo)}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] font-mono text-slate-500">${escapeHtml(doc.ngayXuatBan || doc.thoiGianQuet)}</span>
+                  ${statusTag}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-mono font-semibold text-indigo-700">${escapeHtml(doc.soHieu)}</div>
+                <h3 class="text-sm font-bold text-slate-900 leading-snug mt-0.5">
+                  <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-700 transition">
+                    ${escapeHtml(doc.tieuDe)}
+                  </a>
+                </h3>
+              </div>
+
+              <div class="bg-indigo-50/40 rounded-lg p-3 border border-indigo-100/80 space-y-1">
+                ${formatBulletLines(doc.tomTat)}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                <span class="text-slate-500 truncate">Nguồn cập nhật: <strong class="font-medium text-slate-700">${escapeHtml(doc.nguon)}</strong></span>
+                <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline whitespace-nowrap">
+                  Toàn văn / Cổng nguồn &rarr;
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderErrorTab() {
+      const levelFilter = document.getElementById("err-filter-level").value;
+      const errCount = errorLogs.filter(e => String(e.level).toUpperCase() === "ERROR").length;
+      const warnCount = errorLogs.filter(e => String(e.level).toUpperCase() === "WARN").length;
+
+      document.getElementById("err-kpi-total").textContent = errCount + warnCount;
+      document.getElementById("err-kpi-error").textContent = errCount;
+      document.getElementById("err-kpi-warn").textContent = warnCount;
+
+      const banner = document.getElementById("error-status-banner");
+      if (errCount > 0) {
+        banner.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium">
+            Hệ thống ghi nhận <strong>${errCount} lỗi ERROR</strong>${warnCount > 0 ? ` và <strong>${warnCount} cảnh báo WARN</strong>` : ""} trong 24 giờ qua. Bản tin sáng 07:30 sẽ tự động đính kèm cảnh báo này (và vẫn gửi tin cảnh báo ngắn ngay cả khi không có bài viết mới).
+          </div>
+        `;
+      } else if (warnCount > 0) {
+        banner.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium">
+            Có <strong>${warnCount} cảnh báo WARN</strong> nhẹ trong 24 giờ qua (hệ thống đã tự động dùng phương án dự phòng, không gián đoạn luồng tin).
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium">
+            Hệ thống vận hành ổn định: 24 giờ qua không phát sinh ERROR hoặc WARN mới.
+          </div>
+        `;
+      }
+
+      const filtered = errorLogs.filter(row => {
+        if (levelFilter === "ALL") return true;
+        return String(row.level || "").toUpperCase() === levelFilter;
+      });
+
+      const tbody = document.getElementById("error-table-body");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Không có bản ghi lỗi hoặc cảnh báo nào trong bộ lọc hiện tại.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const isErr = String(row.level || "").toUpperCase() === "ERROR";
+        const badge = isErr
+          ? `<span class="px-2 py-0.5 rounded font-bold bg-rose-50 text-rose-700 border border-rose-200">ERROR</span>`
+          : `<span class="px-2 py-0.5 rounded font-semibold bg-amber-50 text-amber-800 border border-amber-200">WARN</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${badge}</td>
+            <td class="px-4 py-3 font-mono text-slate-800 whitespace-nowrap">${escapeHtml(row.fn)}</td>
+            <td class="px-4 py-3 text-slate-800">${escapeHtml(row.message)}</td>
+            <td class="px-4 py-3 font-mono text-slate-500 max-w-xs truncate">${escapeHtml(row.context)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function simulateErrorRecord() {
+      errorLogs.unshift({
+        timestamp: formatDateTime(true),
+        level: "ERROR",
+        fn: "phanTichVaTomTatBangGemini",
+        message: "Thử nghiệm cảnh báo: Gemini HTTP 429 (vượt giới hạn tần suất tạm thời)",
+        context: "https://mst.gov.vn/rss/tin-tuc-su-kien/chuyen-doi-so.rss"
+      });
+      refreshAllViews();
+      showToast("Đã thêm 1 bản ghi ERROR thử nghiệm vào Giám sát Lỗi");
+    }
+
+    function clearSimulatedErrors() {
+      errorLogs = [];
+      refreshAllViews();
+      showToast("Đã làm sạch danh sách nhật ký lỗi đang hiển thị");
+    }
+
+    function openPreviewModal() {
+      const unsentNews = newsList
+        .filter(n => String(n.trangThaiGui || "").trim() !== "Đã gửi")
+        .sort((a, b) => priorityWeight(a.mucDo) - priorityWeight(b.mucDo));
+
+      const unsentDocs = docsList
+        .filter(d => String(d.trangThaiGui || "").trim() !== "Đã gửi")
+        .sort((a, b) => priorityWeight(a.mucDo) - priorityWeight(b.mucDo));
+
+      const errCount = errorLogs.filter(e => String(e.level).toUpperCase() === "ERROR").length;
+      const warnCount = errorLogs.filter(e => String(e.level).toUpperCase() === "WARN").length;
+      const today = formatDateTime(false).split(" ")[0];
+
+      let out = "";
+      if (unsentNews.length === 0 && unsentDocs.length === 0) {
+        if (errCount > 0) {
+          out =
+            `🚨 CẢNH BÁO VẬN HÀNH HỆ THỐNG CĐS (${today})\n` +
+            `Hôm nay chưa có tin tức hoặc văn bản mới, nhưng phát hiện ${errCount} lỗi ERROR` +
+            (warnCount > 0 ? ` và ${warnCount} WARN` : "") +
+            ` trong 24 giờ qua.\n` +
+            `👉 Đề nghị kiểm tra tab Error_Log trên Google Sheets.`;
+        } else {
+          out = `📰 ĐIỂM BÁO & VĂN BẢN CHUYỂN ĐỔI SỐ (${today})\nHôm nay chưa phát sinh tin mới hoặc văn bản mới chưa gửi.`;
+        }
+      } else {
+        const warnHeader = (errCount + warnCount) > 0
+          ? `⚠️ Cảnh báo hệ thống 24h qua: ${errCount} ERROR, ${warnCount} WARN\n`
+          : "";
+
+        out = `📰 ĐIỂM BÁO & VĂN BẢN CHUYỂN ĐỔI SỐ (${today})\n${warnHeader}\n`;
+
+        if (unsentDocs.length > 0) {
+          out += `📑 PHẦN I. VĂN BẢN CHỈ ĐẠO & QUY ĐỊNH MỚI (${unsentDocs.length} văn bản):\n`;
+          unsentDocs.forEach((d, idx) => {
+            out += `${idx + 1}. [${normalizePriority(d.mucDo)} | ${d.coQuan}] ${d.tieuDe}\n${d.tomTat}\n🔗 Nguồn: ${d.link}\n\n`;
+          });
+        }
+
+        if (unsentNews.length > 0) {
+          out += `🌐 PHẦN II. TIN TỨC CHUYỂN ĐỔI SỐ NỔI BẬT (${unsentNews.length} tin):\n`;
+          unsentNews.forEach((n, idx) => {
+            out += `${idx + 1}. [${normalizePriority(n.mucDo)} | ${n.linhVuc}] [${n.nguon}] ${n.tieuDe}\n${n.tomTat}\n🔗 Xem chi tiết: ${n.link}\n\n`;
+          });
+        }
+      }
+
+      document.getElementById("preview-text").textContent = out.trim();
+      const modal = document.getElementById("preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById("preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyPreviewBulletin() {
+      const text = document.getElementById("preview-text").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Đã sao chép nội dung bản tin điểm báo 07:30");
+      } catch (e) {
+        showToast("Không thể sao chép tự động");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportAllCSV() {
+      const headers = [
+        "Phân loại", "Thời gian quét", "Cơ quan / Nguồn tin", "Tiêu đề / Trích yếu",
+        "Ngày ban hành / Xuất bản", "Đường dẫn (URL)", "Lĩnh vực / Nhóm quy định",
+        "Mức độ quan trọng", "Tóm tắt nội dung", "Trạng thái gửi"
+      ];
+
+      const rows = [
+        ...docsList.map(d => [
+          "Văn bản", d.thoiGianQuet, d.coQuan, d.tieuDe, d.ngayXuatBan,
+          d.link, d.nhomQuyDinh, normalizePriority(d.mucDo),
+          String(d.tomTat || "").replace(/\r?\n/g, " | "), d.trangThaiGui || "Chờ gửi"
+        ]),
+        ...newsList.map(n => [
+          "Tin tức CĐS", n.thoiGianQuet, n.nguon, n.tieuDe, n.ngayXuatBan,
+          n.link, n.linhVuc, normalizePriority(n.mucDo),
+          String(n.tomTat || "").replace(/\r?\n/g, " | "), n.trangThaiGui || "Chờ gửi"
+        ])
+      ];
+
+      const csv = "\uFEFF" + [headers, ...rows]
+        .map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dieu_hanh_tin_van_ban_cds_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Đã xuất tệp CSV tổng hợp Tin tức & Văn bản CĐS");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const saved = localStorage.getItem(APP_CONFIG.STORAGE_KEY_URL) || APP_CONFIG.DEFAULT_WEB_APP_URL || "";
+        if (saved) document.getElementById("web-app-url-input").value = saved;
+      } catch (e) {}
+      fetchDynamicSheetData("init");
+    });
+  </script>
+</body>
+</html>
