@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Điều hành Bot Điểm báo Chuyển đổi số (DX News Bot Portal)</title>
+  <meta name="description" content="Cổng điều hành tự động thu thập RSS, phân loại 8 lĩnh vực chuyển đổi số, đánh giá mức độ quan trọng, tóm tắt 3 gạch đầu dòng bằng Gemini và điều phối bản tin 7h30 sáng." />
+
+  <!-- Thẻ Open Graph sạch cho Zalo, Facebook và trình xem trước liên kết -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="DX News Bot Portal" />
+  <meta property="og:title" content="Cổng Điều hành Bot Điểm báo Chuyển đổi số" />
+  <meta property="og:description" content="Bảng tin 10 cột chuẩn (A-J), phân loại lĩnh vực và mức độ ưu tiên, giám sát Error_Log và mã nguồn Google Apps Script hoàn chỉnh." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            gov: {
+              50: '#f3f7fc',
+              100: '#e4edf9',
+              200: '#c3d7f2',
+              600: '#1e40af',
+              700: '#1d3a8a',
+              800: '#16295e',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#f6f8fb] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Dải hành chính trên cùng -->
+  <div class="bg-gov-800 text-slate-100 text-xs border-b border-gov-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span class="font-medium tracking-wide truncate">HỆ THỐNG ĐIỀU HÀNH THÔNG TIN CHUYỂN ĐỔI SỐ</span>
+      </div>
+      <div class="flex items-center gap-3 text-slate-300 shrink-0 whitespace-nowrap">
+        <span>Cấu trúc chuẩn: <strong class="text-white">10 cột (A–J)</strong></span>
+        <span class="text-slate-600">|</span>
+        <span>Điểm báo sáng: <strong class="text-white">07:30 hằng ngày</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh tiêu đề & Điều hướng chính -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-gov-700 text-white flex items-center justify-center shrink-0 border border-gov-800">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">
+                Cổng Điều hành Bot Điểm báo Chuyển đổi số
+              </h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gov-50 text-gov-700 border border-gov-200 whitespace-nowrap shrink-0">
+                DX News Bot Portal
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
+              Đồng bộ Google Sheets (10 cột A–J), phân loại 8 lĩnh vực CĐS, đánh giá mức độ ưu tiên &amp; tóm tắt 3 gạch đầu dòng
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="openPreviewModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-gov-700 border border-gov-200 hover:bg-gov-50 transition cursor-pointer whitespace-nowrap">
+            <span>Xem trước bản tin 7h30</span>
+          </button>
+          <button type="button" onclick="exportCSV10Cols()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">
+            <span>Xuất CSV (10 cột)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng các phân hệ -->
+      <nav class="flex items-center gap-1 overflow-x-auto -mb-px" aria-label="Điều hướng phân hệ">
+        <button id="nav-overview" type="button" onclick="switchSection('overview')" class="px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-gov-700 text-gov-700">
+          1. Bảng tin 10 cột &amp; Giám sát lỗi
+        </button>
+        <button id="nav-setup" type="button" onclick="switchSection('setup')" class="px-4 py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition cursor-pointer border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300">
+          2. Cài đặt Apps Script, GitHub Pages &amp; Mã Code.gs
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Thanh trạng thái kết nối động với Google Apps Script Web App (doGet) -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span id="connection-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 bg-gov-50 text-gov-700 border-gov-200">
+            <span id="connection-dot" class="w-2 h-2 rounded-full bg-gov-600"></span>
+            <span id="connection-text">Chưa gắn Web App (Dữ liệu mẫu)</span>
+          </span>
+          <span class="text-xs text-slate-500 whitespace-nowrap">
+            Đồng bộ lần cuối: <strong id="last-synced-at" class="font-mono text-slate-700">--/--/---- --:--:--</strong>
+          </span>
+          <span id="connection-detail" class="text-xs text-slate-500 truncate"></span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+          <input
+            id="web-app-url-input"
+            type="url"
+            placeholder="Dán URL Web App Apps Script (https://script.google.com/macros/s/.../exec)"
+            class="w-full sm:w-80 px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600 focus:bg-white transition"
+          />
+          <button
+            id="btn-refresh-data"
+            type="button"
+            onclick="fetchDynamicSheetData('manual')"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gov-700 text-white hover:bg-gov-800 disabled:opacity-60 disabled:cursor-not-allowed transition cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="btn-refresh-label">Làm mới dữ liệu</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PHÂN HỆ 1: BẢNG TIN TỨC 10 CỘT (A-J), BỘ LỌC & GIÁM SÁT ERROR_LOG   -->
+    <!-- ===================================================================== -->
+    <div id="section-overview" class="space-y-6">
+
+      <!-- 4 Thẻ chỉ số tổng quan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tổng bài viết CĐS</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gov-50 text-gov-700 whitespace-nowrap">Cột A–J</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-total" class="text-3xl font-bold text-slate-900">0</span>
+            <span class="text-xs text-slate-500">bản ghi</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mức độ Cao</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">Ưu tiên</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-high" class="text-3xl font-bold text-rose-700">0</span>
+            <span class="text-xs text-slate-500">tin trọng tâm</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Chờ gửi sáng</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Cột J trống</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-pending" class="text-3xl font-bold text-amber-800">0</span>
+            <span class="text-xs text-slate-500">tin chưa gửi</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lỗi Error_Log (24h)</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 whitespace-nowrap">Giám sát</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="stat-errors-24h" class="text-3xl font-bold text-slate-900">0</span>
+            <span id="stat-errors-breakdown" class="text-xs text-slate-500 whitespace-nowrap">0 ERROR • 0 WARN</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung giám sát Error_Log & Cảnh báo 24h qua -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Giám sát Nhật ký lỗi <code class="font-mono text-sm bg-slate-100 px-1.5 py-0.5 rounded">Error_Log</code> &amp; Cảnh báo 24 giờ qua</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Tự động lưu trữ log trong <strong>30 ngày</strong>; chèn cảnh báo 24h vào bản tin sáng và gửi tin cảnh báo ngắn lúc 7h30 nếu có <code class="font-mono">ERROR</code> mới dù không có bài mới.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="simulateErrorScenario()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer whitespace-nowrap">
+              Mô phỏng lỗi ERROR 24h
+            </button>
+            <button type="button" onclick="clearSimulatedErrors()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap">
+              Xóa log mô phỏng
+            </button>
+          </div>
+        </div>
+
+        <div id="error-alert-banner"></div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-50 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-3.5 py-2.5 text-left whitespace-nowrap">Thời gian</th>
+                <th class="px-3.5 py-2.5 text-left whitespace-nowrap">Mức độ</th>
+                <th class="px-3.5 py-2.5 text-left whitespace-nowrap">Hàm / Nguồn</th>
+                <th class="px-3.5 py-2.5 text-left">Nội dung</th>
+                <th class="px-3.5 py-2.5 text-left">Ngữ cảnh</th>
+              </tr>
+            </thead>
+            <tbody id="error-log-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bộ lọc thời gian thực cho bảng tin tức 10 cột -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Bảng Tin tức Chuyển đổi số (Chuẩn 10 cột A–J)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              A: Thời gian quét • B: Nguồn tin • C: Tiêu đề bài viết • D: Ngày xuất bản • E: Đường dẫn (URL) • F: Từ khóa khớp • G: Lĩnh vực CĐS • H: Mức độ quan trọng • I: Tóm tắt (3 gạch đầu dòng) • J: Trạng thái gửi
+            </p>
+          </div>
+          <span id="filtered-count-text" class="text-xs font-medium text-slate-600 whitespace-nowrap shrink-0">Hiển thị 0 bài viết</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-5">
+            <label for="filter-keyword" class="sr-only">Tìm kiếm từ khóa</label>
+            <input
+              id="filter-keyword"
+              type="text"
+              oninput="applyFiltersAndRender()"
+              placeholder="Tìm theo tiêu đề, tóm tắt, nguồn tin, từ khóa..."
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600 focus:bg-white transition"
+            />
+          </div>
+
+          <div class="lg:col-span-4">
+            <label for="filter-domain" class="sr-only">Lĩnh vực chuyển đổi số</label>
+            <select
+              id="filter-domain"
+              onchange="applyFiltersAndRender()"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600 focus:bg-white transition"
+            >
+              <option value="ALL">Tất cả 8 Lĩnh vực CĐS</option>
+              <option value="Chính phủ số">Chính phủ số</option>
+              <option value="Chuyển đổi số">Chuyển đổi số</option>
+              <option value="Kinh tế số">Kinh tế số</option>
+              <option value="Xã hội số">Xã hội số</option>
+              <option value="Dữ liệu số">Dữ liệu số</option>
+              <option value="Hạ tầng số">Hạ tầng số</option>
+              <option value="An ninh mạng & ATTT">An ninh mạng &amp; ATTT</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="filter-priority" class="sr-only">Mức độ quan trọng</label>
+            <select
+              id="filter-priority"
+              onchange="applyFiltersAndRender()"
+              class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gov-600 focus:bg-white transition"
+            >
+              <option value="ALL">Mọi mức độ quan trọng</option>
+              <option value="Cao">Cao (Ưu tiên)</option>
+              <option value="Trung bình">Trung bình</option>
+              <option value="Thấp">Thấp</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bảng dữ liệu 10 cột chuẩn (A-J) -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-[1280px] w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-gov-50 text-slate-800 font-semibold">
+              <tr>
+                <th class="px-3 py-3 text-left whitespace-nowrap">A. Thời gian quét</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">B. Nguồn tin</th>
+                <th class="px-3 py-3 text-left min-w-[240px]">C. Tiêu đề bài viết</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">D. Ngày xuất bản</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">E. Đường dẫn (URL)</th>
+                <th class="px-3 py-3 text-left min-w-[140px]">F. Từ khóa khớp</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">G. Lĩnh vực CĐS</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">H. Mức độ quan trọng</th>
+                <th class="px-3 py-3 text-left min-w-[290px]">I. Tóm tắt (3 gạch đầu dòng)</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">J. Trạng thái gửi</th>
+              </tr>
+            </thead>
+            <tbody id="articles-tbody" class="divide-y divide-slate-100 bg-white align-top"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PHÂN HỆ 2: HƯỚNG DẪN CÀI ĐẶT, GITHUB PAGES & MÃ NGUỒN CODE.GS       -->
+    <!-- ===================================================================== -->
+    <div id="section-setup" class="hidden space-y-6">
+
+      <!-- Hướng dẫn cài đặt Google Apps Script & Xuất bản GitHub Pages -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-900">Hướng dẫn cài đặt chính thống &amp; xuất bản GitHub Pages</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Quy trình chuẩn gồm 4 bước để vận hành bot tự động trên Google Sheets + Apps Script và mở trang web động mọi lúc, mọi nơi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-gov-50/70 border border-gov-100 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-gov-700">1. Gắn mã Code.gs vào Google Sheets</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Mở bảng tính Google Sheets &gt; <strong>Tiện ích mở rộng (Extensions) &gt; Apps Script</strong>. Dán toàn bộ mã <code class="font-mono bg-white px-1 rounded border border-slate-200">Code.gs</code> ở khung bên dưới, lưu lại và chạy hàm <code class="font-mono bg-white px-1 rounded border border-slate-200">kiemTraHeThong</code> một lần để cấp quyền.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-gov-50/70 border border-gov-100 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-gov-700">2. Khai báo Script Properties &amp; Triggers</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Trong <strong>Project Settings &gt; Script Properties</strong>, thêm <code class="font-mono bg-white px-1 rounded border border-slate-200">GEMINI_API_KEY</code> cùng khóa <strong>Telegram</strong> (<code class="font-mono bg-white px-1 rounded border border-slate-200">TELEGRAM_BOT_TOKEN</code>, <code class="font-mono bg-white px-1 rounded border border-slate-200">TELEGRAM_CHAT_ID</code>) hoặc <strong>Zalo OA</strong>. Tạo 2 Trigger theo giờ cho <code class="font-mono bg-white px-1 rounded border border-slate-200">hutTinVaTomTatChuyenDoiSo</code> và khung <strong>7am–8am</strong> hằng ngày cho <code class="font-mono bg-white px-1 rounded border border-slate-200">guiBanTinDiemBaoSang</code>.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-gov-50/70 border border-gov-100 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-gov-700">3. Xuất bản Web App (doGet) cho web động</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Trong Apps Script, chọn <strong>Deploy &gt; New deployment &gt; Web app</strong>, đặt <strong>Execute as: Me</strong> và <strong>Who has access: Anyone</strong>, bấm <strong>Deploy</strong> rồi sao chép URL <code class="font-mono bg-white px-1 rounded border border-slate-200">/exec</code> dán vào thanh kết nối ở đầu trang này.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-gov-50/70 border border-gov-100 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-gov-700">4. Đưa index.html lên GitHub Pages</div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Tải tệp <code class="font-mono bg-white px-1 rounded border border-slate-200">index.html</code> lên repository GitHub công khai, vào <strong>Settings &gt; Pages</strong>, chọn nhánh <strong>main</strong> và thư mục <strong>/(root)</strong> để nhận địa chỉ <code class="font-mono bg-white px-1 rounded border border-slate-200">https://&lt;user&gt;.github.io/&lt;repo&gt;/</code> có thẻ Open Graph sạch khi chia sẻ lên Zalo.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Khối mã nguồn Code.gs hoàn chỉnh -->
+      <section class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 bg-slate-800 border-b border-slate-700">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="text-xs font-mono text-slate-200 truncate">Code.gs — Bản hoàn chỉnh (10 cột A–J, Gemini JSON, Ưu tiên Cao, Zalo OA Refresh, Error_Log, kiemTraHeThong, doGet)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="downloadCodeGs()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-slate-100 hover:bg-slate-600 transition cursor-pointer whitespace-nowrap">
+              Tải tệp Code.gs
+            </button>
+            <button type="button" onclick="copyCodeGs()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 transition cursor-pointer whitespace-nowrap">
+              Sao chép mã nguồn
+            </button>
+          </div>
+        </div>
+        <div class="p-5 overflow-x-auto max-h-[620px]">
+          <pre id="code-gs-content" class="text-xs font-mono text-slate-100 leading-relaxed"></pre>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Chân trang -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Cổng Điều hành Bot Điểm báo Chuyển đổi số (DX News Bot Portal)</span>
+      <span>Đồng bộ dữ liệu thời gian thực qua Google Apps Script Web App (doGet)</span>
+    </div>
+  </footer>
+
+  <!-- Modal xem trước bản tin 7h30 sáng (bao gồm cả trường hợp không có bài mới nhưng có ERROR 24h) -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Xem trước bản tin điểm báo 7h30 sáng</h3>
+          <p class="text-xs text-slate-500">Ưu tiên tin mức Cao lên trước, kèm cảnh báo WARN/ERROR 24h qua</p>
+        </div>
+        <button type="button" onclick="closePreviewModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 max-h-80 overflow-y-auto">
+        <pre id="preview-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 leading-relaxed"></pre>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="closePreviewModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gov-700 text-white hover:bg-gov-800 cursor-pointer">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Đã thực hiện</span>
+  </div>
+
+  <script>
+    const CONFIG = {
+      // Có thể dán trực tiếp URL Web App vào đây hoặc nhập trên thanh trạng thái kết nối
+      DEFAULT_WEB_APP_URL: "",
+      STORAGE_URL_KEY: "dx_bot_web_app_url_v1",
+      FETCH_TIMEOUT_MS: 12000
+    };
+
+    const SAMPLE_ARTICLES = [
+      {
+        thoiGianQuet: "13/12/2026 07:00",
+        nguon: "Báo Chính phủ",
+        tieuDe: "Đẩy mạnh kết nối, chia sẻ dữ liệu số phục vụ giải quyết thủ tục hành chính trực tuyến",
+        ngayXuatBan: "13/12/2026 06:15",
+        link: "https://baochinhphu.vn/ket-noi-chia-se-du-lieu-so-chuyen-doi-so.htm",
+        tuKhoa: "chuyển đổi số, dữ liệu số, chính phủ số, đề án 06",
+        linhVuc: "Chính phủ số",
+        mucDo: "Cao",
+        tomTat: "- Liên thông cơ sở dữ liệu chuyên ngành với Cơ sở dữ liệu quốc gia về dân cư.\n- Nâng tỷ lệ dịch vụ công trực tuyến toàn trình, giảm nộp lại hồ sơ giấy.\n- Bảo đảm đồng bộ, xác thực danh tính điện tử an toàn.",
+        trangThaiGui: ""
+      },
+      {
+        thoiGianQuet: "13/12/2026 07:00",
+        nguon: "VnExpress Số hóa",
+        tieuDe: "Tăng cường giám sát an ninh mạng và an toàn thông tin cho hệ thống trọng yếu",
+        ngayXuatBan: "13/12/2026 05:40",
+        link: "https://vnexpress.net/giam-sat-an-ninh-mang-he-thong-trong-yeu.html",
+        tuKhoa: "an ninh mạng, an toàn thông tin, chuyển đổi số",
+        linhVuc: "An ninh mạng & ATTT",
+        mucDo: "Cao",
+        tomTat: "- Rà soát cấp độ an toàn thông tin và phương án ứng cứu sự cố định kỳ.\n- Kết nối cảnh báo tập trung giúp phát hiện sớm dấu hiệu tấn công mạng.\n- Nâng cao năng lực vận hành kỹ thuật và bảo vệ dữ liệu số.",
+        trangThaiGui: ""
+      },
+      {
+        thoiGianQuet: "13/12/2026 05:00",
+        nguon: "Vietnamnet CNTT",
+        tieuDe: "Thúc đẩy kinh tế số và thanh toán không dùng tiền mặt tại các đô thị lớn",
+        ngayXuatBan: "12/12/2026 19:20",
+        link: "https://vietnamnet.vn/thuc-day-kinh-te-so-thanh-toan-khong-dung-tien-mat.html",
+        tuKhoa: "kinh tế số, xã hội số, chuyển đổi số",
+        linhVuc: "Kinh tế số",
+        mucDo: "Trung bình",
+        tomTat: "- Mở rộng hạ tầng thanh toán số tại cơ sở thương mại, dịch vụ và chợ dân sinh.\n- Hỗ trợ doanh nghiệp nhỏ và vừa chuyển đổi quy trình lên nền tảng số.\n- Đảm bảo an toàn giao dịch và minh bạch dữ liệu thanh toán.",
+        trangThaiGui: "Đã gửi"
+      }
+    ];
+
+    const SAMPLE_ERROR_LOGS = [
+      {
+        timestamp: formatNowStr(true),
+        level: "WARN",
+        fn: "layVanBanTuUrl",
+        message: "HTTP 403 - Trang nguồn hạn chế truy cập trực tiếp, đã dùng mô tả RSS",
+        context: "https://example.gov.vn/ban-tin-mau.html"
+      }
+    ];
+
+    let allArticles = [...SAMPLE_ARTICLES];
+    let errorLogs24h = [...SAMPLE_ERROR_LOGS];
+    let isFetching = false;
+
+    function formatNowStr(withSeconds = false) {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const base = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return withSeconds ? `${base}:${pad(d.getSeconds())}` : base;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizePriority(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (s === "cao" || s === "high") return "Cao";
+      if (s === "thấp" || s === "thap" || s === "low") return "Thấp";
+      return "Trung bình";
+    }
+
+    function priorityWeight(val) {
+      const p = normalizePriority(val);
+      if (p === "Cao") return 1;
+      if (p === "Trung bình") return 2;
+      return 3;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-msg").textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 2800);
+    }
+
+    function switchSection(sec) {
+      const isOverview = sec === "overview";
+      document.getElementById("section-overview").classList.toggle("hidden", !isOverview);
+      document.getElementById("section-setup").classList.toggle("hidden", isOverview);
+
+      const navOverview = document.getElementById("nav-overview");
+      const navSetup = document.getElementById("nav-setup");
+
+      if (isOverview) {
+        navOverview.className = "px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-gov-700 text-gov-700";
+        navSetup.className = "px-4 py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition cursor-pointer border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300";
+      } else {
+        navSetup.className = "px-4 py-3 border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition cursor-pointer border-gov-700 text-gov-700";
+        navOverview.className = "px-4 py-3 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition cursor-pointer border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300";
+      }
+    }
+
+    function setConnectionStatus(mode, label, detail = "", syncedTime = "") {
+      const badge = document.getElementById("connection-badge");
+      const dot = document.getElementById("connection-dot");
+      const textEl = document.getElementById("connection-text");
+      const detailEl = document.getElementById("connection-detail");
+      const timeEl = document.getElementById("last-synced-at");
+
+      const presets = {
+        loading: {
+          badge: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 bg-amber-50 text-amber-800 border-amber-200",
+          dot: "w-2 h-2 rounded-full bg-amber-500 animate-pulse"
+        },
+        connected: {
+          badge: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700 border-emerald-200",
+          dot: "w-2 h-2 rounded-full bg-emerald-500"
+        },
+        error: {
+          badge: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 bg-rose-50 text-rose-700 border-rose-200",
+          dot: "w-2 h-2 rounded-full bg-rose-600"
+        },
+        demo: {
+          badge: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 bg-gov-50 text-gov-700 border-gov-200",
+          dot: "w-2 h-2 rounded-full bg-gov-600"
+        }
+      };
+
+      const st = presets[mode] || presets.demo;
+      badge.className = st.badge;
+      dot.className = st.dot;
+      textEl.textContent = label;
+      detailEl.textContent = detail;
+      if (syncedTime) {
+        timeEl.textContent = syncedTime;
+      }
+    }
+
+    function getSavedWebAppUrl() {
+      const inputVal = (document.getElementById("web-app-url-input").value || "").trim();
+      if (inputVal) return inputVal;
+      try {
+        return (localStorage.getItem(CONFIG.STORAGE_URL_KEY) || CONFIG.DEFAULT_WEB_APP_URL || "").trim();
+      } catch (e) {
+        return CONFIG.DEFAULT_WEB_APP_URL || "";
+      }
+    }
+
+    async function fetchDynamicSheetData(triggerSource = "auto") {
+      if (isFetching) return;
+
+      const url = getSavedWebAppUrl();
+      if (url) {
+        try {
+          localStorage.setItem(CONFIG.STORAGE_URL_KEY, url);
+        } catch (e) {}
+      }
+
+      if (!url) {
+        allArticles = [...SAMPLE_ARTICLES];
+        errorLogs24h = [...SAMPLE_ERROR_LOGS];
+        setConnectionStatus("demo", "Đang dùng dữ liệu mẫu", "Gắn URL Web App (/exec) để đồng bộ Google Sheets thật", formatNowStr(true));
+        updateKPIsAndErrorLog();
+        applyFiltersAndRender();
+        if (triggerSource === "manual") showToast("Chưa có URL Web App — đang hiển thị dữ liệu mẫu");
+        return;
+      }
+
+      isFetching = true;
+      const btn = document.getElementById("btn-refresh-data");
+      const btnLabel = document.getElementById("btn-refresh-label");
+      const icon = document.getElementById("refresh-icon");
+      btn.disabled = true;
+      btnLabel.textContent = "Đang tải...";
+      icon.classList.add("animate-spin");
+
+      setConnectionStatus("loading", "Đang đồng bộ Google Sheets...", url);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), CONFIG.FETCH_TIMEOUT_MS);
+
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        if (!data || data.ok !== true || !Array.isArray(data.items)) {
+          throw new Error(data?.error || "Cấu trúc JSON từ doGet không hợp lệ");
+        }
+
+        allArticles = data.items.map(item => ({
+          thoiGianQuet: item.thoiGianQuet || "",
+          nguon: item.nguon || "",
+          tieuDe: item.tieuDe || "",
+          ngayXuatBan: item.ngayXuatBan || "",
+          link: item.link || "",
+          tuKhoa: item.tuKhoa || "",
+          linhVuc: item.linhVuc || "Chuyển đổi số",
+          mucDo: normalizePriority(item.mucDo),
+          tomTat: item.tomTat || "",
+          trangThaiGui: item.trangThaiGui || ""
+        }));
+
+        if (Array.isArray(data.recentLogs)) {
+          errorLogs24h = data.recentLogs;
+        } else {
+          const errC = Number(data.loi24h?.error || 0);
+          const warnC = Number(data.loi24h?.warn || 0);
+          const synth = [];
+          for (let i = 0; i < errC; i++) {
+            synth.push({ timestamp: data.capNhatLuc || formatNowStr(true), level: "ERROR", fn: "Google_Sheets_Error_Log", message: "Lỗi ghi nhận trong 24h qua", context: "Tab Error_Log" });
+          }
+          for (let j = 0; j < warnC; j++) {
+            synth.push({ timestamp: data.capNhatLuc || formatNowStr(true), level: "WARN", fn: "Google_Sheets_Error_Log", message: "Cảnh báo ghi nhận trong 24h qua", context: "Tab Error_Log" });
+          }
+          errorLogs24h = synth;
+        }
+
+        const syncedAt = data.capNhatLuc || formatNowStr(true);
+        setConnectionStatus("connected", `Đã kết nối (${allArticles.length} bài)`, "Dữ liệu trực tiếp từ Google Sheets", syncedAt);
+        updateKPIsAndErrorLog();
+        applyFiltersAndRender();
+        if (triggerSource === "manual") showToast(`Đã cập nhật ${allArticles.length} bài viết từ Google Sheets`);
+      } catch (err) {
+        const msg = err.name === "AbortError" ? "Quá thời gian chờ phản hồi" : err.message;
+        allArticles = [...SAMPLE_ARTICLES];
+        errorLogs24h = [
+          {
+            timestamp: formatNowStr(true),
+            level: "ERROR",
+            fn: "fetchDynamicSheetData",
+            message: `Không thể tải dữ liệu Web App: ${msg}`,
+            context: url
+          }
+        ];
+        setConnectionStatus("error", `Lỗi kết nối (${msg})`, "Tự động dự phòng dữ liệu mẫu", formatNowStr(true));
+        updateKPIsAndErrorLog();
+        applyFiltersAndRender();
+        if (triggerSource === "manual") showToast(`Lỗi kết nối Web App: ${msg}`);
+      } finally {
+        clearTimeout(timeoutId);
+        isFetching = false;
+        btn.disabled = false;
+        btnLabel.textContent = "Làm mới dữ liệu";
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    function updateKPIsAndErrorLog() {
+      const total = allArticles.length;
+      const high = allArticles.filter(a => normalizePriority(a.mucDo) === "Cao").length;
+      const pending = allArticles.filter(a => String(a.trangThaiGui || "").trim() !== "Đã gửi").length;
+
+      const errCount = errorLogs24h.filter(x => String(x.level).toUpperCase() === "ERROR").length;
+      const warnCount = errorLogs24h.filter(x => String(x.level).toUpperCase() === "WARN").length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-high").textContent = high;
+      document.getElementById("stat-pending").textContent = pending;
+      document.getElementById("stat-errors-24h").textContent = errCount + warnCount;
+      document.getElementById("stat-errors-breakdown").textContent = `${errCount} ERROR • ${warnCount} WARN`;
+
+      const banner = document.getElementById("error-alert-banner");
+      if (errCount > 0) {
+        banner.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium">
+            Phát hiện <strong>${errCount} ERROR</strong>${warnCount > 0 ? ` và <strong>${warnCount} WARN</strong>` : ""} trong 24h qua. Nếu 7h30 sáng không có bài mới, hệ thống vẫn gửi tin cảnh báo ngắn đến kênh nhận tin.
+          </div>
+        `;
+      } else if (warnCount > 0) {
+        banner.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium">
+            Ghi nhận <strong>${warnCount} WARN</strong> trong 24h qua. Cảnh báo này sẽ đính kèm trong bản tin điểm báo sáng (không gửi tin riêng nếu không có bài mới).
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium">
+            24 giờ qua không phát sinh ERROR hay WARN mới trên <code class="font-mono">Error_Log</code> (chính sách lưu giữ 30 ngày).
+          </div>
+        `;
+      }
+
+      const tbody = document.getElementById("error-log-tbody");
+      if (errorLogs24h.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Không có bản ghi lỗi/cảnh báo trong 24 giờ qua.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = errorLogs24h.map(row => {
+        const isErr = String(row.level).toUpperCase() === "ERROR";
+        const badge = isErr
+          ? `<span class="px-2 py-0.5 rounded font-semibold bg-rose-50 text-rose-700 border border-rose-200">ERROR</span>`
+          : `<span class="px-2 py-0.5 rounded font-semibold bg-amber-50 text-amber-800 border border-amber-200">WARN</span>`;
+
+        return `
+          <tr>
+            <td class="px-3.5 py-2.5 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
+            <td class="px-3.5 py-2.5 whitespace-nowrap">${badge}</td>
+            <td class="px-3.5 py-2.5 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(row.fn)}</td>
+            <td class="px-3.5 py-2.5 text-slate-800">${escapeHtml(row.message)}</td>
+            <td class="px-3.5 py-2.5 font-mono text-slate-500 max-w-xs truncate">${escapeHtml(row.context)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function simulateErrorScenario() {
+      errorLogs24h.unshift({
+        timestamp: formatNowStr(true),
+        level: "ERROR",
+        fn: "phanTichVaTomTatBangGemini",
+        message: "Mô phỏng lỗi Gemini HTTP 429 khi phân tích bài viết",
+        context: "https://vnexpress.net/sample-dx-error.html"
+      });
+      updateKPIsAndErrorLog();
+      showToast("Đã thêm 1 bản ghi ERROR mô phỏng trong 24h qua");
+    }
+
+    function clearSimulatedErrors() {
+      errorLogs24h = [];
+      updateKPIsAndErrorLog();
+      showToast("Đã xóa danh sách cảnh báo đang hiển thị");
+    }
+
+    function priorityCellStyle(priority) {
+      const p = normalizePriority(priority);
+      if (p === "Cao") return "background-color:#fce8e6;color:#a50e0e;font-weight:700;";
+      if (p === "Thấp") return "background-color:#f1f3f4;color:#5f6368;font-weight:500;";
+      return "background-color:#fef7e0;color:#b06000;font-weight:600;";
+    }
+
+    function applyFiltersAndRender() {
+      const kw = (document.getElementById("filter-keyword").value || "").trim().toLowerCase();
+      const domain = document.getElementById("filter-domain").value;
+      const priority = document.getElementById("filter-priority").value;
+
+      const filtered = allArticles.filter(item => {
+        if (domain !== "ALL" && String(item.linhVuc || "").trim() !== domain) return false;
+        if (priority !== "ALL" && normalizePriority(item.mucDo) !== priority) return false;
+        if (kw) {
+          const hay = `${item.tieuDe} ${item.tomTat} ${item.nguon} ${item.tuKhoa} ${item.linhVuc}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("filtered-count-text").textContent = `Hiển thị ${filtered.length} / ${allArticles.length} bài viết`;
+
+      const tbody = document.getElementById("articles-tbody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">Không tìm thấy bài viết phù hợp với bộ lọc.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const pNorm = normalizePriority(item.mucDo);
+        const bulletsHtml = String(item.tomTat || "")
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(Boolean)
+          .map(line => `<div>${escapeHtml(line.startsWith("-") ? line : "- " + line)}</div>`)
+          .join("");
+
+        const isSent = String(item.trangThaiGui || "").trim() === "Đã gửi";
+        const sentBadge = isSent
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Đã gửi</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 whitespace-nowrap">Chờ gửi</span>`;
+
+        const safeLink = /^https?:\/\//i.test(item.link || "") ? item.link : "#";
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="px-3 py-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(item.thoiGianQuet)}</td>
+            <td class="px-3 py-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(item.nguon)}</td>
+            <td class="px-3 py-3 font-semibold text-slate-900 leading-snug">${escapeHtml(item.tieuDe)}</td>
+            <td class="px-3 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(item.ngayXuatBan)}</td>
+            <td class="px-3 py-3 whitespace-nowrap">
+              <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="text-gov-700 hover:underline font-medium">Mở liên kết</a>
+            </td>
+            <td class="px-3 py-3 text-slate-600">${escapeHtml(item.tuKhoa)}</td>
+            <td class="px-3 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-gov-50 text-gov-800 border border-gov-200">${escapeHtml(item.linhVuc)}</span>
+            </td>
+            <td class="px-3 py-3 whitespace-nowrap" style="${priorityCellStyle(pNorm)}">
+              ${escapeHtml(pNorm)}
+            </td>
+            <td class="px-3 py-3 text-slate-700 leading-relaxed space-y-0.5">${bulletsHtml || "-"}</td>
+            <td class="px-3 py-3 whitespace-nowrap">${sentBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openPreviewModal() {
+      const unsent = allArticles
+        .filter(a => String(a.trangThaiGui || "").trim() !== "Đã gửi")
+        .sort((a, b) => priorityWeight(a.mucDo) - priorityWeight(b.mucDo));
+
+      const errCount = errorLogs24h.filter(x => String(x.level).toUpperCase() === "ERROR").length;
+      const warnCount = errorLogs24h.filter(x => String(x.level).toUpperCase() === "WARN").length;
+      const todayStr = formatNowStr(false).split(" ")[0];
+
+      let text = "";
+      if (unsent.length === 0) {
+        if (errCount > 0) {
+          text =
+            `🚨 CẢNH BÁO HỆ THỐNG ĐIỂM BÁO (${todayStr})\n` +
+            `Hôm nay không có bài viết mới, nhưng phát hiện ${errCount} lỗi ERROR` +
+            (warnCount > 0 ? ` và ${warnCount} WARN` : "") +
+            ` trong 24 giờ qua.\n` +
+            `👉 Vui lòng kiểm tra tab Error_Log trên Google Sheets.`;
+        } else {
+          text = `📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ (${todayStr})\nKhông có bài viết mới và không có lỗi ERROR trong 24h qua.`;
+        }
+      } else {
+        const warnLine = (errCount + warnCount) > 0
+          ? `⚠️ Cảnh báo 24h qua: ${errCount} ERROR, ${warnCount} WARN (xem tab Error_Log)\n`
+          : "";
+        text = `📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ (${todayStr})\n${warnLine}Tổng hợp ${unsent.length} tin mới:\n\n`;
+        unsent.forEach((b, i) => {
+          text += `${i + 1}. [${normalizePriority(b.mucDo)} | ${b.linhVuc}] [${b.nguon}] ${b.tieuDe}\n`;
+          text += `${b.tomTat}\n`;
+          text += `🔗 Xem chi tiết: ${b.link}\n\n`;
+        });
+      }
+
+      document.getElementById("preview-text").textContent = text.trim();
+      const modal = document.getElementById("preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById("preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function exportCSV10Cols() {
+      const headers = [
+        "Thời gian quét", "Nguồn tin", "Tiêu đề bài viết", "Ngày xuất bản",
+        "Đường dẫn (URL)", "Từ khóa khớp", "Lĩnh vực CĐS", "Mức độ quan trọng",
+        "Tóm tắt (3 gạch đầu dòng)", "Trạng thái gửi"
+      ];
+      const rows = allArticles.map(a => [
+        a.thoiGianQuet, a.nguon, a.tieuDe, a.ngayXuatBan, a.link,
+        a.tuKhoa, a.linhVuc, normalizePriority(a.mucDo),
+        String(a.tomTat || "").replace(/\r?\n/g, " | "),
+        a.trangThaiGui || ""
+      ]);
+      const csv = "\uFEFF" + [headers, ...rows]
+        .map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `diem_bao_cds_10_cot_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Đã xuất tệp CSV 10 cột (A–J)");
+    }
+
+    function buildCompleteCodeGs() {
+      return `/**
+ * HỆ THỐNG BOT ĐIỂM BÁO CHUYỂN ĐỔI SỐ (BẢN CHÍNH THỨC - 10 CỘT A-J)
+ * Bao gồm:
+ * - hutTinVaTomTatChuyenDoiSo (quét RSS, lọc từ khóa, chống trùng URL, tải toàn văn, ghi 10 cột)
+ * - phanTichVaTomTatBangGemini (phân loại lĩnh vực, mức độ quan trọng & tóm tắt 3 gạch đầu dòng JSON)
+ * - guiBanTinDiemBaoSang (ưu tiên tin mức Cao, cảnh báo 24h, gửi tin khi có ERROR dù không có bài mới, dọn log 30 ngày)
+ * - lamMoiZaloAccessToken, guiQuaTelegram, guiQuaZaloOA
+ * - ghiLoiVaoSheet, demLoiTrong24GioQua, donDepErrorLogCu
+ * - kiemTraHeThong
+ * - doGet (điểm cuối JSON cho trang HTML đọc dữ liệu động)
+ */
+
+const CAU_HINH = {
+  TIMEZONE: "GMT+7",
+  GEMINI_MODEL: "gemini-3.5-flash-lite",
+  MAX_ARTICLE_CHARS: 8000,
+  SLEEP_BETWEEN_GEMINI_MS: 1500,
+  TELEGRAM_BATCH_SIZE: 5,
+  MAIN_SHEET_NAME: "",
+  ERROR_LOG_SHEET: "Error_Log",
+  ERROR_RETENTION_DAYS: 30,
+  KENH_GUI_MAC_DINH: "TELEGRAM",
+  NGUON_RSS: [
+    { ten: "VnExpress Số hóa", url: "https://vnexpress.net/rss/so-hoa.rss" },
+    { ten: "Vietnamnet CNTT", url: "https://vietnamnet.vn/rss/cong-nghe.rss" },
+    { ten: "Báo Chính phủ", url: "https://baochinhphu.vn/rss/khoa-hoc-cong-he.rss" }
+  ],
+  TU_KHOA: [
+    "chuyển đổi số",
+    "dữ liệu số",
+    "chính phủ số",
+    "kinh tế số",
+    "xã hội số",
+    "trí tuệ nhân tạo",
+    "ai",
+    "an toàn thông tin",
+    "an ninh mạng",
+    "đề án 06"
+  ]
+};
+
+const DANH_MUC_LINH_VUC = [
+  "Chính phủ số",
+  "Chuyển đổi số",
+  "Kinh tế số",
+  "Xã hội số",
+  "Dữ liệu số",
+  "Hạ tầng số",
+  "An ninh mạng & ATTT",
+  "Khác"
+];
+
+const DANH_MUC_MUC_DO = ["Cao", "Trung bình", "Thấp"];
+
+function laySheetChinh() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (CAU_HINH.MAIN_SHEET_NAME) {
+    let sh = ss.getSheetByName(CAU_HINH.MAIN_SHEET_NAME);
+    if (!sh) sh = ss.insertSheet(CAU_HINH.MAIN_SHEET_NAME);
+    return sh;
+  }
+  return ss.getActiveSheet();
+}
+
+function damBaoTieuDeSheetChinh(sheet) {
+  const tieuDeChuan = [
+    "Thời gian quét",
+    "Nguồn tin",
+    "Tiêu đề bài viết",
+    "Ngày xuất bản",
+    "Đường dẫn (URL)",
+    "Từ khóa khớp",
+    "Lĩnh vực CĐS",
+    "Mức độ quan trọng",
+    "Tóm tắt (3 gạch đầu dòng)",
+    "Trạng thái gửi"
+  ];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(tieuDeChuan);
+    sheet.getRange("A1:J1").setFontWeight("bold").setBackground("#e8f0fe");
+    sheet.setFrozenRows(1);
+    return;
+  }
+  const hang1 = sheet.getRange(1, 1, 1, 10).getValues()[0];
+  if (tieuDeChuan.some((col, idx) => !String(hang1[idx] || "").trim())) {
+    sheet.getRange(1, 1, 1, 10).setValues([tieuDeChuan]);
+    sheet.getRange("A1:J1").setFontWeight("bold").setBackground("#e8f0fe");
+    sheet.setFrozenRows(1);
+  }
+}
+
+function hutTinVaTomTatChuyenDoiSo() {
+  const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if (!apiKey) {
+    const msg = "Thiếu GEMINI_API_KEY trong Script Properties.";
+    ghiLoiVaoSheet("hutTinVaTomTatChuyenDoiSo", "ERROR", msg, "Script Properties");
+    throw new Error(msg);
+  }
+
+  const sheet = laySheetChinh();
+  damBaoTieuDeSheetChinh(sheet);
+
+  const duLieuCu = sheet.getDataRange().getValues();
+  const danhSachUrlCu = new Set(duLieuCu.slice(1).map(r => String(r[4] || "").trim()).filter(Boolean));
+  const thoiGianQuet = Utilities.formatDate(new Date(), CAU_HINH.TIMEZONE, "dd/MM/yyyy HH:mm");
+
+  CAU_HINH.NGUON_RSS.forEach(nguon => {
+    try {
+      const response = UrlFetchApp.fetch(nguon.url, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; GoogleAppsScript-DXBot/1.0)" }
+      });
+
+      const code = response.getResponseCode();
+      if (code !== 200) {
+        ghiLoiVaoSheet("hutTinVaTomTatChuyenDoiSo", "WARN", "HTTP " + code, nguon.ten + " - " + nguon.url);
+        return;
+      }
+
+      const xml = XmlService.parse(response.getContentText());
+      const items = xml.getRootElement().getChild("channel").getChildren("item");
+
+      items.forEach(item => {
+        try {
+          const tieuDe = (item.getChildText("title") || "").trim();
+          const link = (item.getChildText("link") || "").trim();
+          const moTa = item.getChildText("description") || "";
+          const ngayDang = (item.getChildText("pubDate") || "").trim();
+
+          if (!link || danhSachUrlCu.has(link)) return;
+
+          const moTaSach = stripHtml(moTa);
+          const noiDungKiemTra = (tieuDe + " " + moTaSach).toLowerCase();
+          const tuKhoaKhop = CAU_HINH.TU_KHOA.filter(kw => noiDungKiemTra.includes(String(kw).toLowerCase()));
+          if (tuKhoaKhop.length === 0) return;
+
+          let noiDungBaiBao = layVanBanTuUrl(link);
+          if (!noiDungBaiBao || noiDungBaiBao.length < 150) {
+            noiDungBaiBao = moTaSach;
+          }
+
+          const phanTich = phanTichVaTomTatBangGemini(
+            apiKey,
+            tieuDe,
+            noiDungBaiBao.slice(0, CAU_HINH.MAX_ARTICLE_CHARS),
+            link
+          );
+
+          sheet.appendRow([
+            thoiGianQuet,
+            nguon.ten,
+            tieuDe,
+            ngayDang,
+            link,
+            tuKhoaKhop.join(", "),
+            phanTich.linhVuc,
+            phanTich.mucDo,
+            phanTich.tomTat,
+            ""
+          ]);
+
+          toMauMucDoQuanTrong(sheet, [{ rowIndex: sheet.getLastRow(), mucDo: phanTich.mucDo }]);
+          danhSachUrlCu.add(link);
+          Utilities.sleep(CAU_HINH.SLEEP_BETWEEN_GEMINI_MS);
+        } catch (itemErr) {
+          ghiLoiVaoSheet("hutTinVaTomTatChuyenDoiSo", "WARN", itemErr, nguon.ten);
+        }
+      });
+    } catch (e) {
+      ghiLoiVaoSheet("hutTinVaTomTatChuyenDoiSo", "ERROR", e, nguon.ten + " - " + nguon.url);
+    }
+  });
+}
+
+function layVanBanTuUrl(url) {
+  try {
+    const res = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8"
+      }
+    });
+    if (res.getResponseCode() !== 200) {
+      ghiLoiVaoSheet("layVanBanTuUrl", "WARN", "HTTP " + res.getResponseCode(), url);
+      return "";
+    }
+    return stripHtml(res.getContentText());
+  } catch (e) {
+    ghiLoiVaoSheet("layVanBanTuUrl", "WARN", e, url);
+    return "";
+  }
+}
+
+function stripHtml(html) {
+  if (!html) return "";
+  return String(html)
+    .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, "\\"")
+    .replace(/&#39;/gi, "'")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
+function phanTichVaTomTatBangGemini(apiKey, tieuDe, noiDung, urlNguon) {
+  const macDinh = {
+    linhVuc: "Chuyển đổi số",
+    mucDo: "Trung bình",
+    tomTat: "- Chưa có tóm tắt chi tiết."
+  };
+
+  const endpoint =
+    \`https://generativelanguage.googleapis.com/v1beta/models/\${CAU_HINH.GEMINI_MODEL}:generateContent?key=\${encodeURIComponent(apiKey)}\`;
+
+  const prompt = [
+    "Bạn là chuyên viên phân tích và biên tập tin tức chuyển đổi số.",
+    "Trả về DUY NHẤT một đối tượng JSON hợp lệ với 3 trường:",
+    '1. "linh_vuc": chọn 1 trong ["Chính phủ số", "Chuyển đổi số", "Kinh tế số", "Xã hội số", "Dữ liệu số", "Hạ tầng số", "An ninh mạng & ATTT", "Khác"].',
+    '2. "muc_do": chọn 1 trong ["Cao", "Trung bình", "Thấp"].',
+    '3. "tom_tat": chuỗi tiếng Việt gồm CHÍNH XÁC 3 gạch đầu dòng ("- ..."), xuống dòng bằng "\\\\n", ngắn gọn, khách quan.',
+    \`Tiêu đề: \${tieuDe}\`,
+    \`Nội dung: \${noiDung}\`
+  ].join("\\n");
+
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.15, responseMimeType: "application/json" }
+  };
+
+  try {
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+
+    const code = res.getResponseCode();
+    const rawText = res.getContentText();
+    if (code !== 200) {
+      ghiLoiVaoSheet("phanTichVaTomTatBangGemini", "ERROR", \`Gemini HTTP \${code}: \${rawText.slice(0, 300)}\`, urlNguon || tieuDe);
+      return macDinh;
+    }
+
+    const data = JSON.parse(rawText);
+    const jsonStr = (data?.candidates?.[0]?.content?.parts || [])
+      .map(p => p.text || "")
+      .join("")
+      .trim()
+      .replace(/^\`\`\`json\\s*/i, "")
+      .replace(/^\`\`\`\\s*/i, "")
+      .replace(/\\s*\`\`\`$/i, "");
+
+    const parsed = JSON.parse(jsonStr);
+    return {
+      linhVuc: DANH_MUC_LINH_VUC.includes(parsed.linh_vuc) ? parsed.linh_vuc : macDinh.linhVuc,
+      mucDo: chuanHoaMucDo(parsed.muc_do),
+      tomTat: String(parsed.tom_tat || "").trim() || macDinh.tomTat
+    };
+  } catch (e) {
+    ghiLoiVaoSheet("phanTichVaTomTatBangGemini", "ERROR", e, urlNguon || tieuDe);
+    return macDinh;
+  }
+}
+
+function chuanHoaMucDo(giaTri) {
+  const s = String(giaTri || "").trim().toLowerCase();
+  if (s === "cao" || s === "high") return "Cao";
+  if (s === "thấp" || s === "thap" || s === "low") return "Thấp";
+  return "Trung bình";
+}
+
+function trongSoMucDo(mucDo) {
+  const p = chuanHoaMucDo(mucDo);
+  if (p === "Cao") return 1;
+  if (p === "Trung bình") return 2;
+  return 3;
+}
+
+function toMauMucDoQuanTrong(sheet, danhSachBai) {
+  if (!sheet || !Array.isArray(danhSachBai) || danhSachBai.length === 0) return;
+  const bangMau = {
+    "Cao": { bg: "#fce8e6", fg: "#a50e0e", bold: true },
+    "Trung bình": { bg: "#fef7e0", fg: "#b06000", bold: false },
+    "Thấp": { bg: "#f1f3f4", fg: "#5f6368", bold: false }
+  };
+  danhSachBai.forEach(bai => {
+    if (!bai || !bai.rowIndex || bai.rowIndex < 2) return;
+    const st = bangMau[chuanHoaMucDo(bai.mucDo)] || bangMau["Trung bình"];
+    sheet.getRange(bai.rowIndex, 8).setBackground(st.bg).setFontColor(st.fg).setFontWeight(st.bold ? "bold" : "normal");
+  });
+}
+
+function guiBanTinDiemBaoSang() {
+  const sheet = laySheetChinh();
+  damBaoTieuDeSheetChinh(sheet);
+  const lastRow = sheet.getLastRow();
+
+  const danhSachBaiMoi = [];
+  if (lastRow > 1) {
+    const data = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    data.forEach((row, index) => {
+      const trangThai = String(row[9] || "").trim();
+      const tieuDe = String(row[2] || "").trim();
+      const link = String(row[4] || "").trim();
+      if (tieuDe && link && trangThai !== "Đã gửi") {
+        danhSachBaiMoi.push({
+          rowIndex: index + 2,
+          thuTuGoc: index,
+          nguon: String(row[1] || "Nguồn tin").trim(),
+          tieuDe: tieuDe,
+          link: link,
+          linhVuc: String(row[6] || "Chuyển đổi số").trim(),
+          mucDo: chuanHoaMucDo(row[7]),
+          tomTat: String(row[8] || "- Chưa có tóm tắt.").trim()
+        });
+      }
+    });
+  }
+
+  if (danhSachBaiMoi.length > 0) {
+    toMauMucDoQuanTrong(sheet, danhSachBaiMoi);
+    danhSachBaiMoi.sort((a, b) => {
+      const diff = trongSoMucDo(a.mucDo) - trongSoMucDo(b.mucDo);
+      return diff !== 0 ? diff : (a.thuTuGoc - b.thuTuGoc);
+    });
+  }
+
+  const ngayHomNay = Utilities.formatDate(new Date(), CAU_HINH.TIMEZONE, "dd/MM/yyyy");
+  const thongKeLoi = demLoiTrong24GioQua();
+
+  if (danhSachBaiMoi.length === 0) {
+    if (thongKeLoi.error > 0) {
+      const tinCanhBao =
+        \`🚨 CẢNH BÁO HỆ THỐNG ĐIỂM BÁO (\${ngayHomNay})\\n\` +
+        \`Hôm nay không có bài viết mới, nhưng phát hiện \${thongKeLoi.error} lỗi ERROR\` +
+        (thongKeLoi.warn > 0 ? \` và \${thongKeLoi.warn} WARN\` : "") +
+        \` trong 24 giờ qua.\\n\` +
+        \`👉 Vui lòng kiểm tra tab \${CAU_HINH.ERROR_LOG_SHEET} trên Google Sheets.\`;
+
+      if (!guiTheoKenhCauHinh(tinCanhBao)) {
+        ghiLoiVaoSheet("guiBanTinDiemBaoSang", "ERROR", "Gửi tin cảnh báo lỗi sáng thất bại", ngayHomNay);
+      }
+    }
+    donDepErrorLogAnToan();
+    return;
+  }
+
+  const dongCanhBao = thongKeLoi.tong > 0
+    ? \`⚠️ Cảnh báo 24h qua: \${thongKeLoi.error} ERROR, \${thongKeLoi.warn} WARN (xem tab \${CAU_HINH.ERROR_LOG_SHEET})\\n\`
+    : "";
+
+  const soTinCao = danhSachBaiMoi.filter(b => b.mucDo === "Cao").length;
+  const header =
+    \`📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ (\${ngayHomNay})\\n\` +
+    dongCanhBao +
+    \`Tổng hợp \${danhSachBaiMoi.length} tin mới\` +
+    (soTinCao > 0 ? \` (\${soTinCao} tin mức Cao ưu tiên đầu bản tin)\` : "") +
+    \`:\\n\\n\`;
+
+  for (let i = 0; i < danhSachBaiMoi.length; i += CAU_HINH.TELEGRAM_BATCH_SIZE) {
+    const nhom = danhSachBaiMoi.slice(i, i + CAU_HINH.TELEGRAM_BATCH_SIZE);
+    let noiDungTin = (i === 0) ? header : \`📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ (\${ngayHomNay} - Tiếp theo)\\n\\n\`;
+
+    nhom.forEach((bai, idx) => {
+      noiDungTin += \`\${i + idx + 1}. [\${bai.mucDo} | \${bai.linhVuc}] [\${bai.nguon}] \${bai.tieuDe}\\n\`;
+      noiDungTin += \`\${bai.tomTat}\\n\`;
+      noiDungTin += \`🔗 Xem chi tiết: \${bai.link}\\n\\n\`;
+    });
+
+    if (guiTheoKenhCauHinh(noiDungTin)) {
+      nhom.forEach(bai => sheet.getRange(bai.rowIndex, 10).setValue("Đã gửi"));
+    } else {
+      ghiLoiVaoSheet("guiBanTinDiemBaoSang", "ERROR", "Gửi nhóm bài điểm báo thất bại", ngayHomNay);
+    }
+    Utilities.sleep(1000);
+  }
+
+  donDepErrorLogAnToan();
+}
+
+function guiTheoKenhCauHinh(text) {
+  return String(CAU_HINH.KENH_GUI_MAC_DINH || "").toUpperCase() === "ZALO_OA"
+    ? guiQuaZaloOA(text)
+    : guiQuaTelegram(text);
+}
+
+function guiQuaTelegram(text) {
+  const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty("TELEGRAM_BOT_TOKEN");
+  const chatId = props.getProperty("TELEGRAM_CHAT_ID");
+  if (!token || !chatId) {
+    ghiLoiVaoSheet("guiQuaTelegram", "ERROR", "Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID", "Script Properties");
+    return false;
+  }
+
+  try {
+    const res = UrlFetchApp.fetch(\`https://api.telegram.org/bot\${token}/sendMessage\`, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({ chat_id: chatId, text: text, disable_web_page_preview: true }),
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() === 200) return true;
+    ghiLoiVaoSheet("guiQuaTelegram", "ERROR", \`HTTP \${res.getResponseCode()}: \${res.getContentText().slice(0, 300)}\`, chatId);
+    return false;
+  } catch (e) {
+    ghiLoiVaoSheet("guiQuaTelegram", "ERROR", e, chatId);
+    return false;
+  }
+}
+
+function lamMoiZaloAccessToken() {
+  const props = PropertiesService.getScriptProperties();
+  const appId = props.getProperty("ZALO_APP_ID");
+  const appSecret = props.getProperty("ZALO_APP_SECRET");
+  const refreshToken = props.getProperty("ZALO_REFRESH_TOKEN");
+  if (!appId || !appSecret || !refreshToken) {
+    ghiLoiVaoSheet("lamMoiZaloAccessToken", "ERROR", "Thiếu thông tin xác thực Zalo OA", "Script Properties");
+    return null;
+  }
+
+  try {
+    const res = UrlFetchApp.fetch("https://oauth.zaloapp.com/v4/oa/access_token", {
+      method: "post",
+      headers: { "secret_key": appSecret, "Content-Type": "application/x-www-form-urlencoded" },
+      payload: { app_id: appId, refresh_token: refreshToken, grant_type: "refresh_token" },
+      muteHttpExceptions: true
+    });
+    const rawText = res.getContentText();
+    const data = JSON.parse(rawText || "{}");
+    if (res.getResponseCode() !== 200 || !data.access_token) {
+      ghiLoiVaoSheet("lamMoiZaloAccessToken", "ERROR", \`HTTP \${res.getResponseCode()}: \${rawText.slice(0, 300)}\`, appId);
+      return null;
+    }
+    props.setProperty("ZALO_OA_ACCESS_TOKEN", data.access_token);
+    if (data.refresh_token) props.setProperty("ZALO_REFRESH_TOKEN", data.refresh_token);
+    return data.access_token;
+  } catch (e) {
+    ghiLoiVaoSheet("lamMoiZaloAccessToken", "ERROR", e, appId);
+    return null;
+  }
+}
+
+function guiQuaZaloOA(text) {
+  const props = PropertiesService.getScriptProperties();
+  const targetId = props.getProperty("ZALO_TARGET_ID");
+  if (!targetId) {
+    ghiLoiVaoSheet("guiQuaZaloOA", "ERROR", "Thiếu ZALO_TARGET_ID", "Script Properties");
+    return false;
+  }
+  const accessToken = lamMoiZaloAccessToken() || props.getProperty("ZALO_OA_ACCESS_TOKEN");
+  if (!accessToken) {
+    ghiLoiVaoSheet("guiQuaZaloOA", "ERROR", "Không có ZALO_OA_ACCESS_TOKEN hợp lệ", targetId);
+    return false;
+  }
+  const vanBanAnToan = text.length > 1950 ? text.slice(0, 1950) + "..." : text;
+  try {
+    const res = UrlFetchApp.fetch("https://openapi.zalo.me/v3.0/oa/message/cs", {
+      method: "post",
+      contentType: "application/json",
+      headers: { access_token: accessToken },
+      payload: JSON.stringify({ recipient: { user_id: targetId }, message: { text: vanBanAnToan } }),
+      muteHttpExceptions: true
+    });
+    const rawText = res.getContentText();
+    const body = JSON.parse(rawText || "{}");
+    if (res.getResponseCode() === 200 && body.error === 0) return true;
+    ghiLoiVaoSheet("guiQuaZaloOA", "ERROR", \`Zalo lỗi: \${rawText.slice(0, 300)}\`, targetId);
+    return false;
+  } catch (e) {
+    ghiLoiVaoSheet("guiQuaZaloOA", "ERROR", e, targetId);
+    return false;
+  }
+}
+
+function ghiLoiVaoSheet(tenHam, mucDo, loi, nguCanh) {
+  const thongDiep = (loi && loi.message) ? loi.message : String(loi || "Lỗi không xác định");
+  const chiTietStack = (loi && loi.stack) ? String(loi.stack).slice(0, 1000) : "";
+  const thoiGian = Utilities.formatDate(new Date(), CAU_HINH.TIMEZONE, "dd/MM/yyyy HH:mm:ss");
+  const loaiMuc = String(mucDo || "ERROR").toUpperCase();
+  const contextText = String(nguCanh || "");
+
+  Logger.log(\`[\${thoiGian}] [\${loaiMuc}] [\${tenHam}] \${thongDiep} | \${contextText}\`);
+
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let errorSheet = ss.getSheetByName(CAU_HINH.ERROR_LOG_SHEET);
+    if (!errorSheet) {
+      errorSheet = ss.insertSheet(CAU_HINH.ERROR_LOG_SHEET);
+      errorSheet.appendRow(["Thời gian", "Mức độ", "Hàm / Nguồn lỗi", "Nội dung lỗi", "Ngữ cảnh (URL / Nguồn)", "Chi tiết kỹ thuật"]);
+      errorSheet.getRange("A1:F1").setFontWeight("bold").setBackground("#fce8e6").setFontColor("#a50e0e");
+      errorSheet.setFrozenRows(1);
+    }
+    errorSheet.appendRow([thoiGian, loaiMuc, String(tenHam || ""), thongDiep, contextText, chiTietStack]);
+  } catch (e) {
+    Logger.log("Không thể ghi vào Error_Log: " + e.message);
+  }
+}
+
+function demLoiTrong24GioQua() {
+  const ketQua = { warn: 0, error: 0, tong: 0 };
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const errorSheet = ss.getSheetByName(CAU_HINH.ERROR_LOG_SHEET);
+  if (!errorSheet || errorSheet.getLastRow() <= 1) return ketQua;
+
+  const data = errorSheet.getRange(2, 1, errorSheet.getLastRow() - 1, 2).getValues();
+  const now = Date.now();
+  const moc24h = now - 24 * 60 * 60 * 1000;
+
+  for (let i = 0; i < data.length; i++) {
+    const ts = chuyenSangTimestamp(data[i][0]);
+    if (ts !== null && ts >= moc24h && ts <= now) {
+      const m = String(data[i][1] || "").trim().toUpperCase();
+      if (m === "ERROR") { ketQua.error++; ketQua.tong++; }
+      else if (m === "WARN") { ketQua.warn++; ketQua.tong++; }
+    }
+  }
+  return ketQua;
+}
+
+function donDepErrorLogCu(soNgayGiuLai) {
+  const soNgay = (typeof soNgayGiuLai === "number" && soNgayGiuLai > 0) ? soNgayGiuLai : CAU_HINH.ERROR_RETENTION_DAYS;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const errorSheet = ss.getSheetByName(CAU_HINH.ERROR_LOG_SHEET);
+  if (!errorSheet || errorSheet.getLastRow() <= 1) return;
+
+  const data = errorSheet.getRange(2, 1, errorSheet.getLastRow() - 1, 1).getValues();
+  const moc = Date.now() - soNgay * 24 * 60 * 60 * 1000;
+
+  for (let i = data.length - 1; i >= 0; i--) {
+    const ts = chuyenSangTimestamp(data[i][0]);
+    if (ts !== null && ts < moc) errorSheet.deleteRow(i + 2);
+  }
+}
+
+function donDepErrorLogAnToan() {
+  try {
+    donDepErrorLogCu(CAU_HINH.ERROR_RETENTION_DAYS);
+  } catch (e) {
+    ghiLoiVaoSheet("donDepErrorLogCu", "WARN", e, "Dọn dẹp định kỳ 30 ngày");
+  }
+}
+
+function chuyenSangTimestamp(giaTri) {
+  if (!giaTri) return null;
+  if (Object.prototype.toString.call(giaTri) === "[object Date]" && !isNaN(giaTri.getTime())) {
+    return giaTri.getTime();
+  }
+  const m = String(giaTri).trim().match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})(?:\\s+(\\d{2}):(\\d{2})(?::(\\d{2}))?)?$/);
+  if (m) {
+    return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0) - 7, Number(m[5] || 0), Number(m[6] || 0));
+  }
+  const p = Date.parse(String(giaTri));
+  return isNaN(p) ? null : p;
+}
+
+function kiemTraHeThong() {
+  const thoiGian = Utilities.formatDate(new Date(), CAU_HINH.TIMEZONE, "dd/MM/yyyy HH:mm:ss");
+  const baoCao = [];
+
+  try {
+    const sheet = laySheetChinh();
+    damBaoTieuDeSheetChinh(sheet);
+    baoCao.push("[OK] Sheet chính (" + sheet.getName() + "): đọc/ghi bình thường.");
+  } catch (e) {
+    baoCao.push("[FAIL] Sheet chính: " + e.message);
+  }
+
+  try {
+    ghiLoiVaoSheet("kiemTraHeThong", "WARN", "Kiểm tra ghi nhật ký Error_Log thành công", thoiGian);
+    baoCao.push("[OK] Error_Log: đã ghi thử 1 dòng WARN kiểm tra.");
+  } catch (e) {
+    baoCao.push("[FAIL] Error_Log: " + e.message);
+  }
+
+  const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if (!apiKey) {
+    baoCao.push("[FAIL] Gemini API: thiếu GEMINI_API_KEY trong Script Properties.");
+    ghiLoiVaoSheet("kiemTraHeThong", "ERROR", "Thiếu GEMINI_API_KEY khi kiểm tra hệ thống", thoiGian);
+  } else {
+    const endpoint = \`https://generativelanguage.googleapis.com/v1beta/models/\${CAU_HINH.GEMINI_MODEL}:generateContent?key=\${encodeURIComponent(apiKey)}\`;
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({ contents: [{ parts: [{ text: "Trả lời duy nhất một từ: OK" }] }], generationConfig: { temperature: 0 } }),
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() === 200) {
+      baoCao.push("[OK] Gemini API (" + CAU_HINH.GEMINI_MODEL + "): kết nối thành công.");
+    } else {
+      ghiLoiVaoSheet("kiemTraHeThong", "ERROR", "Gemini HTTP " + res.getResponseCode(), thoiGian);
+      baoCao.push("[FAIL] Gemini API: HTTP " + res.getResponseCode());
+    }
+  }
+
+  const tinTest = \`🧪 KIỂM TRA HỆ THỐNG BOT ĐIỂM BÁO CĐS (\${thoiGian})\\nKênh: \${CAU_HINH.KENH_GUI_MAC_DINH}\`;
+  baoCao.push(guiTheoKenhCauHinh(tinTest) ? "[OK] Kênh gửi: gửi tin thử thành công." : "[FAIL] Kênh gửi: gửi tin thử thất bại.");
+
+  const tongHop = "=== KẾT QUẢ KIỂM TRA HỆ THỐNG ===\\n" + baoCao.join("\\n");
+  Logger.log(tongHop);
+  return tongHop;
+}
+
+function doGet(e) {
+  try {
+    const sheet = laySheetChinh();
+    const lastRow = sheet.getLastRow();
+    const items = [];
+
+    if (lastRow > 1) {
+      const rows = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+      rows.forEach(r => {
+        const tieuDe = String(r[2] || "").trim();
+        const link = String(r[4] || "").trim();
+        if (!tieuDe && !link) return;
+
+        items.push({
+          thoiGianQuet: String(r[0] || ""),
+          nguon: String(r[1] || ""),
+          tieuDe: tieuDe,
+          ngayXuatBan: String(r[3] || ""),
+          link: link,
+          tuKhoa: String(r[5] || ""),
+          linhVuc: String(r[6] || "Chuyển đổi số"),
+          mucDo: chuanHoaMucDo(r[7]),
+          tomTat: String(r[8] || ""),
+          trangThaiGui: String(r[9] || "")
+        });
+      });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const errorSheet = ss.getSheetByName(CAU_HINH.ERROR_LOG_SHEET);
+    const recentLogs = [];
+    const now = Date.now();
+    const moc24h = now - 24 * 60 * 60 * 1000;
+
+    if (errorSheet && errorSheet.getLastRow() > 1) {
+      const errRows = errorSheet.getRange(2, 1, errorSheet.getLastRow() - 1, 5).getValues();
+      for (let i = errRows.length - 1; i >= 0; i--) {
+        const ts = chuyenSangTimestamp(errRows[i][0]);
+        if (ts !== null && ts >= moc24h && ts <= now) {
+          recentLogs.push({
+            timestamp: String(errRows[i][0] || ""),
+            level: String(errRows[i][1] || "ERROR"),
+            fn: String(errRows[i][2] || ""),
+            message: String(errRows[i][3] || ""),
+            context: String(errRows[i][4] || "")
+          });
+        }
+      }
+    }
+
+    const loi24h = demLoiTrong24GioQua();
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        ok: true,
+        capNhatLuc: Utilities.formatDate(new Date(), CAU_HINH.TIMEZONE, "dd/MM/yyyy HH:mm:ss"),
+        loi24h: loi24h,
+        recentLogs: recentLogs,
+        items: items.reverse()
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+    }
+
+    function copyCodeGs() {
+      const code = document.getElementById("code-gs-content").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Đã sao chép toàn bộ mã nguồn Code.gs");
+      } catch (e) {
+        showToast("Vui lòng chọn thủ công hoặc dùng nút Tải tệp Code.gs");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadCodeGs() {
+      const code = document.getElementById("code-gs-content").textContent;
+      const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Code.gs";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Đã tải xuống tệp Code.gs");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("code-gs-content").textContent = buildCompleteCodeGs();
+      try {
+        const savedUrl = localStorage.getItem(CONFIG.STORAGE_URL_KEY) || CONFIG.DEFAULT_WEB_APP_URL || "";
+        if (savedUrl) {
+          document.getElementById("web-app-url-input").value = savedUrl;
+        }
+      } catch (e) {}
+      fetchDynamicSheetData("init");
+    });
+  </script>
+</body>
+</html>
