@@ -595,7 +595,7 @@
 
   <script>
     const APP_CONFIG = {
-      DEFAULT_WEB_APP_URL: "",
+      DEFAULT_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec",
       STORAGE_KEY_URL: "dx_portal_webapp_url_v2",
       FETCH_TIMEOUT_MS: 12000
     };
@@ -1032,21 +1032,31 @@
 
         const parsedNews = [];
         const parsedDocs = [];
+        const mapItem = (x) => ({
+          ...x,
+          thoiGianQuet: x.thoiGian || x.thoiGianQuet || "",
+          ngayXuatBan: x.thoiGian || x.ngayXuatBan || "",
+          link: x.lienKet || x.link || "#",
+          coQuan: x.nguon || x.coQuan || ""
+        });
 
-        if (Array.isArray(data.news) || Array.isArray(data.documents)) {
-          (data.news || []).forEach(n => parsedNews.push(normalizeNewsItem(n)));
-          (data.documents || []).forEach(d => parsedDocs.push(normalizeDocItem(d)));
-        } else if (Array.isArray(data.items)) {
-          data.items.forEach(item => {
-            if (isDocumentRecord(item)) parsedDocs.push(normalizeDocItem(item));
-            else parsedNews.push(normalizeNewsItem(item));
-          });
-        }
+        const rawNews = Array.isArray(data.news) ? data.news : [];
+        const rawDocs = Array.isArray(data.docs || data.documents) ? (data.docs || data.documents) : [];
+
+        rawNews.forEach(n => parsedNews.push(normalizeNewsItem(mapItem(n))));
+        rawDocs.forEach(d => parsedDocs.push(normalizeDocItem(mapItem(d))));
 
         newsList = parsedNews;
         docsList = parsedDocs;
-        errorLogs = Array.isArray(data.recentLogs) ? data.recentLogs : [];
 
+        const rawLogs = Array.isArray(data.errors || data.recentLogs) ? (data.errors || data.recentLogs) : [];
+        errorLogs = rawLogs.map(e => ({
+          timestamp: e.thoiGian || e.timestamp || "",
+          level: e.mucDo || e.level || "ERROR",
+          fn: e.nguon || e.fn || "",
+          message: e.thongDiep || e.message || "",
+          context: e.nguCanh || e.context || ""
+        }));
         const syncedAt = data.capNhatLuc || formatDateTime(true);
         const totalItems = newsList.length + docsList.length;
         setConnectionUI("connected", `Đã kết nối (${totalItems} mục)`, `Đồng bộ thành công từ Google Sheets (${url})`, syncedAt);
@@ -1486,6 +1496,7 @@
       } catch (e) {}
       fetchDynamicSheetData("init");
     });
+     setInterval(() => fetchDynamicSheetData("auto"), 15 * 60 * 1000);
   </script>
 </body>
 </html>
