@@ -15,7 +15,7 @@
     .header-top p { font-size: 13px; opacity: 0.92; margin-top: 4px; }
     .header-actions { display: flex; align-items: center; gap: 10px; }
     .sync-badge { background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
-    .btn-sync { padding: 8px 16px; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3a8a; transition: all 0.2s; }
+    .btn-sync { padding: 8px 16px; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3a8a; }
     .btn-sync:hover { background: #e0e7ff; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
     .stat-card { background: var(--card); padding: 16px 18px; border-radius: 10px; border: 1px solid var(--border); }
@@ -56,7 +56,7 @@
     </div>
     <div class="header-actions">
       <div class="sync-badge" id="lastUpdated">Đang kết nối...</div>
-      <button class="btn-sync" onclick="loadData()">↻ Đồng bộ dữ liệu</button>
+      <button class="btn-sync" id="btnSync">↻ Đồng bộ dữ liệu</button>
     </div>
   </div>
 </header>
@@ -71,21 +71,21 @@
 
   <div class="toolbar">
     <div class="tabs">
-      <button class="tab active" id="tabDocs" onclick="switchTab('docs')">📜 Văn bản quy phạm & Chỉ đạo</button>
-      <button class="tab" id="tabNews" onclick="switchTab('news')">📰 Điểm báo Chuyển đổi số</button>
-      <button class="tab" id="tabErrors" onclick="switchTab('errors')">⚙️ Nhật ký lỗi</button>
+      <button class="tab active" id="tabDocs">📜 Văn bản quy phạm & Chỉ đạo</button>
+      <button class="tab" id="tabNews">📰 Điểm báo Chuyển đổi số</button>
+      <button class="tab" id="tabErrors">⚙️ Nhật ký lỗi</button>
     </div>
     <div class="filters">
-      <select id="priorityFilter" onchange="renderCurrentTab()">
+      <select id="priorityFilter">
         <option value="">Tất cả mức độ</option>
         <option value="Rất cao">Rất cao</option>
         <option value="Cao">Cao</option>
         <option value="Trung bình">Trung bình</option>
       </select>
-      <select id="agencyFilter" onchange="renderCurrentTab()">
+      <select id="agencyFilter">
         <option value="">Tất cả cơ quan / nguồn</option>
       </select>
-      <input type="text" id="searchInput" placeholder="Tìm số hiệu, từ khóa..." oninput="renderCurrentTab()" />
+      <input type="text" id="searchInput" placeholder="Tìm số hiệu, từ khóa..." />
     </div>
   </div>
 
@@ -95,19 +95,21 @@
 </div>
 
 <script>
-  const API_URL = "https://script." + "google." + "com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+  const API_HOST = "script." + "google." + "com";
+  const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+  const API_URL = "https://" + API_HOST + API_PATH;
+
   let appData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
   let currentTab = "docs";
 
-  window.onload = function() { loadData(); };
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  document.getElementById("btnSync").addEventListener("click", loadData);
+  document.getElementById("tabDocs").addEventListener("click", function() { switchTab("docs"); });
+  document.getElementById("tabNews").addEventListener("click", function() { switchTab("news"); });
+  document.getElementById("tabErrors").addEventListener("click", function() { switchTab("errors"); });
+  document.getElementById("priorityFilter").addEventListener("change", renderCurrentTab);
+  document.getElementById("agencyFilter").addEventListener("change", renderCurrentTab);
+  document.getElementById("searchInput").addEventListener("input", renderCurrentTab);
+  window.addEventListener("DOMContentLoaded", loadData);
 
   function normalizeRecord(raw, isDoc) {
     let fetchedAt = raw.fetchedAt || "";
@@ -161,44 +163,56 @@
     };
   }
 
-  async function loadData() {
+  function showMessage(text, isError) {
     const area = document.getElementById("contentArea");
+    area.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "empty-state";
+    if (isError) box.style.color = "#dc2626";
+    box.textContent = text;
+    area.appendChild(box);
+  }
+
+  async function loadData() {
     const badge = document.getElementById("lastUpdated");
-    badge.innerText = "⏳ Đang đồng bộ...";
+    badge.textContent = "⏳ Đang đồng bộ...";
+    showMessage("⏳ Đang đồng bộ dữ liệu tự động...", false);
 
     try {
-      const res = await fetch(API_URL);
+      const res = await fetch(API_URL, { redirect: "follow" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Lỗi API");
-
-      appData = {
-        updatedAt: json.updatedAt || "",
-        docs: (json.docs || new Array()).map(function(x) { return normalizeRecord(x, true); }),
-        news: (json.news || new Array()).map(function(x) { return normalizeRecord(x, false); }),
-        errors: json.errors || new Array()
-      };
-
-      badge.innerText = "Cập nhật: " + appData.updatedAt;
-      document.getElementById("statDocs").innerText = appData.docs.length;
-      document.getElementById("statNews").innerText = appData.news.length;
-      document.getElementById("statErrors").innerText = appData.errors.length;
-
-      const highCount = appData.docs.concat(appData.news).filter(function(x) {
+if (!json.ok) throw new Error(json.error || "Lỗi dữ liệu API");
+appData = {
+updatedAt: json.updatedAt || "",
+docs: (json.docs || new Array()).map(function(x) { return normalizeRecord(x, true); }),
+news: (json.news || new Array()).map(function(x) { return normalizeRecord(x, false); }),
+errors: json.errors || new Array()
+};
+badge.textContent = "Cập nhật: " + appData.updatedAt;
+document.getElementById("statDocs").textContent = appData.docs.length;
+document.getElementById("statNews").textContent = appData.news.length;
+document.getElementById("statErrors").textContent = appData.errors.length;
+const highCount = appData.docs.concat(appData.news).filter(function(x) {
 return x.priority === "Rất cao" || x.priority === "Cao";
 }).length;
-document.getElementById("statHigh").innerText = highCount;
+document.getElementById("statHigh").textContent = highCount;
 populateAgencyFilter();
 renderCurrentTab();
 } catch (err) {
-badge.innerText = "Lỗi đồng bộ";
-area.innerHTML = '❌ Không thể tải dữ liệu: ' + escapeHtml(err.message) + '';
+badge.textContent = "Lỗi đồng bộ";
+showMessage("❌ Không thể tải dữ liệu: " + err.message, true);
 }
 }
 function populateAgencyFilter() {
 const select = document.getElementById("agencyFilter");
 const items = currentTab === "docs" ? appData.docs : (currentTab === "news" ? appData.news : new Array());
 const agencies = Array.from(new Set(items.map(function(x) { return x.agency; }).filter(Boolean)));
-select.innerHTML = 'Tất cả cơ quan / nguồn (' + agencies.length + ')';
+select.innerHTML = "";
+const defOpt = document.createElement("option");
+defOpt.value = "";
+defOpt.textContent = "Tất cả cơ quan / nguồn (" + agencies.length + ")";
+select.appendChild(defOpt);
 agencies.forEach(function(ag) {
 const opt = document.createElement("option");
 opt.value = ag;
@@ -208,15 +222,20 @@ select.appendChild(opt);
 }
 function switchTab(tab) {
 currentTab = tab;
-document.querySelectorAll(".tab").forEach(function(el) { el.classList.remove("active"); });
-if (tab === "docs") document.getElementById("tabDocs").classList.add("active");
-if (tab === "news") document.getElementById("tabNews").classList.add("active");
-if (tab === "errors") document.getElementById("tabErrors").classList.add("active");
+document.getElementById("tabDocs").classList.toggle("active", tab === "docs");
+document.getElementById("tabNews").classList.toggle("active", tab === "news");
+document.getElementById("tabErrors").classList.toggle("active", tab === "errors");
 const isErr = tab === "errors";
 document.getElementById("agencyFilter").style.display = isErr ? "none" : "inline-block";
 document.getElementById("priorityFilter").style.display = isErr ? "none" : "inline-block";
 populateAgencyFilter();
 renderCurrentTab();
+}
+function createBadge(text, className) {
+const span = document.createElement("span");
+span.className = "badge " + className;
+span.textContent = text;
+return span;
 }
 function renderCurrentTab() {
 const area = document.getElementById("contentArea");
@@ -225,12 +244,24 @@ const ag = document.getElementById("agencyFilter").value;
 const pr = document.getElementById("priorityFilter").value;
 if (currentTab === "errors") {
 if (appData.errors.length === 0) {
-area.innerHTML = '✅ Hệ thống hoạt động ổn định, không có lỗi.';
+showMessage("✅ Hệ thống hoạt động ổn định, không có lỗi.", false);
 return;
 }
-area.innerHTML = appData.errors.map(function(e) {
-return '[' + escapeHtml(e.level) + '] ' + escapeHtml(e.time) + ' — ' + escapeHtml(e.source) + '' + escapeHtml(e.message) + '';
-}).join("");
+area.innerHTML = "";
+appData.errors.forEach(function(e) {
+const card = document.createElement("div");
+card.className = "doc-card";
+card.style.padding = "12px 16px";
+const meta = document.createElement("div");
+meta.style.cssText = "font-size:13px;color:#6b7280;margin-bottom:4px;font-weight:600;";
+meta.textContent = "[" + e.level + "] " + e.time + " — " + e.source;
+const msg = document.createElement("div");
+msg.style.fontSize = "14px";
+msg.textContent = e.message;
+card.appendChild(meta);
+card.appendChild(msg);
+area.appendChild(card);
+});
 return;
 }
 let list = currentTab === "docs" ? appData.docs : appData.news;
@@ -242,20 +273,45 @@ return (x.title + " " + x.summary + " " + x.docNumber + " " + x.agency).toLowerC
 });
 }
 if (list.length === 0) {
-area.innerHTML = 'Không tìm thấy mục nào phù hợp.';
+showMessage("Không tìm thấy mục nào phù hợp với bộ lọc hiện tại.", false);
 return;
 }
-area.innerHTML = list.map(function(item) {
+area.innerHTML = "";
+list.forEach(function(item) {
+const card = document.createElement("div");
+card.className = "doc-card";
+const header = document.createElement("div");
+header.className = "card-header";
+header.textContent = item.title;
+card.appendChild(header);
+const badges = document.createElement("div");
+badges.className = "badges";
 let pClass = "badge-med";
 if (item.priority === "Rất cao") pClass = "badge-high";
 else if (item.priority === "Thấp") pClass = "badge-low";
-let badges = '' + escapeHtml(item.priority || "Cao") + '';
-if (item.agency) badges += '🏛️ ' + escapeHtml(item.agency) + '';
-if (item.docNumber) badges += '📑 Số: ' + escapeHtml(item.docNumber) + '';
-if (item.field) badges += '' + escapeHtml(item.field) + '';
-const linkBtn = item.url && item.url.startsWith("http")
-? 'Xem nguồn gốc →'
-: 'Không có liên kết';
-return '' + escapeHtml(item.title) + '' + badges + '' + escapeHtml(item.summary || "Đang cập nhật tóm tắt...") + '📅 Cập nhật: ' + escapeHtml(item.publishedAt) + '' + linkBtn + '';
-}).join("");
+badges.appendChild(createBadge(item.priority || "Cao", pClass));
+if (item.agency) badges.appendChild(createBadge("🏛️ " + item.agency, "badge-agency"));
+if (item.docNumber) badges.appendChild(createBadge("📑 Số: " + item.docNumber, "badge-code"));
+if (item.field) badges.appendChild(createBadge(item.field, "badge-field"));
+card.appendChild(badges);
+const summary = document.createElement("div");
+summary.className = "card-summary";
+summary.textContent = item.summary || "Đang cập nhật tóm tắt nội dung...";
+card.appendChild(summary);
+const footer = document.createElement("div");
+footer.className = "card-footer";
+const dateSpan = document.createElement("span");
+dateSpan.textContent = "📅 Cập nhật: " + item.publishedAt;
+footer.appendChild(dateSpan);
+if (item.url && item.url.startsWith("http")) {
+const link = document.createElement("a");
+link.href = item.url;
+link.target = "_blank";
+link.rel = "noopener noreferrer";
+link.textContent = "Xem nguồn gốc →";
+footer.appendChild(link);
+}
+card.appendChild(footer);
+area.appendChild(card);
+});
 }
