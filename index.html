@@ -5,57 +5,238 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Điều Hành Văn Bản & Điểm Báo Chuyển Đổi Số</title>
   <style>
-    :root { --primary: #1a56db; --primary-light: #ebf5ff; --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --danger: #dc2626; --emerald: #047857; --emerald-light: #ecfdf5; }
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    header { background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%); color: #fff; padding: 18px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-    .container { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .header-top h1 { font-size: 19px; font-weight: 700; }
-    .header-top p { font-size: 13px; opacity: 0.92; margin-top: 3px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .sync-badge { background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
-    .btn-header { padding: 7px 14px; border: 1px solid rgba(255,255,255,0.45); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3a8a; }
-    .btn-header:hover { background: #e0e7ff; }
-    .btn-log { background: rgba(255,255,255,0.12); color: #fff; }
-    .btn-log:hover { background: rgba(255,255,255,0.25); }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
-    .stat-card { background: var(--card); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); }
-    .stat-card .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
-    .stat-card .value { font-size: 24px; font-weight: 700; margin-top: 2px; color: var(--primary); }
-    .filter-bar { background: var(--card); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-    .filter-bar select, .filter-bar input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
-    .filter-bar input { flex: 1; min-width: 240px; }
-    .dual-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin-bottom: 40px; }
-    @media (max-width: 960px) { .dual-columns { grid-template-columns: 1fr; } }
-    .col-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .col-title { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; margin-bottom: 14px; }
-    .col-title-docs { background: #dbeafe; color: #1e3a8a; border-left: 4px solid #1d4ed8; }
-    .col-title-news { background: var(--emerald-light); color: #065f46; border-left: 4px solid #059669; }
-    .col-count { background: #fff; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .cards-list { display: flex; flex-direction: column; gap: 12px; }
-    .doc-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-    .card-header { font-weight: 700; font-size: 14.5px; color: #111827; margin-bottom: 10px; line-height: 1.45; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
-    .badge-high { background: #fee2e2; color: #b91c1c; }
-    .badge-med { background: #fef3c7; color: #b45309; }
-    .badge-low { background: #f3f4f6; color: #4b5563; }
-    .badge-agency { background: #e0e7ff; color: #3730a3; }
-    .badge-code { background: #d1fae5; color: #065f46; }
-    .badge-field { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-    .card-summary { font-size: 13.5px; color: #374151; margin-bottom: 12px; line-height: 1.55; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
-    .card-footer a { color: var(--primary); font-weight: 600; text-decoration: none; padding: 4px 10px; background: var(--primary-light); border-radius: 6px; }
-    .card-footer a:hover { background: #dbeafe; }
-    .empty-state { text-align: center; padding: 30px 16px; background: #fff; border-radius: 8px; color: var(--muted); border: 1px dashed #d1d5db; font-size: 13.5px; }
-    .log-panel { display: none; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 40px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .container { max-width: 1440px; margin: 0 auto; padding: 0 20px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .header-top h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .header-top p { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sync-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .btn-header {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      color: var(--primary-dark);
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .btn-header:hover { background: #e0e7ff; transform: translateY(-1px); }
+    .btn-log {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .btn-log:hover { background: rgba(255, 255, 255, 0.25); }
 
-    /* Phân trang */
-    .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .page-info { font-size: 12.5px; color: var(--muted); font-weight: 500; }
-    .page-controls { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-    .page-btn { padding: 5px 10px; border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+    .stat-card .value { font-size: 28px; font-weight: 800; margin-top: 6px; color: var(--primary); }
+
+    .filter-bar {
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .filter-bar select, .filter-bar input {
+      padding: 9px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .filter-bar select:focus, .filter-bar input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+    .filter-bar input { flex: 1; min-width: 260px; }
+
+    .dual-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 960px) { .dual-columns { grid-template-columns: 1fr; } }
+
+    .col-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .col-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+    .col-title-docs { background: #eff6ff; color: #1e3a8a; border-left: 4px solid #1d4ed8; }
+    .col-title-news { background: #ecfdf5; color: #065f46; border-left: 4px solid #059669; }
+    .col-count {
+      background: #fff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .cards-list { display: flex; flex-direction: column; gap: 14px; }
+    .doc-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .doc-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+    .card-header { font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 10px; line-height: 1.45; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
+    .badge-high { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-med { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-low { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+    .badge-agency { background: #eef2ff; color: #3730a3; }
+    .badge-code { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-weight: 700; }
+    .badge-field { background: #f1f5f9; color: #334155; }
+
+    .card-summary { font-size: 13.5px; color: #475569; margin-bottom: 14px; line-height: 1.6; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-footer a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      padding: 5px 12px;
+      background: var(--primary-light);
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .card-footer a:hover { background: #dbeafe; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: #f8fafc;
+      border-radius: 10px;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+    }
+    .log-panel {
+      display: none;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .page-info { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .page-controls { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .page-btn {
+      padding: 6px 11px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
     .page-btn:hover:not(:disabled) { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
     .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -101,58 +282,23 @@
 
   <div id="logPanel" class="log-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong>⚙️ Nhật ký hoạt động & Cảnh báo hệ thống</strong>
-      <button class="btn-header" style="border:1px solid #d1d5db;" id="btnCloseLog">✕ Đóng nhật ký</button>
-    </div>
-    <div id="logList" class="cards-list"></div>
-  </div>
-
-  <div id="mainBoard" class="dual-columns">
-    <div class="col-panel" id="panelDocs">
-      <div class="col-title col-title-docs">
-        <span>📜 VĂN BẢN QUY PHẠM & CHỈ ĐẠO</span>
-        <span class="col-count" id="colDocsCount">0</span>
-      </div>
-      <div id="docsList" class="cards-list">
-        <div class="empty-state">⏳ Đang tải danh sách văn bản...</div>
-      </div>
-      <div id="docsPagination"></div>
-    </div>
-
-    <div class="col-panel" id="panelNews">
-      <div class="col-title col-title-news">
-        <span>📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ</span>
-        <span class="col-count" id="colNewsCount">0</span>
-      </div>
-      <div id="newsList" class="cards-list">
-        <div class="empty-state">⏳ Đang tải tin tức chuyển đổi số...</div>
-      </div>
-      <div id="newsPagination"></div>
-    </div>
-  </div>
-</div>
-
-<script>
-  const API_HOST = "script." + "google." + "com";
-  const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
-  const API_URL = "https://" + API_HOST + API_PATH;
-
-  const ITEMS_PER_PAGE = 5;
-  let docsCurrentPage = 1;
-  let newsCurrentPage = 1;
-
-  let cleanDocs = new Array();
-  let cleanNews = new Array();
-  let cleanErrors = new Array();
-
-  document.getElementById("btnSync").addEventListener("click", loadData);
-  document.getElementById("priorityFilter").addEventListener("change", resetPageAndRender);
-  document.getElementById("agencyFilter").addEventListener("change", resetPageAndRender);
-  document.getElementById("searchInput").addEventListener("input", resetPageAndRender);
-  document.getElementById("btnToggleLog").addEventListener("click", function() {
-    const lp = document.getElementById("logPanel");
-    lp.style.display = lp.style.display === "block" ? "none" : "block";
-  });
+const API_HOST = "script." + "google." + "com";
+const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+const API_URL = "https://" + API_HOST + API_PATH;
+const ITEMS_PER_PAGE = 5;
+let docsCurrentPage = 1;
+let newsCurrentPage = 1;
+let cleanDocs = new Array();
+let cleanNews = new Array();
+let cleanErrors = new Array();
+document.getElementById("btnSync").addEventListener("click", loadData);
+document.getElementById("priorityFilter").addEventListener("change", resetPageAndRender);
+document.getElementById("agencyFilter").addEventListener("change", resetPageAndRender);
+document.getElementById("searchInput").addEventListener("input", resetPageAndRender);
+document.getElementById("btnToggleLog").addEventListener("click", function() {
+const lp = document.getElementById("logPanel");
+lp.style.display = lp.style.display === "block" ? "none" : "block";
+});
 document.getElementById("btnCloseLog").addEventListener("click", function() {
 document.getElementById("logPanel").style.display = "none";
 });
@@ -163,15 +309,37 @@ newsCurrentPage = 1;
 renderBoard();
 }
 function extractRealDocCode(text) {
-const suffixes = [
-"NĐ-CP", "QĐ-TTg", "CT-TTg", "CĐ-TTg", "TB-VPCP", "NQ-CP",
-"TT-[A-ZĐ]{2,10}", "QĐ-[A-ZĐ]{2,10}", "KH-[A-ZĐ]{2,10}", "VBHN-[A-ZĐ]{2,10}",
-"NQ/TW", "CT/TW", "KL/TW", "QĐ/TW", "QH\d{2}"
+const rawStr = String(text || "");
+const parts = rawStr.split(" ");
+const markers = [
+"/NĐ-CP", "-NĐ-CP", "/QĐ-TTg", "-QĐ-TTg", "/CT-TTg", "-CT-TTg",
+"/CĐ-TTg", "-CĐ-TTg", "/TB-VPCP", "-TB-VPCP", "/NQ-CP", "-NQ-CP",
+"/TT-", "-TT-", "/QĐ-", "-QĐ-", "/KH-", "-KH-", "/VBHN-", "-VBHN-",
+"/NQ/TW", "/CT/TW", "/KL/TW", "/QĐ/TW", "/QH"
 ];
-const pattern = "\b\d{1,4}(?:\/\d{4})?[\/\-](" + suffixes.join("|") + ")\b";
-const regex = new RegExp(pattern, "i");
-const m = String(text || "").match(regex);
-return m ? m[0] : "";
+for (let i = 0; i < parts.length; i++) {
+let tk = parts[i].replace(/^[,;():"“”]+|[,;():"“”]+$/g, "");
+if (tk.length >= 5 && tk.charCodeAt(0) >= 48 && tk.charCodeAt(0) <= 57) {
+const up = tk.toUpperCase();
+for (let j = 0; j < markers.length; j++) {
+if (up.indexOf(markers[j]) !== -1) {
+return tk;
+}
+}
+}
+}
+return "";
+}
+function hasDocPrefix(title) {
+const t = String(title || "").trim().toLowerCase();
+const prefixes = [
+"nghị định", "quyết định", "thông tư", "nghị quyết",
+"chỉ thị", "luật", "công điện", "văn bản hợp nhất", "thông báo số"
+];
+for (let i = 0; i < prefixes.length; i++) {
+if (t.startsWith(prefixes[i])) return true;
+}
+return false;
 }
 function classifyAndNormalize(raw) {
 let fetchedAt = raw.fetchedAt || "";
@@ -193,18 +361,16 @@ agency = publishedAt;
 publishedAt = fetchedAt;
 docNumber = raw.url && !String(raw.url).startsWith("http") ? raw.url : "";
 }
-const docPrefixes = ["nghị định", "quyết định", "thông tư", "nghị quyết", "chỉ thị", "luật", "công điện", "văn bản hợp nhất"];
-const prefixRegex = new RegExp("^(" + docPrefixes.join("|") + ")\s+(?:số\s+)?\d+", "i");
 const realCode = extractRealDocCode(title) || extractRealDocCode(docNumber);
-const isRealDoc = Boolean(realCode) || prefixRegex.test(title.trim());
-if (!agency || agency === "Khác") {
+const isRealDoc = Boolean(realCode) || hasDocPrefix(title);
+if (!agency || agency === "Khác" || agency === "Chính phủ") {
 if (title.indexOf("TT-BTC") !== -1) agency = "Bộ Tài chính";
 else if (title.indexOf("TT-BCA") !== -1) agency = "Bộ Công an";
 else if (title.indexOf("TT-BKHCN") !== -1 || title.indexOf("TT-BTTTT") !== -1) agency = "Bộ Khoa học và Công nghệ";
 else if (title.indexOf("TT-BNNMT") !== -1 || title.indexOf("TT-BTNMT") !== -1) agency = "Bộ Nông nghiệp và Môi trường";
 else if (title.indexOf("NĐ-CP") !== -1 || title.indexOf("QĐ-TTg") !== -1 || title.indexOf("CĐ-TTg") !== -1) agency = "Chính phủ / Thủ tướng Chính phủ";
 else if (title.indexOf("VBHN-VPQH") !== -1 || title.indexOf("QH") !== -1) agency = "Quốc hội / Văn phòng Quốc hội";
-else agency = isRealDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
+else if (!agency || agency === "Khác") agency = isRealDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
 }
 return {
 isRealDoc: isRealDoc,
