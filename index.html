@@ -7,6 +7,7 @@
   <style>
     :root {
       --primary: #1a56db;
+      --primary-dark: #1e3a8a;
       --primary-light: #ebf5ff;
       --bg: #f3f4f6;
       --card: #ffffff;
@@ -14,6 +15,8 @@
       --muted: #6b7280;
       --border: #e5e7eb;
       --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -26,55 +29,43 @@
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
       color: #fff;
       padding: 20px 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
     .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .header-top h1 { font-size: 20px; font-weight: 700; }
-    .header-top p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
-    .api-bar {
-      background: var(--card);
-      margin: 16px auto;
-      padding: 14px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
+    .header-top h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+    .header-top p { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .sync-badge {
+      background: rgba(255,255,255,0.15);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
     }
-    .api-bar input {
-      flex: 1;
-      min-width: 260px;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 13px;
-    }
-    .btn {
-      padding: 9px 16px;
-      border: none;
+    .btn-refresh {
+      padding: 7px 14px;
+      border: 1px solid rgba(255,255,255,0.4);
       border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      background: var(--primary);
+      background: rgba(255,255,255,0.1);
       color: #fff;
+      transition: background 0.2s;
     }
-    .btn:hover { background: #1e40af; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid #d1d5db; }
-    .btn-outline:hover { background: #f9fafb; }
+    .btn-refresh:hover { background: rgba(255,255,255,0.25); }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin: 18px 0;
     }
     .stat-card {
       background: var(--card);
-      padding: 16px;
+      padding: 16px 18px;
       border-radius: 10px;
       border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
     .stat-card .value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--primary); }
@@ -86,9 +77,9 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    .tabs { display: flex; gap: 8px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab {
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: 8px;
       font-size: 14px;
       font-weight: 600;
@@ -96,6 +87,7 @@
       background: #e5e7eb;
       color: #374151;
       border: none;
+      transition: all 0.15s;
     }
     .tab.active { background: var(--primary); color: #fff; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -106,6 +98,7 @@
       font-size: 13px;
       background: #fff;
     }
+    .filters input { min-width: 220px; }
     .cards-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
     .doc-card {
       background: var(--card);
@@ -113,7 +106,9 @@
       border-radius: 10px;
       padding: 18px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: box-shadow 0.15s;
     }
+    .doc-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
     .card-header {
       background: var(--primary-light);
       color: #1e3a8a;
@@ -134,6 +129,7 @@
     }
     .badge-priority-high { background: #fee2e2; color: #b91c1c; }
     .badge-priority-med { background: #fef3c7; color: #b45309; }
+    .badge-priority-low { background: #f3f4f6; color: #4b5563; }
     .badge-agency { background: #e0e7ff; color: #3730a3; }
     .badge-code { background: #d1fae5; color: #065f46; }
     .badge-field { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
@@ -158,8 +154,11 @@
       color: var(--primary);
       font-weight: 600;
       text-decoration: none;
+      padding: 4px 10px;
+      background: var(--primary-light);
+      border-radius: 6px;
     }
-    .card-footer a:hover { text-decoration: underline; }
+    .card-footer a:hover { background: #dbeafe; }
     .empty-state {
       text-align: center;
       padding: 40px 20px;
@@ -178,20 +177,17 @@
       <h1>🏛️ CỔNG THEO DÕI VĂN BẢN & ĐIỂM BÁO CHUYỂN ĐỔI SỐ</h1>
       <p>Tổng hợp tự động 7 ngày gần nhất từ Văn phòng TW Đảng, Chính phủ, Công báo, Bộ Công an & Bộ KH&CN</p>
     </div>
-    <div id="lastUpdated" style="font-size: 12px; opacity: 0.9;">Chưa đồng bộ</div>
+    <div class="header-actions">
+      <div class="sync-badge" id="lastUpdated">Đang kết nối dữ liệu...</div>
+      <button class="btn-refresh" onclick="loadData()">↻ Làm mới</button>
+    </div>
   </div>
 </header>
 
 <div class="container">
-  <div class="api-bar">
-    <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec" />
-    <button class="btn" onclick="saveAndLoad()">Kết nối & Tải dữ liệu</button>
-    <button class="btn btn-outline" onclick="loadData()">↻ Làm mới</button>
-  </div>
-
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="label">Văn bản mới (7 ngày)</div>
+      <div class="label">Văn bản mới cập nhật</div>
       <div class="value" id="statDocs">0</div>
     </div>
     <div class="stat-card">
@@ -215,6 +211,12 @@
       <button class="tab" id="tabErrors" onclick="switchTab('errors')">⚙️ Nhật ký lỗi</button>
     </div>
     <div class="filters">
+      <select id="priorityFilter" onchange="renderCurrentTab()">
+        <option value="">Tất cả mức độ</option>
+        <option value="Rất cao">Rất cao</option>
+        <option value="Cao">Cao</option>
+        <option value="Trung bình">Trung bình</option>
+      </select>
       <select id="agencyFilter" onchange="renderCurrentTab()">
         <option value="">Tất cả cơ quan / nguồn</option>
       </select>
@@ -223,67 +225,111 @@
   </div>
 
   <div id="contentArea" class="cards-list">
-    <div class="empty-state">Vui lòng dán đường dẫn Web App (<strong>/exec</strong>) ở ô phía trên và bấm <strong>Kết nối & Tải dữ liệu</strong>.</div>
+    <div class="empty-state">⏳ Đang đồng bộ dữ liệu tự động từ Google Sheets...</div>
   </div>
 </div>
 
 <script>
-  let appData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
+  const API_URL = "https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+
+  let normalizedData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
   let currentTab = "docs";
 
   window.onload = function() {
-    const savedUrl = localStorage.getItem("CDS_WEBAPP_URL");
-    if (savedUrl) {
-      document.getElementById("apiUrlInput").value = savedUrl;
-      loadData();
-    }
+    loadData();
   };
 
-  function saveAndLoad() {
-    const url = document.getElementById("apiUrlInput").value.trim();
-    if (!url || !url.startsWith("http")) {
-      alert("Vui lòng nhập đường dẫn Web App hợp lệ (bắt đầu bằng https:// và kết thúc bằng /exec).");
-      return;
+  // Bộ chuẩn hóa tự động nhận diện cả dòng 10 cột cũ và 11 cột mới
+  function normalizeRecord(raw, isDoc) {
+    let fetchedAt = raw.fetchedAt || "";
+    let publishedAt = raw.publishedAt || "";
+    let agency = raw.agency || "";
+    let title = raw.title || "";
+    let summary = raw.summary || "";
+    let field = raw.field || "";
+    let priority = raw.priority || "Cao";
+    let url = raw.url || "";
+    let docNumber = raw.docNumber || "";
+
+    // Nhận diện dòng 10 cột cũ (cột priority đang chứa link http)
+    if (String(priority).startsWith("http")) {
+      url = priority;
+      priority = field || "Cao";
+      field = summary || "Chuyển đổi số";
+      summary = title;
+      title = agency;
+      agency = publishedAt;
+      publishedAt = fetchedAt;
+      docNumber = raw.url && !String(raw.url).startsWith("http") ? raw.url : "";
     }
-    localStorage.setItem("CDS_WEBAPP_URL", url);
-    loadData();
-  }
 
-  async function loadData() {
-    const url = document.getElementById("apiUrlInput").value.trim();
-    if (!url) return;
-
-    const contentArea = document.getElementById("contentArea");
-    contentArea.innerHTML = '<div class="empty-state">⏳ Đang tải dữ liệu mới nhất từ Google Sheets...</div>';
-
-    try {
-      const res = await fetch(url);
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Lỗi không xác định từ API");
-
-      appData = json;
-      document.getElementById("lastUpdated").innerText = "Cập nhật lúc: " + (json.updatedAt || "");
-      document.getElementById("statDocs").innerText = (json.docs || new Array()).length;
-      document.getElementById("statNews").innerText = (json.news || new Array()).length;
-      document.getElementById("statErrors").innerText = (json.errors || new Array()).length;
-
-      const allItems = (json.docs || new Array()).concat(json.news || new Array());
-      const highCount = allItems.filter(function(x) {
-        return x.priority === "Rất cao" || x.priority === "Cao";
-      }).length;
-      document.getElementById("statHigh").innerText = highCount;
-
-      populateAgencyFilter();
-      renderCurrentTab();
-    } catch (err) {
-      contentArea.innerHTML = '<div class="empty-state" style="color: var(--danger);">❌ Không thể tải dữ liệu: ' + escapeHtml(err.message) + '<br><small>Kiểm tra lại quyền truy cập Web App đã đặt là "Anyone" (Bất kỳ ai) chưa.</small></div>';
+    // Làm sạch tên cơ quan nếu bị ghi là "Khác"
+    if (!agency || agency === "Khác") {
+      if (title.indexOf("TT-BTC") !== -1) agency = "Bộ Tài chính";
+      else if (title.indexOf("TT-BCA") !== -1) agency = "Bộ Công an";
+      else if (title.indexOf("TT-BKHCN") !== -1 || title.indexOf("TT-BTTTT") !== -1) agency = "Bộ Khoa học và Công nghệ";
+      else if (title.indexOf("TT-BNNMT") !== -1 || title.indexOf("TT-BTNMT") !== -1) agency = "Bộ Nông nghiệp và Môi trường";
+      else if (title.indexOf("NĐ-CP") !== -1 || title.indexOf("QĐ-TTg") !== -1 || title.indexOf("CĐ-TTg") !== -1) agency = "Chính phủ / Thủ tướng Chính phủ";
+      else if (title.indexOf("VBHN-VPQH") !== -1 || title.indexOf("QH") !== -1) agency = "Quốc hội / Văn phòng Quốc hội";
+      else agency = isDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
     }
-  }
 
-  function populateAgencyFilter() {
-    const select = document.getElementById("agencyFilter");
-    const items = currentTab === "docs" ? (appData.docs || new Array()) : (currentTab === "news" ? (appData.news || new Array()) : new Array());
-    const agencies = Array.from(new Set(items.map(function(x) { return x.agency; }).filter(Boolean)));
+    // Làm sạch số ký hiệu nếu bị dính ngày tháng hoặc trạng thái
+    if (docNumber && (docNumber === "Mới" || docNumber === "Đã gửi" || docNumber.indexOf("GMT") !== -1 || docNumber.indexOf("2026/12/") !== -1)) {
+      docNumber = "";
+    }
+    if (!docNumber && isDoc) {
+      const m = title.match(/\b\d+(?:\/\d{4})?[\/\-][A-ZĐƯƠĂÂÊÔ0-9\/\-]{2,}\b/);
+      if (m) docNumber = m.at(0);
+    }
+
+    return {
+      fetchedAt: fetchedAt,
+Use code with caution.
+publishedAt: publishedAt || fetchedAt,
+agency: agency,
+title: title,
+summary: summary,
+field: field,
+priority: priority,
+url: url,
+docNumber: docNumber
+};
+}
+async function loadData() {
+const contentArea = document.getElementById("contentArea");
+const badge = document.getElementById("lastUpdated");
+badge.innerText = "⏳ Đang đồng bộ...";
+try {
+const res = await fetch(API_URL);
+const json = await res.json();
+if (!json.ok) throw new Error(json.error || "Lỗi không xác định từ API");
+normalizedData = {
+updatedAt: json.updatedAt || "",
+docs: (json.docs || new Array()).map(function(x) { return normalizeRecord(x, true); }),
+news: (json.news || new Array()).map(function(x) { return normalizeRecord(x, false); }),
+errors: json.errors || new Array()
+};
+badge.innerText = "Đồng bộ lúc: " + normalizedData.updatedAt;
+document.getElementById("statDocs").innerText = normalizedData.docs.length;
+document.getElementById("statNews").innerText = normalizedData.news.length;
+document.getElementById("statErrors").innerText = normalizedData.errors.length;
+const allItems = normalizedData.docs.concat(normalizedData.news);
+const highCount = allItems.filter(function(x) {
+return x.priority === "Rất cao" || x.priority === "Cao";
+}).length;
+document.getElementById("statHigh").innerText = highCount;
+populateAgencyFilter();
+renderCurrentTab();
+} catch (err) {
+badge.innerText = "Lỗi kết nối";
+contentArea.innerHTML = '❌ Không thể tải dữ liệu: ' + escapeHtml(err.message) + '';
+}
+}
+function populateAgencyFilter() {
+const select = document.getElementById("agencyFilter");
+const items = currentTab === "docs" ? normalizedData.docs : (currentTab === "news" ? normalizedData.news : new Array());
+const agencies = Array.from(new Set(items.map(function(x) { return x.agency; }).filter(Boolean)));
 select.innerHTML = 'Tất cả cơ quan / nguồn (' + agencies.length + ')';
 agencies.forEach(function(ag) {
 const opt = document.createElement("option");
@@ -298,7 +344,9 @@ document.querySelectorAll(".tab").forEach(function(el) { el.classList.remove("ac
 if (tab === "docs") document.getElementById("tabDocs").classList.add("active");
 if (tab === "news") document.getElementById("tabNews").classList.add("active");
 if (tab === "errors") document.getElementById("tabErrors").classList.add("active");
-document.getElementById("agencyFilter").style.display = tab === "errors" ? "none" : "inline-block";
+const isErrorTab = tab === "errors";
+document.getElementById("agencyFilter").style.display = isErrorTab ? "none" : "inline-block";
+document.getElementById("priorityFilter").style.display = isErrorTab ? "none" : "inline-block";
 populateAgencyFilter();
 renderCurrentTab();
 }
@@ -306,8 +354,9 @@ function renderCurrentTab() {
 const area = document.getElementById("contentArea");
 const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
 const agencyVal = document.getElementById("agencyFilter").value;
+const priorityVal = document.getElementById("priorityFilter").value;
 if (currentTab === "errors") {
-const errs = appData.errors || new Array();
+const errs = normalizedData.errors;
 if (errs.length === 0) {
 area.innerHTML = '✅ Hệ thống hoạt động ổn định, không có nhật ký lỗi.';
 return;
@@ -322,15 +371,19 @@ return '' +
 }).join("");
 return;
 }
-let list = currentTab === "docs" ? (appData.docs || new Array()) : (appData.news || new Array());
+let list = currentTab === "docs" ? normalizedData.docs : normalizedData.news;
 if (agencyVal) {
 list = list.filter(function(x) { return x.agency === agencyVal; });
+}
+if (priorityVal) {
+list = list.filter(function(x) { return x.priority === priorityVal; });
 }
 if (keyword) {
 list = list.filter(function(x) {
 return (x.title || "").toLowerCase().includes(keyword) ||
 (x.summary || "").toLowerCase().includes(keyword) ||
-(x.docNumber || "").toLowerCase().includes(keyword);
+(x.docNumber || "").toLowerCase().includes(keyword) ||
+(x.agency || "").toLowerCase().includes(keyword);
 });
 }
 if (list.length === 0) {
@@ -338,9 +391,9 @@ area.innerHTML = 'Không tìm thấy mục nào phù hợp với bộ lọc hi�
 return;
 }
 area.innerHTML = list.map(function(item) {
-const isHigh = item.priority === "Rất cao";
-const priorityClass = isHigh ? "badge-priority-high" : "badge-priority-med";
-const pubDateDisplay = item.publishedAt || item.fetchedAt || "Mới cập nhật";
+let priorityClass = "badge-priority-med";
+if (item.priority === "Rất cao") priorityClass = "badge-priority-high";
+else if (item.priority === "Thấp") priorityClass = "badge-priority-low";
 let badgesHtml = '' + escapeHtml(item.priority || "Cao") + '';
 if (item.agency) {
 badgesHtml += '🏛️ ' + escapeHtml(item.agency) + '';
@@ -351,13 +404,16 @@ badgesHtml += '📑 Số: ' + escapeHtml(item.docNumber) + '';
 if (item.field) {
 badgesHtml += '' + escapeHtml(item.field) + '';
 }
+const linkBtn = item.url && item.url.startsWith("http")
+? 'Xem nguồn gốc →'
+: 'Không có liên kết';
 return '' +
 '' + escapeHtml(item.title) + '' +
 '' + badgesHtml + '' +
 '' + escapeHtml(item.summary || "Đang cập nhật tóm tắt nội dung...") + '' +
 '' +
-'📅 Phát hành: ' + escapeHtml(pubDateDisplay) + '' +
-'Xem nguồn gốc →' +
+'📅 Cập nhật: ' + escapeHtml(item.publishedAt) + '' +
+linkBtn +
 '' +
 '';
 }).join("");
