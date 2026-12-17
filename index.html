@@ -5,163 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Điều Hành Văn Bản & Điểm Báo Chuyển Đổi Số</title>
   <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --primary-light: #eff6ff;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --emerald: #059669;
-      --emerald-light: #ecfdf5;
-    }
+    :root { --primary: #1d4ed8; --primary-dark: #1e3a8a; --primary-light: #eff6ff; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --danger: #dc2626; --emerald: #059669; --emerald-light: #ecfdf5; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
-      color: #fff;
-      padding: 20px 0;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%); color: #fff; padding: 20px 0; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
     .container { max-width: 1440px; margin: 0 auto; padding: 0 20px; }
     .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
-    .header-top h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .header-top h1 { font-size: 20px; font-weight: 800; }
     .header-top p { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .sync-badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 500;
-    }
-    .btn-header {
-      padding: 8px 15px;
-      border: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #fff;
-      color: var(--primary-dark);
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-    .btn-header:hover { background: #e0e7ff; transform: translateY(-1px); }
-    .btn-log {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-    .btn-log:hover { background: rgba(255, 255, 255, 0.25); }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin: 20px 0;
-    }
-    .stat-card {
-      background: var(--card);
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+    .sync-badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 999px; font-size: 12.5px; }
+    .btn-header { padding: 8px 15px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: var(--primary-dark); }
+    .btn-header:hover { background: #e0e7ff; }
+    .btn-log { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+    .stat-card { background: var(--card); padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
     .stat-card .value { font-size: 28px; font-weight: 800; margin-top: 6px; color: var(--primary); }
-
-    .filter-bar {
-      background: var(--card);
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-    .filter-bar select, .filter-bar input {
-      padding: 9px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13.5px;
-      background: #f8fafc;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .filter-bar select:focus, .filter-bar input:focus {
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
-    }
+    .filter-bar { background: var(--card); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+    .filter-bar select, .filter-bar input { padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #f8fafc; }
     .filter-bar input { flex: 1; min-width: 260px; }
-
-    .dual-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: start;
-      margin-bottom: 48px;
-    }
+    .dual-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-bottom: 48px; }
     @media (max-width: 960px) { .dual-columns { grid-template-columns: 1fr; } }
-
-    .col-panel {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-    .col-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 15px;
-      margin-bottom: 16px;
-    }
+    .col-panel { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
+    .col-title { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 10px; font-weight: 800; font-size: 15px; margin-bottom: 16px; }
     .col-title-docs { background: #eff6ff; color: #1e3a8a; border-left: 4px solid #1d4ed8; }
     .col-title-news { background: #ecfdf5; color: #065f46; border-left: 4px solid #059669; }
-    .col-count {
-      background: #fff;
-      padding: 3px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-    }
-
+    .col-count { background: #fff; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
     .cards-list { display: flex; flex-direction: column; gap: 14px; }
-    .doc-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .doc-card:hover {
-      border-color: #93c5fd;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      transform: translateY(-1px);
-    }
+    .doc-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; transition: all 0.15s ease; }
+    .doc-card:hover { border-color: #93c5fd; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
     .card-header { font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 10px; line-height: 1.45; }
     .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; }
@@ -171,72 +44,16 @@
     .badge-agency { background: #eef2ff; color: #3730a3; }
     .badge-code { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-weight: 700; }
     .badge-field { background: #f1f5f9; color: #334155; }
-
     .card-summary { font-size: 13.5px; color: #475569; margin-bottom: 14px; line-height: 1.6; }
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .card-footer a {
-      color: var(--primary);
-      font-weight: 600;
-      text-decoration: none;
-      padding: 5px 12px;
-      background: var(--primary-light);
-      border-radius: 6px;
-      transition: background 0.15s;
-    }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); }
+    .card-footer a { color: var(--primary); font-weight: 600; text-decoration: none; padding: 5px 12px; background: var(--primary-light); border-radius: 6px; }
     .card-footer a:hover { background: #dbeafe; }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      background: #f8fafc;
-      border-radius: 10px;
-      color: var(--muted);
-      border: 1px dashed #cbd5e1;
-      font-size: 13.5px;
-    }
-    .log-panel {
-      display: none;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
-
-    .pagination-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
+    .empty-state { text-align: center; padding: 36px 16px; background: #f8fafc; border-radius: 10px; color: var(--muted); border: 1px dashed #cbd5e1; font-size: 13.5px; }
+    .log-panel { display: none; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+    .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
     .page-info { font-size: 12.5px; color: var(--muted); font-weight: 600; }
     .page-controls { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .page-btn {
-      padding: 6px 11px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #334155;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
+    .page-btn { padding: 6px 11px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .page-btn:hover:not(:disabled) { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
     .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -244,65 +61,129 @@
   </style>
 </head>
 <body>
+  <div id="app"></div>
+  <script>
+    (function() {
+      const API_URL = "https://google.com";
+      const ITEMS_PER_PAGE = 5;
 
-<header>
-  <div class="container header-top">
-    <div>
-      <h1>🏛️ CỔNG ĐIỀU HÀNH VĂN BẢN & ĐIỂM BÁO CHUYỂN ĐỔI SỐ</h1>
-      <p>Hiển thị song song Văn bản quy phạm & Điểm báo Chuyển đổi số (cập nhật 7 ngày gần nhất)</p>
-    </div>
-    <div class="header-actions">
-      <div class="sync-badge" id="lastUpdated">Đang kết nối...</div>
-      <button class="btn-header" id="btnSync">↻ Đồng bộ dữ liệu</button>
-      <button class="btn-header btn-log" id="btnToggleLog">⚙️ Nhật ký hệ thống (<span id="logCountBtn">0</span>)</button>
-    </div>
-  </div>
-</header>
+      let docsCurrentPage = 1;
+      let newsCurrentPage = 1;
+      let cleanDocs = [];
+      let cleanNews = [];
+      let cleanErrors = [];
 
-<div class="container">
-  <div class="stats-grid">
-    <div class="stat-card"><div class="label">📜 Văn bản quy phạm & Chỉ đạo</div><div class="value" id="statDocs">0</div></div>
-    <div class="stat-card"><div class="label">📰 Điểm báo Chuyển đổi số</div><div class="value" id="statNews" style="color: var(--emerald);">0</div></div>
-    <div class="stat-card"><div class="label">🔥 Mức độ Rất cao / Cao</div><div class="value" id="statHigh" style="color: var(--danger);">0</div></div>
-    <div class="stat-card"><div class="label">⚙️ Cảnh báo hệ thống</div><div class="value" id="statErrors" style="color: var(--muted);">0</div></div>
-  </div>
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
 
-  <div class="filter-bar">
-    <select id="priorityFilter">
-      <option value="">Tất cả mức độ quan trọng</option>
-      <option value="Rất cao">Rất cao</option>
-      <option value="Cao">Cao</option>
-      <option value="Trung bình">Trung bình</option>
-    </select>
-    <select id="agencyFilter">
-      <option value="">Tất cả cơ quan / nguồn</option>
-    </select>
-    <input type="text" id="searchInput" placeholder="Tìm nhanh theo số hiệu (171/2026/TT-BTC), cơ quan hoặc từ khóa..." />
-  </div>
+      // Dựng khung giao diện hoàn chỉnh bằng DOM API
+      const app = document.getElementById("app");
 
-  <div id="logPanel" class="log-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-const API_HOST = "script." + "google." + "com";
-const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
-const API_URL = "https://" + API_HOST + API_PATH;
-const ITEMS_PER_PAGE = 5;
-let docsCurrentPage = 1;
-let newsCurrentPage = 1;
-let cleanDocs = new Array();
-let cleanNews = new Array();
-let cleanErrors = new Array();
-document.getElementById("btnSync").addEventListener("click", loadData);
-document.getElementById("priorityFilter").addEventListener("change", resetPageAndRender);
-document.getElementById("agencyFilter").addEventListener("change", resetPageAndRender);
-document.getElementById("searchInput").addEventListener("input", resetPageAndRender);
-document.getElementById("btnToggleLog").addEventListener("click", function() {
-const lp = document.getElementById("logPanel");
-lp.style.display = lp.style.display === "block" ? "none" : "block";
+      const header = el("header");
+      const hContainer = el("div", "container header-top");
+      const hLeft = el("div");
+      hLeft.appendChild(el("h1", "", "🏛️ CỔNG ĐIỀU HÀNH VĂN BẢN & ĐIỂM BÁO CHUYỂN ĐỔI SỐ"));
+      hLeft.appendChild(el("p", "", "Hiển thị song song Văn bản quy phạm & Điểm báo Chuyển đổi số (cập nhật 7 ngày gần nhất)"));
+
+      const hActions = el("div", "header-actions");
+      const lastUpdated = el("div", "sync-badge", "Đang kết nối...");
+      lastUpdated.id = "lastUpdated";
+
+      const btnSync = el("button", "btn-header", "↻ Đồng bộ dữ liệu");
+      btnSync.addEventListener("click", loadData);
+
+      const btnToggleLog = el("button", "btn-header btn-log");
+      const logCountSpan = el("span", "", "0");
+      btnToggleLog.append("⚙️ Nhật ký hệ thống (", logCountSpan, ")");
+
+      hActions.append(lastUpdated, btnSync, btnToggleLog);
+      hContainer.append(hLeft, hActions);
+      header.appendChild(hContainer);
+      app.appendChild(header);
+
+      const main = el("div", "container");
+
+      // Thống kê
+      const statsGrid = el("div", "stats-grid");
+      function makeStat(label, color) {
+        const card = el("div", "stat-card");
+        card.appendChild(el("div", "label", label));
+        const val = el("div", "value", "0");
+        if (color) val.style.color = color;
+        card.appendChild(val);
+        statsGrid.appendChild(card);
+        return val;
+      }
+      const statDocs = makeStat("📜 Văn bản quy phạm & Chỉ đạo");
+      const statNews = makeStat("📰 Điểm báo Chuyển đổi số", "var(--emerald)");
+      const statHigh = makeStat("🔥 Mức độ Rất cao / Cao", "var(--danger)");
+      const statErrors = makeStat("⚙️ Cảnh báo hệ thống", "var(--muted)");
+      main.appendChild(statsGrid);
+
+      // Thanh lọc
+      const filterBar = el("div", "filter-bar");
+      const priorityFilter = el("select");
+      [["", "Tất cả mức độ quan trọng"], ["Rất cao", "Rất cao"], ["Cao", "Cao"], ["Trung bình", "Trung bình"]].forEach(function(opt) {
+        const o = el("option", "", opt[1]);
+        o.value = opt[0];
+        priorityFilter.appendChild(o);
+      });
+
+      const agencyFilter = el("select");
+      const defAgencyOpt = el("option", "", "Tất cả cơ quan / nguồn");
+      defAgencyOpt.value = "";
+      agencyFilter.appendChild(defAgencyOpt);
+
+      const searchInput = el("input");
+      searchInput.type = "text";
+      searchInput.placeholder = "Tìm nhanh theo số hiệu (171/2026/TT-BTC), cơ quan hoặc từ khóa...";
+
+      priorityFilter.addEventListener("change", resetPageAndRender);
+      agencyFilter.addEventListener("change", resetPageAndRender);
+      searchInput.addEventListener("input", resetPageAndRender);
+      filterBar.append(priorityFilter, agencyFilter, searchInput);
+      main.appendChild(filterBar);
+
+      // Nhật ký
+      const logPanel = el("div", "log-panel");
+      const logHeader = el("div");
+      logHeader.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;";
+logHeader.appendChild(el("strong", "", "⚙️ Nhật ký hoạt động & Cảnh báo hệ thống"));
+const btnCloseLog = el("button", "btn-header", "✕ Đóng nhật ký");
+btnCloseLog.style.border = "1px solid #cbd5e1";
+logHeader.appendChild(btnCloseLog);
+const logList = el("div", "cards-list");
+logPanel.append(logHeader, logList);
+main.appendChild(logPanel);
+btnToggleLog.addEventListener("click", function() {
+logPanel.style.display = logPanel.style.display === "block" ? "none" : "block";
 });
-document.getElementById("btnCloseLog").addEventListener("click", function() {
-document.getElementById("logPanel").style.display = "none";
+btnCloseLog.addEventListener("click", function() {
+logPanel.style.display = "none";
 });
-window.addEventListener("DOMContentLoaded", loadData);
+// 2 Cột
+const dualCols = el("div", "dual-columns");
+function makeColumn(titleText, titleClass, emptyMsg) {
+const panel = el("div", "col-panel");
+const titleRow = el("div", "col-title " + titleClass);
+titleRow.appendChild(el("span", "", titleText));
+const countBadge = el("span", "col-count", "0");
+titleRow.appendChild(countBadge);
+const listBox = el("div", "cards-list");
+listBox.appendChild(el("div", "empty-state", emptyMsg));
+const pageBox = el("div");
+panel.append(titleRow, listBox, pageBox);
+dualCols.appendChild(panel);
+return { panel: panel, count: countBadge, list: listBox, pagination: pageBox };
+}
+const docsCol = makeColumn("📜 VĂN BẢN QUY PHẠM & CHỈ ĐẠO", "col-title-docs", "⏳ Đang tải danh sách văn bản...");
+const newsCol = makeColumn("📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ", "col-title-news", "⏳ Đang tải tin tức chuyển đổi số...");
+main.appendChild(dualCols);
+app.appendChild(main);
 function resetPageAndRender() {
 docsCurrentPage = 1;
 newsCurrentPage = 1;
@@ -384,39 +265,24 @@ url: url,
 docNumber: realCode
 };
 }
-function createBadge(text, className) {
-const span = document.createElement("span");
-span.className = "badge " + className;
-span.textContent = text;
-return span;
-}
-function renderPagination(paginationId, totalItems, currentPage, onPageChange, scrollTargetId) {
-const container = document.getElementById(paginationId);
+function renderPagination(container, totalItems, currentPage, onPageChange, scrollTarget) {
 container.innerHTML = "";
 if (totalItems <= ITEMS_PER_PAGE) return;
 const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 const startIdx = (currentPage - 1) * ITEMS_PER_PAGE + 1;
 const endIdx = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
-const bar = document.createElement("div");
-bar.className = "pagination-bar";
-const info = document.createElement("div");
-info.className = "page-info";
-info.textContent = "Hiển thị " + startIdx + "–" + endIdx + " / " + totalItems + " mục";
-bar.appendChild(info);
-const controls = document.createElement("div");
-controls.className = "page-controls";
+const bar = el("div", "pagination-bar");
+bar.appendChild(el("div", "page-info", "Hiển thị " + startIdx + "–" + endIdx + " / " + totalItems + " mục"));
+const controls = el("div", "page-controls");
 const changePage = function(newPage) {
 onPageChange(newPage);
-const target = document.getElementById(scrollTargetId);
-if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
 };
-const prevBtn = document.createElement("button");
-prevBtn.className = "page-btn";
-prevBtn.textContent = "« Trước";
+const prevBtn = el("button", "page-btn", "« Trước");
 prevBtn.disabled = currentPage === 1;
 prevBtn.addEventListener("click", function() { changePage(currentPage - 1); });
 controls.appendChild(prevBtn);
-const pages = new Array();
+const pages = [];
 for (let i = 1; i <= totalPages; i++) {
 if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
 pages.push(i);
@@ -426,71 +292,48 @@ pages.push("...");
 }
 pages.forEach(function(p) {
 if (p === "...") {
-const dots = document.createElement("span");
-dots.className = "page-dots";
-dots.textContent = "...";
-controls.appendChild(dots);
+controls.appendChild(el("span", "page-dots", "..."));
 } else {
-const btn = document.createElement("button");
-btn.className = "page-btn" + (p === currentPage ? " active" : "");
-btn.textContent = p;
+const btn = el("button", "page-btn" + (p === currentPage ? " active" : ""), String(p));
 btn.addEventListener("click", function() { changePage(p); });
 controls.appendChild(btn);
 }
 });
-const nextBtn = document.createElement("button");
-nextBtn.className = "page-btn";
-nextBtn.textContent = "Sau »";
+const nextBtn = el("button", "page-btn", "Sau »");
 nextBtn.disabled = currentPage === totalPages;
 nextBtn.addEventListener("click", function() { changePage(currentPage + 1); });
 controls.appendChild(nextBtn);
 bar.appendChild(controls);
 container.appendChild(bar);
 }
-function renderCardList(containerId, items, currentPage, emptyText) {
-const box = document.getElementById(containerId);
+function renderCardList(box, items, currentPage, emptyText) {
 box.innerHTML = "";
 if (items.length === 0) {
-const empty = document.createElement("div");
-empty.className = "empty-state";
-empty.textContent = emptyText;
-box.appendChild(empty);
+box.appendChild(el("div", "empty-state", emptyText));
 return;
 }
 const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
 const pagedItems = items.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 pagedItems.forEach(function(item) {
-const card = document.createElement("div");
-card.className = "doc-card";
-const header = document.createElement("div");
-header.className = "card-header";
-header.textContent = item.title;
-card.appendChild(header);
-const badges = document.createElement("div");
-badges.className = "badges";
+const card = el("div", "doc-card");
+card.appendChild(el("div", "card-header", item.title));
+const badges = el("div", "badges");
 let pClass = "badge-med";
 if (item.priority === "Rất cao") pClass = "badge-high";
 else if (item.priority === "Thấp") pClass = "badge-low";
-badges.appendChild(createBadge(item.priority || "Cao", pClass));
-if (item.agency) badges.appendChild(createBadge("🏛️ " + item.agency, "badge-agency"));
-if (item.docNumber) badges.appendChild(createBadge("📑 Số: " + item.docNumber, "badge-code"));
-if (item.field) badges.appendChild(createBadge(item.field, "badge-field"));
+badges.appendChild(el("span", "badge " + pClass, item.priority || "Cao"));
+if (item.agency) badges.appendChild(el("span", "badge badge-agency", "🏛️ " + item.agency));
+if (item.docNumber) badges.appendChild(el("span", "badge badge-code", "📑 Số: " + item.docNumber));
+if (item.field) badges.appendChild(el("span", "badge badge-field", item.field));
 card.appendChild(badges);
-const summary = document.createElement("div");
-summary.className = "card-summary";
-summary.textContent = item.summary || "Đang cập nhật tóm tắt nội dung...";
-card.appendChild(summary);
-const footer = document.createElement("div");
-footer.className = "card-footer";
-const dateSpan = document.createElement("span");
-dateSpan.textContent = "📅 Cập nhật: " + item.publishedAt;
-footer.appendChild(dateSpan);
+card.appendChild(el("div", "card-summary", item.summary || "Đang cập nhật tóm tắt nội dung..."));
+const footer = el("div", "card-footer");
+footer.appendChild(el("span", "", "📅 Cập nhật: " + item.publishedAt));
 if (item.url && item.url.startsWith("http")) {
-const link = document.createElement("a");
+const link = el("a", "", "Xem nguồn gốc →");
 link.href = item.url;
 link.target = "_blank";
 link.rel = "noopener noreferrer";
-link.textContent = "Xem nguồn gốc →";
 footer.appendChild(link);
 }
 card.appendChild(footer);
@@ -498,9 +341,9 @@ box.appendChild(card);
 });
 }
 function renderBoard() {
-const kw = document.getElementById("searchInput").value.trim().toLowerCase();
-const ag = document.getElementById("agencyFilter").value;
-const pr = document.getElementById("priorityFilter").value;
+const kw = searchInput.value.trim().toLowerCase();
+const ag = agencyFilter.value;
+const pr = priorityFilter.value;
 const filterFn = function(x) {
 if (ag && x.agency !== ag) return false;
 if (pr && x.priority !== pr) return false;
@@ -513,31 +356,30 @@ const maxDocsPage = Math.max(1, Math.ceil(filteredDocs.length / ITEMS_PER_PAGE))
 if (docsCurrentPage > maxDocsPage) docsCurrentPage = maxDocsPage;
 const maxNewsPage = Math.max(1, Math.ceil(filteredNews.length / ITEMS_PER_PAGE));
 if (newsCurrentPage > maxNewsPage) newsCurrentPage = maxNewsPage;
-document.getElementById("colDocsCount").textContent = filteredDocs.length;
-document.getElementById("colNewsCount").textContent = filteredNews.length;
-renderCardList("docsList", filteredDocs, docsCurrentPage, "Không có văn bản quy phạm nào khớp bộ lọc.");
-renderPagination("docsPagination", filteredDocs.length, docsCurrentPage, function(newPage) {
+docsCol.count.textContent = filteredDocs.length;
+newsCol.count.textContent = filteredNews.length;
+renderCardList(docsCol.list, filteredDocs, docsCurrentPage, "Không có văn bản quy phạm nào khớp bộ lọc.");
+renderPagination(docsCol.pagination, filteredDocs.length, docsCurrentPage, function(newPage) {
 docsCurrentPage = newPage;
 renderBoard();
-}, "panelDocs");
-renderCardList("newsList", filteredNews, newsCurrentPage, "Không có tin tức điểm báo nào khớp bộ lọc.");
-renderPagination("newsPagination", filteredNews.length, newsCurrentPage, function(newPage) {
+}, docsCol.panel);
+renderCardList(newsCol.list, filteredNews, newsCurrentPage, "Không có tin tức điểm báo nào khớp bộ lọc.");
+renderPagination(newsCol.pagination, filteredNews.length, newsCurrentPage, function(newPage) {
 newsCurrentPage = newPage;
 renderBoard();
-}, "panelNews");
+}, newsCol.panel);
 }
 async function loadData() {
-const badge = document.getElementById("lastUpdated");
-badge.textContent = "⏳ Đang đồng bộ...";
+lastUpdated.textContent = "⏳ Đang đồng bộ...";
 try {
 const res = await fetch(API_URL, { redirect: "follow" });
 if (!res.ok) throw new Error("HTTP " + res.status);
 const json = await res.json();
 if (!json.ok) throw new Error(json.error || "Lỗi API");
-const allRaw = (json.docs || new Array()).concat(json.news || new Array());
+const allRaw = (json.docs || []).concat(json.news || []);
 const seenTitles = new Set();
-cleanDocs = new Array();
-cleanNews = new Array();
+cleanDocs = [];
+cleanNews = [];
 allRaw.forEach(function(raw) {
 const item = classifyAndNormalize(raw);
 const key = item.title.trim().toLowerCase();
@@ -546,49 +388,45 @@ seenTitles.add(key);
 if (item.isRealDoc) cleanDocs.push(item);
 else cleanNews.push(item);
 });
-cleanErrors = json.errors || new Array();
+cleanErrors = json.errors || [];
 docsCurrentPage = 1;
 newsCurrentPage = 1;
-badge.textContent = "Cập nhật: " + (json.updatedAt || "");
-document.getElementById("statDocs").textContent = cleanDocs.length;
-document.getElementById("statNews").textContent = cleanNews.length;
-document.getElementById("statErrors").textContent = cleanErrors.length;
-document.getElementById("logCountBtn").textContent = cleanErrors.length;
+lastUpdated.textContent = "Cập nhật: " + (json.updatedAt || "");
+statDocs.textContent = cleanDocs.length;
+statNews.textContent = cleanNews.length;
+statErrors.textContent = cleanErrors.length;
+logCountSpan.textContent = cleanErrors.length;
 const highCount = cleanDocs.concat(cleanNews).filter(function(x) {
 return x.priority === "Rất cao" || x.priority === "Cao";
 }).length;
-document.getElementById("statHigh").textContent = highCount;
-const select = document.getElementById("agencyFilter");
+statHigh.textContent = highCount;
 const agencies = Array.from(new Set(cleanDocs.concat(cleanNews).map(function(x) { return x.agency; }).filter(Boolean)));
-select.innerHTML = "";
-const defOpt = document.createElement("option");
+agencyFilter.innerHTML = "";
+const defOpt = el("option", "", "Tất cả cơ quan / nguồn (" + agencies.length + ")");
 defOpt.value = "";
-defOpt.textContent = "Tất cả cơ quan / nguồn (" + agencies.length + ")";
-select.appendChild(defOpt);
+agencyFilter.appendChild(defOpt);
 agencies.forEach(function(a) {
-const opt = document.createElement("option");
+const opt = el("option", "", a);
 opt.value = a;
-opt.textContent = a;
-select.appendChild(opt);
+agencyFilter.appendChild(opt);
 });
-const logList = document.getElementById("logList");
 logList.innerHTML = "";
 cleanErrors.forEach(function(e) {
-const c = document.createElement("div");
-c.className = "doc-card";
+const c = el("div", "doc-card", "[" + e.level + "] " + e.time + " — " + e.source + ": " + e.message);
 c.style.padding = "10px 14px";
-c.textContent = "[" + e.level + "] " + e.time + " — " + e.source + ": " + e.message;
 logList.appendChild(c);
 });
 renderBoard();
 } catch (err) {
-badge.textContent = "Lỗi đồng bộ";
-renderCardList("docsList", new Array(), 1, "❌ Lỗi tải dữ liệu: " + err.message);
-renderCardList("newsList", new Array(), 1, "❌ Lỗi tải dữ liệu: " + err.message);
-document.getElementById("docsPagination").innerHTML = "";
-document.getElementById("newsPagination").innerHTML = "";
+lastUpdated.textContent = "Lỗi đồng bộ";
+renderCardList(docsCol.list, [], 1, "❌ Lỗi tải dữ liệu: " + err.message);
+renderCardList(newsCol.list, [], 1, "❌ Lỗi tải dữ liệu: " + err.message);
+docsCol.pagination.innerHTML = "";
+newsCol.pagination.innerHTML = "";
 }
 }
-</script>
+loadData();
+})();
+    </script>
 </body>
 </html>
