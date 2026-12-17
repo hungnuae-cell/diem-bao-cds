@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Điều hành Điểm báo &amp; Văn bản Chuyển đổi số</title>
+  <meta property="og:title" content="Cổng Điều hành Điểm báo &amp; Văn bản Chuyển đổi số" />
+  <meta property="og:description" content="Theo dõi tin tức Chuyển đổi số, văn bản mới từ Chính phủ, Văn phòng TW Đảng, Bộ Công an, Bộ KH&amp;CN trong 7 ngày gần nhất và giám sát vận hành hệ thống." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f3d73;
+      --primary-light: #1d5ca6;
+      --primary-soft: #e8f1fb;
+      --accent: #b91c1c;
+      --accent-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    a { color: var(--primary-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0b2d56 0%, #14498a 100%);
+      color: #fff;
+      padding: 18px 20px;
+      border-bottom: 3px solid #f59e0b;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+    .conn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .conn-bar input {
+      width: 310px;
+      max-width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .btn {
+      padding: 7px 13px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-gold { background: #f59e0b; color: #0f172a; }
+    .btn-gold:hover { background: #fbbf24; }
+    .btn-light { background: #ffffff; color: var(--primary); }
+    .btn-light:hover { background: #f1f5f9; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Status pill */
+    .status-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      font-size: 12.5px;
+    }
+    .status-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-err { background: var(--accent-soft); color: var(--accent); }
+    .pill-info { background: var(--primary-soft); color: var(--primary); }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+      display: inline-block;
+    }
+
+    /* Main */
+    main { padding: 20px; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+    }
+    .kpi-card.docs { border-left-color: #b91c1c; }
+    .kpi-card.high { border-left-color: #d97706; }
+    .kpi-card.err { border-left-color: #64748b; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 26px; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .badge-count {
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tab-btn.active .badge-count { background: var(--primary-soft); color: var(--primary); }
+    .badge-count.red { background: var(--accent-soft); color: var(--accent); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Filters */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .filter-card input[type="search"],
+    .filter-card select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+    }
+    .filter-card input[type="search"] { flex: 1 1 240px; }
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+    .view-switch button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .view-switch button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Two-column dashboard grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .dashboard-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+    .section-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 13px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .section-body {
+      padding: 12px 14px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
+
+    /* Item Cards */
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .item-card:last-child { margin-bottom: 0; }
+    .item-card:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+    }
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .tag {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .tag-agency { background: #e8f1fb; color: #0f3d73; }
+    .tag-field { background: #f1f5f9; color: #334155; }
+    .tag-sohieu { background: #fef3c7; color: #92400e; }
+    .tag-high { background: #fee2e2; color: #b91c1c; }
+    .tag-med { background: #ffedd5; color: #c2410c; }
+    .tag-norm { background: #e2e8f0; color: #475569; }
+    .tag-sent { background: #dcfce7; color: #166534; }
+    .tag-new { background: #dbeafe; color: #1d4ed8; }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+    .item-summary {
+      font-size: 12.8px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+    .item-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px dashed #e2e8f0;
+      padding-top: 7px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    thead th {
+      background: #0f3d73;
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #eff6ff; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    /* Monitoring Grid */
+    .mon-kpi {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* Mapping notice box */
+    .schema-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f3d73;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .schema-box code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .mon-kpi { grid-template-columns: 1fr; }
+      .conn-bar input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Cổng Điều hành Điểm báo &amp; Văn bản Chuyển đổi số</h1>
+        <p id="subtitleInfo">Phạm vi: 7 ngày gần nhất &bull; AI: gemini-3.5-flash-lite &bull; Kênh cảnh báo: Telegram</p>
+      </div>
+      <div class="conn-bar">
+        <input type="url" id="endpointInput" placeholder="Dán URL Web App Google Apps Script (/exec)..." />
+        <button class="btn btn-gold" id="btnConnect">Kết nối &amp; Tải</button>
+        <button class="btn btn-light" id="btnRefresh">Làm mới</button>
+        <button class="btn btn-outline" id="btnDemo" title="Xem dữ liệu mẫu 11 cột A-K">Dữ liệu mẫu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Status Strip -->
+  <div class="status-strip">
+    <div class="container status-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="pill pill-warn" id="connStatus"><span class="dot"></span>Đang hiển thị dữ liệu mẫu (chưa gắn /exec)</span>
+        <span id="lastUpdatedText" style="color:var(--muted);">Cập nhật gần nhất: --</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);">
+        <span>Cấu trúc bảng: <strong>11 cột (A–K)</strong></span>
+        <span>&bull;</span>
+        <span>Nhật ký lỗi: <strong id="retentionText">168 giờ</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tin Chuyển đổi số (7 ngày)</div>
+        <div class="kpi-val" id="kpiNews">0</div>
+        <div class="kpi-sub">Nguồn: Tin_CDS (Bộ KH&amp;CN, Báo chí)</div>
+      </div>
+      <div class="kpi-card docs">
+        <div class="kpi-label">Văn bản mới (7 ngày)</div>
+        <div class="kpi-val" id="kpiDocs">0</div>
+        <div class="kpi-sub">Nguồn: Van_Ban_CDS (5 cơ quan TW)</div>
+      </div>
+      <div class="kpi-card high">
+        <div class="kpi-label">Mức độ Rất cao / Chưa gửi</div>
+        <div class="kpi-val" id="kpiHigh">0</div>
+        <div class="kpi-sub">Cần ưu tiên xử lý &amp; phát tin sáng</div>
+      </div>
+      <div class="kpi-card err">
+        <div class="kpi-label">Cảnh báo &amp; Lỗi (Error_Log)</div>
+        <div class="kpi-val" id="kpiErr">0</div>
+        <div class="kpi-sub" id="kpiErrSub">ERROR: 0 &bull; WARN: 0</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-dashboard">
+        Trang Điều hành
+        <span class="badge-count" id="badgeTotalItems">0</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-monitoring">
+        Giám sát Lỗi &amp; Vận hành
+        <span class="badge-count red" id="badgeErrors">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: TRANG ĐIỀU HÀNH -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="filter-card">
+        <input type="search" id="searchInput" placeholder="Tìm theo tiêu đề, tóm tắt AI, số ký hiệu, cơ quan ban hành..." />
+        <select id="filterAgency">
+          <option value="">Tất cả cơ quan ban hành</option>
+          <option value="Chính phủ">Chính phủ / Thủ tướng Chính phủ</option>
+          <option value="Công báo Chính phủ">Công báo Chính phủ</option>
+          <option value="Văn phòng Trung ương Đảng">Văn phòng Trung ương Đảng</option>
+          <option value="Bộ Chính trị">Bộ Chính trị / Ban Bí thư</option>
+          <option value="Bộ Công an">Bộ Công an</option>
+          <option value="Bộ Khoa học và Công nghệ">Bộ Khoa học và Công nghệ</option>
+          <option value="Bộ Tài chính">Bộ Tài chính</option>
+          <option value="Bộ Tư pháp">Bộ Tư pháp</option>
+        </select>
+        <select id="filterField">
+          <option value="">Tất cả lĩnh vực</option>
+          <option value="Dữ liệu số">Dữ liệu số</option>
+          <option value="Chính quyền số">Chính quyền số</option>
+          <option value="Kinh tế số">Kinh tế số</option>
+          <option value="Xã hội số">Xã hội số</option>
+          <option value="Hạ tầng & An ninh mạng">Hạ tầng &amp; An ninh mạng</option>
+          <option value="Pháp lý & Cơ chế">Pháp lý &amp; Cơ chế</option>
+        </select>
+        <select id="filterPriority">
+          <option value="">Tất cả mức độ</option>
+          <option value="Rất cao">Rất cao</option>
+          <option value="Cao">Cao</option>
+          <option value="Trung bình">Trung bình</option>
+        </select>
+        <div class="view-switch">
+          <button class="active" data-view="both">Song song</button>
+          <button data-view="news">Chỉ Tin CĐS</button>
+          <button data-view="docs">Chỉ Văn bản</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid" id="dashboardGrid">
+        <!-- Phần 1: Tin CĐS -->
+        <div class="section-box" id="panelNews">
+          <div class="section-header">
+            <h2>1. Tin mới nhất lĩnh vực Chuyển đổi số</h2>
+            <span class="pill pill-info" id="countNews">0 tin</span>
+          </div>
+          <div class="section-body" id="listNews"></div>
+        </div>
+
+        <!-- Phần 2: Văn bản mới -->
+        <div class="section-box" id="panelDocs">
+          <div class="section-header">
+            <h2>2. Văn bản mới liên quan hoạt động CĐS</h2>
+            <span class="pill pill-err" id="countDocs">0 văn bản</span>
+          </div>
+          <div class="section-body" id="listDocs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GIÁM SÁT LỖI & VẬN HÀNH -->
+    <section id="tab-monitoring" class="tab-panel">
+      <div class="mon-kpi">
+        <div class="kpi-card docs">
+          <div class="kpi-label">Lỗi nghiêm trọng (ERROR)</div>
+          <div class="kpi-val" id="monErrCount">0</div>
+          <div class="kpi-sub">Trong cửa sổ lưu log 168 giờ</div>
+        </div>
+        <div class="kpi-card high">
+          <div class="kpi-label">Cảnh báo (WARN)</div>
+          <div class="kpi-val" id="monWarnCount">0</div>
+          <div class="kpi-sub">Fallback tóm tắt AI hoặc nguồn RSS chậm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng bản ghi Error_Log</div>
+          <div class="kpi-val" id="monTotalCount">0</div>
+          <div class="kpi-sub">Tự động dọn log quá hạn 7 ngày</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="section-header">
+          <h2>Trạng thái 6 nhóm nguồn thu thập chính thức (7 ngày gần nhất)</h2>
+          <span class="pill pill-ok">Đồng bộ cấu hình codegs.txt</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nguồn thu thập</th>
+              <th>Cơ quan / Tên miền</th>
+              <th>Loại dữ liệu</th>
+              <th>Trạng thái gần nhất</th>
+            </tr>
+          </thead>
+          <tbody id="sourceStatusBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <div class="section-header">
+          <h2>Nhật ký lỗi hệ thống (Error_Log — 5 cột)</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="filterLogLevel" style="padding:5px 9px;border:1px solid var(--border);border-radius:6px;font-size:12px;">
+              <option value="">Tất cả mức độ</option>
+              <option value="ERROR">ERROR</option>
+              <option value="WARN">WARN</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:155px;">Thời gian</th>
+              <th style="width:90px;">Mức độ</th>
+              <th style="width:185px;">Hàm / Nguồn</th>
+              <th>Nội dung lỗi</th>
+              <th style="width:240px;">Ngữ cảnh chi tiết</th>
+            </tr>
+          </thead>
+          <tbody id="errorLogBody"></tbody>
+        </table>
+      </div>
+
+      <div class="schema-box">
+        <strong>Ánh xạ chuẩn JSON từ <code>doGet(e)</code> (tương thích 100% với <code>codegs.txt</code> 11 cột A–K):</strong><br/>
+        • Đầu vào hỗ trợ linh hoạt: mảng <code>news</code> / <code>docs</code> / <code>errors</code> (dạng Object có khóa hoặc mảng 11 cột A–K: <code>[0] Thời gian hút</code>, <code>[1] Ngày phát hành</code>, <code>[2] Cơ quan ban hành</code>, <code>[3] Số hiệu &amp; Trích yếu</code>, <code>[4] Tóm tắt AI</code>, <code>[5] Phân loại / Lĩnh vực</code>, <code>[6] Mức độ quan trọng</code>, <code>[7] Liên kết gốc</code>, <code>[8] Số ký hiệu văn bản</code>, <code>[9] Trạng thái gửi</code>, <code>[10] Ghi chú hệ thống</code>).<br/>
+        • Khi dán URL Web App <code>/exec</code> ở thanh đầu trang và bấm <strong>Kết nối &amp; Tải</strong>, giao diện tự động gọi <code>fetch()</code> có timeout 12 giây, lưu URL vào <code>localStorage</code> và tự chuẩn hóa cả 2 định dạng trả về.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "dx_news_portal_exec_url_v2";
+      // Gắn sẵn URL Web App (/exec) tại đây để trang tự động tải ngay khi mở, không cần dán thủ công
+      const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+      const FETCH_TIMEOUT_MS = 12000;
+
+      const OFFICIAL_SOURCES = [
+        { ten: "Cổng VBQPPL Chính phủ", coQuan: "vanban.chinhphu.vn", loai: "Văn bản (VAN_BAN)", key: "vanban.chinhphu.vn" },
+        { ten: "Công báo Chính phủ", coQuan: "congbao.chinhphu.vn", loai: "Văn bản (VAN_BAN)", key: "congbao.chinhphu.vn" },
+        { ten: "Văn phòng Trung ương Đảng", coQuan: "dangcongsan.vn", loai: "Văn bản (VAN_BAN)", key: "dangcongsan.vn" },
+        { ten: "Cổng TTĐT Bộ Công an", coQuan: "bocongan.gov.vn", loai: "Văn bản (VAN_BAN)", key: "bocongan.gov.vn" },
+        { ten: "Cổng TTĐT Bộ KH&CN", coQuan: "mst.gov.vn / most.gov.vn", loai: "Văn bản & Tin", key: "mst.gov.vn" },
+        { ten: "Điểm báo CĐS & Báo chí", coQuan: "VnExpress / VietnamNet / Báo Chính phủ", loai: "Tin tức (TIN)", key: "quetTinChuyenDoiSoTrongTuan" }
+      ];
+
+      // Dữ liệu mẫu chuẩn 11 cột A-K trong 7 ngày gần nhất (10/12/2026 - 17/12/2026)
+      const DEMO_PAYLOAD = {
+        ok: true,
+        capNhatLuc: "17/12/2026 08:30:00",
+        kenhGui: "TELEGRAM",
+        phamViNgay: 7,
+        modelAI: "gemini-3.5-flash-lite",
+        news: [
+          {
+            thoiGianHut: "17/12/2026 08:00:12",
+            ngayPhatHanh: "17/12/2026 07:15",
+            coQuan: "Bộ KH&CN - Chuyển đổi số",
+            tieuDe: "Thúc đẩy liên thông cơ sở dữ liệu quốc gia và nền tảng AI dùng chung trong cơ quan nhà nước",
+            tomTat: "Các bộ, ngành tập trung chuẩn hóa siêu dữ liệu và mở rộng kết nối chia sẻ dữ liệu qua trục tích hợp nhằm nâng cao hiệu quả giải quyết thủ tục hành chính.",
+            linhVuc: "Dữ liệu số",
+            mucDo: "Rất cao",
+            lienKet: "https://mst.gov.vn",
+            soHieu: "",
+            trangThaiGui: "Mới",
+            ghiChu: "Tự động cập nhật (7 ngày)"
+          },
+          {
+            thoiGianHut: "16/12/2026 16:05:40",
+            ngayPhatHanh: "16/12/2026 14:30",
+            coQuan: "Báo Chính phủ - KH&CN",
+            tieuDe: "Đẩy mạnh triển khai định danh điện tử VNeID và thanh toán không dùng tiền mặt trong dịch vụ công",
+            tomTat: "Tỷ lệ hồ sơ trực tuyến toàn trình tiếp tục tăng mạnh ở nhóm thủ tục thiết yếu, giảm thời gian đi lại cho người dân và doanh nghiệp.",
+            linhVuc: "Chính quyền số",
+            mucDo: "Cao",
+            lienKet: "https://baochinhphu.vn",
+            soHieu: "",
+            trangThaiGui: "Đã gửi",
+            ghiChu: "Đã gửi lúc 17/12/2026 06:30:00"
+          },
+          {
+            thoiGianHut: "15/12/2026 12:00:05",
+            ngayPhatHanh: "15/12/2026 09:45",
+            coQuan: "VnExpress - Số hóa",
+            tieuDe: "Doanh nghiệp công nghệ số tăng đầu tư hạ tầng trung tâm dữ liệu xanh và bảo mật đám mây",
+            tomTat: "Xu hướng dịch chuyển sang hạ tầng dữ liệu trong nước đáp ứng yêu cầu an toàn thông tin và bảo vệ dữ liệu cá nhân.",
+            linhVuc: "Hạ tầng & An ninh mạng",
+            mucDo: "Trung bình",
+            lienKet: "https://vnexpress.net",
+            soHieu: "",
+            trangThaiGui: "Đã gửi",
+            ghiChu: "Đã gửi lúc 16/12/2026 06:30:00"
+          }
+        ],
+        docs: [
+          {
+            thoiGianHut: "17/12/2026 08:02:10",
+            ngayPhatHanh: "16/12/2026 17:00",
+            coQuan: "Chính phủ",
+            tieuDe: "Nghị định quy định chi tiết về kết nối, chia sẻ dữ liệu bắt buộc giữa các cơ quan trong hệ thống chính trị",
+            tomTat: "Xác lập tiêu chuẩn kỹ thuật kết nối, trách nhiệm quản trị dữ liệu dùng chung và cơ chế kiểm tra định kỳ an toàn thông tin.",
+            linhVuc: "Pháp lý & Cơ chế",
+            mucDo: "Rất cao",
+            lienKet: "https://vanban.chinhphu.vn",
+            soHieu: "224/2026/NĐ-CP",
+            trangThaiGui: "Mới",
+            ghiChu: "Tự động cập nhật (7 ngày)"
+          },
+          {
+            thoiGianHut: "16/12/2026 10:15:00",
+            ngayPhatHanh: "15/12/2026 15:20",
+            coQuan: "Bộ Công an",
+            tieuDe: "Thông tư hướng dẫn quy trình bảo đảm an ninh mạng cho hệ thống thông tin quan trọng quốc gia",
+            tomTat: "Quy định cụ thể tiêu chí đánh giá cấp độ an toàn, giám sát sự cố 24/7 và chế độ báo cáo định kỳ.",
+            linhVuc: "Hạ tầng & An ninh mạng",
+            mucDo: "Rất cao",
+            lienKet: "https://bocongan.gov.vn",
+            soHieu: "48/2026/TT-BCA",
+            trangThaiGui: "Mới",
+            ghiChu: "Tự động cập nhật (7 ngày)"
+          },
+          {
+            thoiGianHut: "14/12/2026 14:20:30",
+            ngayPhatHanh: "14/12/2026 08:30",
+            coQuan: "Bộ Khoa học và Công nghệ",
+            tieuDe: "Quyết định ban hành khung tiêu chuẩn kỹ thuật cho nền tảng trí tuệ nhân tạo phục vụ khu vực công",
+            tomTat: "Đưa ra bộ yêu cầu về tính minh bạch, kiểm thử an toàn và bảo mật dữ liệu khi ứng dụng AI trong hoạt động công vụ.",
+            linhVuc: "Dữ liệu số",
+            mucDo: "Cao",
+            lienKet: "https://mst.gov.vn",
+            soHieu: "1890/QĐ-BKHCN",
+            trangThaiGui: "Đã gửi",
+            ghiChu: "Đã gửi lúc 15/12/2026 06:30:00"
+          }
+        ],
+        errors: [
+          {
+            thoiGian: "17/12/2026 08:01:15",
+            mucDo: "WARN",
+            nguon: "hutTinVaTomTatChuyenDoiSo",
+            thongDiep: "Fallback tóm tắt AI cho 1 bài tin do phản hồi chậm",
+            nguCanh: "Gemini timeout > 8s, đã dùng mô tả gốc RSS"
+          },
+          {
+            thoiGian: "16/12/2026 20:04:02",
+            mucDo: "WARN",
+            nguon: "docFeedRSS",
+            thongDiep: "RSS HTTP 503 tạm thời",
+            nguCanh: "https://congbao.chinhphu.vn/rss/cac-van-ban-moi-ban-hanh.rss"
+          }
+        ]
+      };
+
+      const state = {
+        news: [],
+        docs: [],
+        errors: [],
+        isDemo: true,
+        isLoading: false,
+        viewMode: "both"
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /**
+       * Chuẩn hóa 1 bản ghi từ JSON doGet:
+       * Hỗ trợ cả dạng Object lẫn dạng Mảng 11 cột A-K của codegs.txt
+       */
+      function formatVnDateTime(val) {
+        const s = String(val || "").trim();
+        if (!s) return "";
+        if (/^\d{2}\/\d{2}\/\d{4}(\s+\d{2}:\d{2}(:\d{2})?)?$/.test(s)) {
+          return s;
+        }
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          const pad = (n) => String(n).padStart(2, "0");
+          return `${pad(parsed.getDate())}/${pad(parsed.getMonth() + 1)}/${parsed.getFullYear()} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+        }
+        return s.replace(/\s*GMT[+-]\d{4}\s*\([^)]+\)/i, "").trim();
+      }
+
+      function looksLikeUrl(str) {
+        return /^https?:\/\//i.test(String(str || "").trim());
+      }
+
+      /**
+       * Chuẩn hóa 1 bản ghi từ JSON doGet:
+       * Hỗ trợ cả dạng Object lẫn Mảng 11 cột A-K của codegs.txt,
+       * đồng thời tự động sửa các dòng dữ liệu cũ trong Sheet bị lệch cột (tieuDe là "Điểm báo CĐS tuần",
+       * coQuan là ngày giờ, lienKet/soHieu chứa URL hoặc mức độ/trạng thái bị đảo).
+       */
+      function normalizeRecord(raw, defaultType) {
+        let rec;
+        if (Array.isArray(raw)) {
+          rec = {
+            loai: defaultType,
+            thoiGianHut: String(raw[0] || ""),
+            ngayPhatHanh: String(raw[1] || ""),
+            coQuan: String(raw[2] || ""),
+            tieuDe: String(raw[3] || ""),
+            tomTat: String(raw[4] || ""),
+            linhVuc: String(raw[5] || ""),
+            mucDo: String(raw[6] || "Trung bình"),
+            lienKet: String(raw[7] || ""),
+            soHieu: String(raw[8] || ""),
+            trangThaiGui: String(raw[9] || "Mới"),
+            ghiChu: String(raw[10] || "")
+          };
+        } else {
+          rec = {
+            loai: raw.loai || defaultType,
+            thoiGianHut: String(raw.thoiGianHut || raw.thoiGian || ""),
+            ngayPhatHanh: String(raw.ngayPhatHanh || raw.ngayBH || raw.thoiGian || ""),
+            coQuan: String(raw.coQuan || raw.nguon || ""),
+            tieuDe: String(raw.tieuDe || ""),
+            tomTat: String(raw.tomTat || ""),
+            linhVuc: String(raw.linhVuc || ""),
+            mucDo: String(raw.mucDo || "Trung bình"),
+            lienKet: String(raw.lienKet || ""),
+            soHieu: String(raw.soHieu || ""),
+            trangThaiGui: String(raw.trangThaiGui || "Mới"),
+            ghiChu: String(raw.ghiChu || "")
+          };
+        }
+
+        // 1. Nếu soHieu bị lưu URL thì chuyển sang lienKet (nếu lienKet đang trống) và xóa soHieu rác
+        if (looksLikeUrl(rec.soHieu)) {
+          if (!looksLikeUrl(rec.lienKet)) {
+            rec.lienKet = rec.soHieu.trim();
+          }
+          rec.soHieu = "";
+        }
+
+        // 2. Nếu coQuan đang là chuỗi ngày tháng (ví dụ "16/12/2026 20:39" hoặc "Mon Oct 12 2026...")
+        const coQuanLaNgay = /^\d{2}\/\d{2}\/\d{4}/.test(rec.coQuan.trim()) ||
+          /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i.test(rec.coQuan.trim());
+        if (coQuanLaNgay) {
+          if (!rec.ngayPhatHanh || /^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}:\d{2}$/.test(rec.ngayPhatHanh.trim())) {
+            rec.ngayPhatHanh = rec.coQuan.trim();
+          }
+          rec.coQuan = defaultType === "VAN_BAN" ? "Văn bản CĐS" : "Nguồn tin CĐS";
+        }
+
+        // 3. Nếu tieuDe chỉ là nhãn nguồn chung chung như "Điểm báo CĐS tuần" và có mô tả/tóm tắt cụ thể hơn
+        const tieuDeChung = /^(điểm báo cđs tuần|tin cđs tuần|bản tin cđs)$/i.test(rec.tieuDe.trim());
+        if (tieuDeChung && rec.tomTat.trim()) {
+          const cleanSummary = rec.tomTat.trim();
+          const splitMatch = cleanSummary.match(/^(.{20,140}?[.!?])\s+(.+)$/);
+          if (splitMatch) {
+            rec.tieuDe = splitMatch[1].trim();
+            rec.tomTat = splitMatch[2].trim();
+          } else {
+            rec.tieuDe = cleanSummary.slice(0, 130) + (cleanSummary.length > 130 ? "..." : "");
+          }
+        }
+
+        // 4. Chuẩn hóa ngày phát hành & thời gian hút
+        rec.ngayPhatHanh = formatVnDateTime(rec.ngayPhatHanh);
+        rec.thoiGianHut = formatVnDateTime(rec.thoiGianHut);
+
+        return rec;
+      }
+
+      function normalizeError(raw) {
+        if (Array.isArray(raw)) {
+          return {
+            thoiGian: formatVnDateTime(String(raw[0] || "")),
+            mucDo: String(raw[1] || "ERROR").toUpperCase(),
+            nguon: String(raw[2] || ""),
+            thongDiep: String(raw[3] || ""),
+            nguCanh: String(raw[4] || "")
+          };
+        }
+        return {
+          thoiGian: formatVnDateTime(String(raw.thoiGian || "")),
+          mucDo: String(raw.mucDo || "ERROR").toUpperCase(),
+          nguon: String(raw.nguon || raw.ham || ""),
+          thongDiep: String(raw.thongDiep || raw.noiDung || ""),
+          nguCanh: String(raw.nguCanh || raw.chiTiet || "")
+        };
+      }
+
+      function applyPayload(data, isDemo) {
+        state.isDemo = !!isDemo;
+        state.news = (Array.isArray(data.news) ? data.news : [])
+          .map((r) => normalizeRecord(r, "TIN"))
+          .filter((r) => r.tieuDe.trim() !== "");
+        state.docs = (Array.isArray(data.docs) ? data.docs : [])
+          .map((r) => normalizeRecord(r, "VAN_BAN"))
+          .filter((r) => r.tieuDe.trim() !== "");
+        state.errors = (Array.isArray(data.errors) ? data.errors : [])
+          .map(normalizeError)
+          .filter((r) => r.thongDiep.trim() !== "" || r.nguon.trim() !== "");
+
+        const kenh = data.kenhGui || "TELEGRAM";
+        const phamVi = data.phamViNgay || 7;
+        const model = data.modelAI || "gemini-3.5-flash-lite";
+        $("subtitleInfo").textContent = `Phạm vi: ${phamVi} ngày gần nhất • AI: ${model} • Kênh cảnh báo: ${kenh}`;
+        $("lastUpdatedText").textContent = `Cập nhật gần nhất: ${data.capNhatLuc || new Date().toLocaleString("vi-VN")}`;
+
+        const hasHardcodedUrl = String(DEFAULT_EXEC_URL || "").trim().length > 0;
+        const connBar = document.querySelector(".conn-bar");
+        if (connBar) {
+          connBar.style.display = hasHardcodedUrl ? "none" : "flex";
+        }
+
+        const statusEl = $("connStatus");
+        if (isDemo) {
+          statusEl.className = "pill pill-warn";
+          statusEl.innerHTML = hasHardcodedUrl
+            ? `<span class="dot"></span>Đang chờ phản hồi Web App (hiển thị tạm dữ liệu mẫu)`
+            : `<span class="dot"></span>Đang hiển thị dữ liệu mẫu (chưa gắn /exec)`;
+        } else {
+          statusEl.className = "pill pill-ok";
+          statusEl.innerHTML = hasHardcodedUrl
+            ? `<span class="dot"></span>Tự động đồng bộ trực tiếp (mỗi 10 phút)`
+            : `<span class="dot"></span>Đã kết nối Web App trực tiếp`;
+        }
+
+        renderAll();
+      }
+
+      function isValidDocNumber(val) {
+        const s = String(val || "").trim();
+        if (!s || /^https?:\/\//i.test(s) || s.length > 28) return false;
+        return /^\d{1,4}(?:\/\d{4})?[\/\-][A-Za-zĐđƯưƠơĂăÂâÊêÔô0-9\/-]{1,20}$/.test(s);
+      }
+
+      function getPriorityClass(mucDo) {
+        const m = String(mucDo || "").toLowerCase();
+        if (m.includes("rất cao")) return "tag-high";
+        if (m.includes("cao")) return "tag-med";
+        return "tag-norm";
+      }
+
+      function filterItems(items) {
+        const q = $("searchInput").value.trim().toLowerCase();
+        const agency = $("filterAgency").value.toLowerCase();
+        const field = $("filterField").value.toLowerCase();
+        const priority = $("filterPriority").value.toLowerCase();
+
+        return items.filter((it) => {
+          if (q) {
+            const hay = `${it.tieuDe} ${it.tomTat} ${it.coQuan} ${it.soHieu} ${it.linhVuc}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (agency && !it.coQuan.toLowerCase().includes(agency)) return false;
+          if (field && !it.linhVuc.toLowerCase().includes(field)) return false;
+          if (priority && it.mucDo.toLowerCase() !== priority) return false;
+          return true;
+        });
+      }
+
+      function renderCard(it) {
+        const safeUrl = /^https?:\/\//i.test(it.lienKet) ? it.lienKet : "#";
+        const isSent = String(it.trangThaiGui).toLowerCase().includes("đã gửi");
+        const displayDate = it.ngayPhatHanh || it.thoiGianHut || "--";
+        return `
+          <article class="item-card">
+            <div class="item-meta">
+              ${it.coQuan ? `<span class="tag tag-agency">${escapeHtml(it.coQuan)}</span>` : ""}
+              ${isValidDocNumber(it.soHieu) ? `<span class="tag tag-sohieu">Số: ${escapeHtml(it.soHieu)}</span>` : ""}
+              ${it.linhVuc ? `<span class="tag tag-field">${escapeHtml(it.linhVuc)}</span>` : ""}
+              <span class="tag ${getPriorityClass(it.mucDo)}">${escapeHtml(it.mucDo || "Trung bình")}</span>
+              <span class="tag ${isSent ? "tag-sent" : "tag-new"}">${escapeHtml(it.trangThaiGui || "Mới")}</span>
+            </div>
+            <div class="item-title">
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.tieuDe)}</a>
+            </div>
+            ${it.tomTat ? `<div class="item-summary">${escapeHtml(it.tomTat)}</div>` : ""}
+            <div class="item-footer">
+              <span>Phát hành: <strong>${escapeHtml(displayDate)}</strong></span>
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Xem nguồn gốc &rarr;</a>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderAll() {
+        const fNews = filterItems(state.news);
+        const fDocs = filterItems(state.docs);
+
+        // KPIs
+        $("kpiNews").textContent = state.news.length;
+        $("kpiDocs").textContent = state.docs.length;
+        const highNew = state.news.concat(state.docs).filter((it) => {
+          const isHigh = String(it.mucDo).toLowerCase().includes("rất cao");
+          const isNew = !String(it.trangThaiGui).toLowerCase().includes("đã gửi");
+          return isHigh || isNew;
+        }).length;
+        $("kpiHigh").textContent = highNew;
+
+        const errOnly = state.errors.filter((e) => e.mucDo === "ERROR").length;
+        const warnOnly = state.errors.filter((e) => e.mucDo === "WARN").length;
+        $("kpiErr").textContent = state.errors.length;
+        $("kpiErrSub").textContent = `ERROR: ${errOnly} \u2022 WARN: ${warnOnly}`;
+        $("badgeTotalItems").textContent = state.news.length + state.docs.length;
+        $("badgeErrors").textContent = state.errors.length;
+
+        // Render lists
+        $("countNews").textContent = `${fNews.length} tin`;
+        $("listNews").innerHTML = fNews.length
+          ? fNews.map(renderCard).join("")
+          : `<div class="empty-state">Không có tin Chuyển đổi số phù hợp bộ lọc.</div>`;
+
+        $("countDocs").textContent = `${fDocs.length} văn bản`;
+        $("listDocs").innerHTML = fDocs.length
+          ? fDocs.map(renderCard).join("")
+          : `<div class="empty-state">Không có văn bản mới phù hợp bộ lọc.</div>`;
+
+        // View mode
+        const grid = $("dashboardGrid");
+        if (state.viewMode === "both") {
+          grid.classList.remove("single-col");
+          $("panelNews").style.display = "block";
+          $("panelDocs").style.display = "block";
+        } else if (state.viewMode === "news") {
+          grid.classList.add("single-col");
+          $("panelNews").style.display = "block";
+          $("panelDocs").style.display = "none";
+        } else {
+          grid.classList.add("single-col");
+          $("panelNews").style.display = "none";
+          $("panelDocs").style.display = "block";
+        }
+
+        // Monitoring tab
+        $("monErrCount").textContent = errOnly;
+        $("monWarnCount").textContent = warnOnly;
+        $("monTotalCount").textContent = state.errors.length;
+
+        $("sourceStatusBody").innerHTML = OFFICIAL_SOURCES.map((s) => {
+          const hitErr = state.errors.find((e) =>
+            (`${e.nguon} ${e.thongDiep} ${e.nguCanh}`).toLowerCase().includes(s.key.toLowerCase())
+          );
+          const badge = hitErr
+            ? `<span class="pill ${hitErr.mucDo === "ERROR" ? "pill-err" : "pill-warn"}"><span class="dot"></span>${escapeHtml(hitErr.mucDo)} gần nhất</span>`
+            : `<span class="pill pill-ok"><span class="dot"></span>Hoạt động ổn định</span>`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(s.ten)}</strong></td>
+              <td><code>${escapeHtml(s.coQuan)}</code></td>
+              <td>${escapeHtml(s.loai)}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const logFilter = $("filterLogLevel").value;
+        const fLogs = state.errors.filter((e) => !logFilter || e.mucDo === logFilter);
+        $("errorLogBody").innerHTML = fLogs.length
+          ? fLogs.map((e) => `
+              <tr>
+                <td>${escapeHtml(e.thoiGian)}</td>
+                <td><span class="pill ${e.mucDo === "ERROR" ? "pill-err" : "pill-warn"}">${escapeHtml(e.mucDo)}</span></td>
+                <td><strong>${escapeHtml(e.nguon)}</strong></td>
+                <td>${escapeHtml(e.thongDiep)}</td>
+                <td style="color:var(--muted);word-break:break-word;">${escapeHtml(e.nguCanh || "--")}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="5" class="empty-state">Chưa ghi nhận lỗi hoặc cảnh báo nào.</td></tr>`;
+      }
+
+      async function fetchFromEndpoint(url) {
+        const cleanUrl = String(url || "").trim();
+        if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) {
+          const statusEl = $("connStatus");
+          statusEl.className = "pill pill-err";
+          statusEl.innerHTML = `<span class="dot"></span>URL /exec không hợp lệ`;
+          return;
+        }
+        if (state.isLoading) return;
+        state.isLoading = true;
+        $("btnConnect").disabled = true;
+        $("btnRefresh").disabled = true;
+        const statusEl = $("connStatus");
+        statusEl.className = "pill pill-info";
+        statusEl.innerHTML = `<span class="dot"></span>Đang đồng bộ dữ liệu từ Apps Script...`;
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+        try {
+          const res = await fetch(cleanUrl, {
+            method: "GET",
+            redirect: "follow",
+            signal: controller.signal
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json && json.ok === false) {
+            throw new Error(json.error || "Apps Script trả về ok=false");
+          }
+          localStorage.setItem(STORAGE_KEY, cleanUrl);
+          applyPayload(json, false);
+        } catch (err) {
+          statusEl.className = "pill pill-err";
+          const msg = err.name === "AbortError" ? "Quá thời gian chờ (12s)" : err.message;
+          statusEl.innerHTML = `<span class="dot"></span>Lỗi kết nối: ${escapeHtml(msg)}`;
+        } finally {
+          clearTimeout(timer);
+          state.isLoading = false;
+          $("btnConnect").disabled = false;
+          $("btnRefresh").disabled = false;
+        }
+      }
+
+      // Events
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          $(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".view-switch button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".view-switch button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.viewMode = btn.dataset.view;
+          renderAll();
+        });
+      });
+
+      ["searchInput", "filterAgency", "filterField", "filterPriority", "filterLogLevel"].forEach((id) => {
+        $(id).addEventListener(id === "searchInput" ? "input" : "change", renderAll);
+      });
+
+      $("btnConnect").addEventListener("click", () => fetchFromEndpoint($("endpointInput").value));
+      $("btnRefresh").addEventListener("click", () => {
+        const saved = $("endpointInput").value.trim() || localStorage.getItem(STORAGE_KEY);
+        if (saved) fetchFromEndpoint(saved);
+        else applyPayload(DEMO_PAYLOAD, true);
+      });
+      $("btnDemo").addEventListener("click", () => applyPayload(DEMO_PAYLOAD, true));
+
+      // Init tự động theo thứ tự ưu tiên: DEFAULT_EXEC_URL -> localStorage -> DEMO_PAYLOAD
+      const activeUrl = String(DEFAULT_EXEC_URL || localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (activeUrl) {
+        $("endpointInput").value = activeUrl;
+        applyPayload(DEMO_PAYLOAD, true);
+        fetchFromEndpoint(activeUrl);
+      } else {
+        applyPayload(DEMO_PAYLOAD, true);
+      }
+      setInterval(function () {
+        const currentUrl = String(DEFAULT_EXEC_URL || localStorage.getItem(STORAGE_KEY) || "").trim();
+        if (currentUrl && !state.isLoading && !document.hidden) {
+          fetchFromEndpoint(currentUrl);
+        }
+      }, 600000);
+    })();
+  </script>
+</body>
+</html>
