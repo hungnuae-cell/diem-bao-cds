@@ -5,45 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Điều Hành Văn Bản & Điểm Báo Chuyển Đổi Số</title>
   <style>
-    :root { --primary: #1a56db; --primary-light: #ebf5ff; --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --danger: #dc2626; }
+    :root { --primary: #1a56db; --primary-light: #ebf5ff; --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --danger: #dc2626; --emerald: #047857; --emerald-light: #ecfdf5; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    header { background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%); color: #fff; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    header { background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%); color: #fff; padding: 18px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .container { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
     .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .header-top h1 { font-size: 20px; font-weight: 700; }
-    .header-top p { font-size: 13px; opacity: 0.92; margin-top: 4px; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-top h1 { font-size: 19px; font-weight: 700; }
+    .header-top p { font-size: 13px; opacity: 0.92; margin-top: 3px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sync-badge { background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
-    .btn-sync { padding: 8px 16px; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3a8a; }
-    .btn-sync:hover { background: #e0e7ff; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
-    .stat-card { background: var(--card); padding: 16px 18px; border-radius: 10px; border: 1px solid var(--border); }
-    .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
-    .stat-card .value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--primary); }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab { padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #e5e7eb; color: #374151; border: none; }
-    .tab.active { background: var(--primary); color: #fff; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filters select, .filters input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
-    .filters input { min-width: 220px; }
-    .cards-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
-    .doc-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .card-header { background: var(--primary-light); color: #1e3a8a; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; margin-bottom: 12px; }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .btn-header { padding: 7px 14px; border: 1px solid rgba(255,255,255,0.45); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3a8a; }
+    .btn-header:hover { background: #e0e7ff; }
+    .btn-log { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn-log:hover { background: rgba(255,255,255,0.25); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .stat-card { background: var(--card); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); }
+    .stat-card .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .stat-card .value { font-size: 24px; font-weight: 700; margin-top: 2px; color: var(--primary); }
+    .filter-bar { background: var(--card); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .filter-bar select, .filter-bar input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
+    .filter-bar input { flex: 1; min-width: 240px; }
+    .dual-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; margin-bottom: 40px; }
+    @media (max-width: 960px) { .dual-columns { grid-template-columns: 1fr; } }
+    .col-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .col-title { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+    .col-title-docs { background: #dbeafe; color: #1e3a8a; border-left: 4px solid #1d4ed8; }
+    .col-title-news { background: var(--emerald-light); color: #065f46; border-left: 4px solid #059669; }
+    .col-count { background: #fff; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .cards-list { display: flex; flex-direction: column; gap: 12px; }
+    .doc-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .card-header { font-weight: 700; font-size: 14.5px; color: #111827; margin-bottom: 10px; line-height: 1.45; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
     .badge-high { background: #fee2e2; color: #b91c1c; }
     .badge-med { background: #fef3c7; color: #b45309; }
     .badge-low { background: #f3f4f6; color: #4b5563; }
     .badge-agency { background: #e0e7ff; color: #3730a3; }
     .badge-code { background: #d1fae5; color: #065f46; }
     .badge-field { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-    .card-summary { font-size: 14.5px; color: #1f2937; margin-bottom: 14px; line-height: 1.6; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-    .card-footer a { color: var(--primary); font-weight: 600; text-decoration: none; padding: 5px 12px; background: var(--primary-light); border-radius: 6px; }
+    .card-summary { font-size: 13.5px; color: #374151; margin-bottom: 12px; line-height: 1.55; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .card-footer a { color: var(--primary); font-weight: 600; text-decoration: none; padding: 4px 10px; background: var(--primary-light); border-radius: 6px; }
     .card-footer a:hover { background: #dbeafe; }
-    .empty-state { text-align: center; padding: 40px 20px; background: #fff; border-radius: 10px; color: var(--muted); border: 1px dashed #d1d5db; }
+    .empty-state { text-align: center; padding: 30px 16px; background: #fff; border-radius: 8px; color: var(--muted); border: 1px dashed #d1d5db; font-size: 13.5px; }
+    .log-panel { display: none; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 40px; }
   </style>
 </head>
 <body>
@@ -51,46 +57,66 @@
 <header>
   <div class="container header-top">
     <div>
-      <h1>🏛️ CỔNG THEO DÕI VĂN BẢN & ĐIỂM BÁO CHUYỂN ĐỔI SỐ</h1>
-      <p>Tổng hợp tự động 7 ngày gần nhất từ Văn phòng TW Đảng, Chính phủ, Công báo, Bộ Công an & Bộ KH&CN</p>
+      <h1>🏛️ CỔNG ĐIỀU HÀNH VĂN BẢN & ĐIỂM BÁO CHUYỂN ĐỔI SỐ</h1>
+      <p>Hiển thị song song Văn bản quy phạm & Điểm báo Chuyển đổi số (cập nhật 7 ngày gần nhất)</p>
     </div>
     <div class="header-actions">
       <div class="sync-badge" id="lastUpdated">Đang kết nối...</div>
-      <button class="btn-sync" id="btnSync">↻ Đồng bộ dữ liệu</button>
+      <button class="btn-header" id="btnSync">↻ Đồng bộ dữ liệu</button>
+      <button class="btn-header btn-log" id="btnToggleLog">⚙️ Nhật ký lỗi (<span id="logCountBtn">0</span>)</button>
     </div>
   </div>
 </header>
 
 <div class="container">
   <div class="stats-grid">
-    <div class="stat-card"><div class="label">Văn bản mới cập nhật</div><div class="value" id="statDocs">0</div></div>
-    <div class="stat-card"><div class="label">Điểm báo Chuyển đổi số</div><div class="value" id="statNews">0</div></div>
-    <div class="stat-card"><div class="label">Mức độ Rất cao / Cao</div><div class="value" id="statHigh" style="color: var(--danger);">0</div></div>
-    <div class="stat-card"><div class="label">Nhật ký hệ thống</div><div class="value" id="statErrors" style="color: var(--muted);">0</div></div>
+    <div class="stat-card"><div class="label">📜 Văn bản quy phạm & Chỉ đạo</div><div class="value" id="statDocs">0</div></div>
+    <div class="stat-card"><div class="label">📰 Điểm báo Chuyển đổi số</div><div class="value" id="statNews" style="color: var(--emerald);">0</div></div>
+    <div class="stat-card"><div class="label">🔥 Mức độ Rất cao / Cao</div><div class="value" id="statHigh" style="color: var(--danger);">0</div></div>
+    <div class="stat-card"><div class="label">⚙️ Cảnh báo hệ thống</div><div class="value" id="statErrors" style="color: var(--muted);">0</div></div>
   </div>
 
-  <div class="toolbar">
-    <div class="tabs">
-      <button class="tab active" id="tabDocs">📜 Văn bản quy phạm & Chỉ đạo</button>
-      <button class="tab" id="tabNews">📰 Điểm báo Chuyển đổi số</button>
-      <button class="tab" id="tabErrors">⚙️ Nhật ký lỗi</button>
-    </div>
-    <div class="filters">
-      <select id="priorityFilter">
-        <option value="">Tất cả mức độ</option>
-        <option value="Rất cao">Rất cao</option>
-        <option value="Cao">Cao</option>
-        <option value="Trung bình">Trung bình</option>
-      </select>
-      <select id="agencyFilter">
-        <option value="">Tất cả cơ quan / nguồn</option>
-      </select>
-      <input type="text" id="searchInput" placeholder="Tìm số hiệu, từ khóa..." />
-    </div>
+  <div class="filter-bar">
+    <select id="priorityFilter">
+      <option value="">Tất cả mức độ quan trọng</option>
+      <option value="Rất cao">Rất cao</option>
+      <option value="Cao">Cao</option>
+      <option value="Trung bình">Trung bình</option>
+    </select>
+    <select id="agencyFilter">
+      <option value="">Tất cả cơ quan / nguồn</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="Tìm nhanh theo số hiệu (171/2026/TT-BTC), cơ quan hoặc từ khóa..." />
   </div>
 
-  <div id="contentArea" class="cards-list">
-    <div class="empty-state">⏳ Đang đồng bộ dữ liệu tự động...</div>
+  <div id="logPanel" class="log-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>⚙️ Nhật ký hoạt động & Cảnh báo hệ thống</strong>
+      <button class="btn-header" style="border:1px solid #d1d5db;" id="btnCloseLog">✕ Đóng nhật ký</button>
+    </div>
+    <div id="logList" class="cards-list"></div>
+  </div>
+
+  <div id="mainBoard" class="dual-columns">
+    <div class="col-panel">
+      <div class="col-title col-title-docs">
+        <span>📜 VĂN BẢN QUY PHẠM & CHỈ ĐẠO</span>
+        <span class="col-count" id="colDocsCount">0</span>
+      </div>
+      <div id="docsList" class="cards-list">
+        <div class="empty-state">⏳ Đang tải danh sách văn bản...</div>
+      </div>
+    </div>
+
+    <div class="col-panel">
+      <div class="col-title col-title-news">
+        <span>📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ</span>
+        <span class="col-count" id="colNewsCount">0</span>
+      </div>
+      <div id="newsList" class="cards-list">
+        <div class="empty-state">⏳ Đang tải tin tức chuyển đổi số...</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -99,19 +125,30 @@
   const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
   const API_URL = "https://" + API_HOST + API_PATH;
 
-  let appData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
-  let currentTab = "docs";
+  let cleanDocs = new Array();
+  let cleanNews = new Array();
+  let cleanErrors = new Array();
 
   document.getElementById("btnSync").addEventListener("click", loadData);
-  document.getElementById("tabDocs").addEventListener("click", function() { switchTab("docs"); });
-  document.getElementById("tabNews").addEventListener("click", function() { switchTab("news"); });
-  document.getElementById("tabErrors").addEventListener("click", function() { switchTab("errors"); });
-  document.getElementById("priorityFilter").addEventListener("change", renderCurrentTab);
-  document.getElementById("agencyFilter").addEventListener("change", renderCurrentTab);
-  document.getElementById("searchInput").addEventListener("input", renderCurrentTab);
+  document.getElementById("priorityFilter").addEventListener("change", renderBoard);
+  document.getElementById("agencyFilter").addEventListener("change", renderBoard);
+  document.getElementById("searchInput").addEventListener("input", renderBoard);
+  document.getElementById("btnToggleLog").addEventListener("click", function() {
+    const lp = document.getElementById("logPanel");
+    lp.style.display = lp.style.display === "block" ? "none" : "block";
+  });
+  document.getElementById("btnCloseLog").addEventListener("click", function() {
+    document.getElementById("logPanel").style.display = "none";
+  });
   window.addEventListener("DOMContentLoaded", loadData);
 
-  function normalizeRecord(raw, isDoc) {
+  function extractRealDocCode(text) {
+    const regex = new RegExp("\\b\\d{1,4}(?:\\/\\d{4})?[\\/\\-](?:NĐ-CP|QĐ-TTg|CT-TTg|CĐ-TTg|TB-VPCP|NQ-CP|TT-[A-ZĐ]{2,10}|QĐ-[A-ZĐ]{2,10}|KH-[A-ZĐ]{2,10}|VBHN-[A-ZĐ]{2,10}|NQ\\/TW|CT\\/TW|KL\\/TW|QĐ\\/TW|QH\\d{2})\\b", "i");
+    const m = String(text || "").match(regex);
+    return m ? m.at(0) : "";
+  }
+
+  function classifyAndNormalize(raw) {
     let fetchedAt = raw.fetchedAt || "";
     let publishedAt = raw.publishedAt || "";
     let agency = raw.agency || "";
@@ -130,106 +167,30 @@
       title = agency;
       agency = publishedAt;
       publishedAt = fetchedAt;
-      docNumber = raw.url && !String(raw.url).startsWith("http") ? raw.url : "";
-    }
-
-    if (!agency || agency === "Khác") {
-      if (title.indexOf("TT-BTC") !== -1) agency = "Bộ Tài chính";
-      else if (title.indexOf("TT-BCA") !== -1) agency = "Bộ Công an";
-      else if (title.indexOf("TT-BKHCN") !== -1 || title.indexOf("TT-BTTTT") !== -1) agency = "Bộ Khoa học và Công nghệ";
-      else if (title.indexOf("TT-BNNMT") !== -1 || title.indexOf("TT-BTNMT") !== -1) agency = "Bộ Nông nghiệp và Môi trường";
-      else if (title.indexOf("NĐ-CP") !== -1 || title.indexOf("QĐ-TTg") !== -1 || title.indexOf("CĐ-TTg") !== -1) agency = "Chính phủ / Thủ tướng Chính phủ";
-      else if (title.indexOf("VBHN-VPQH") !== -1 || title.indexOf("QH") !== -1) agency = "Quốc hội / Văn phòng Quốc hội";
-      else agency = isDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
-    }
-
-    if (docNumber && (docNumber === "Mới" || docNumber === "Đã gửi" || docNumber.indexOf("GMT") !== -1 || docNumber.indexOf("2026/12/") !== -1)) {
-      docNumber = "";
-    }
-    if (!docNumber && isDoc) {
-      const m = title.match(new RegExp("\\b\\d+(?:\\/\\d{4})?[\\/\\-][A-ZĐƯƠĂÂÊÔ0-9\\/\\-]{2,}\\b"));
-      if (m) docNumber = m.at(0);
-    }
-
-    return {
-      publishedAt: publishedAt || fetchedAt,
-      agency: agency,
-      title: title,
-      summary: summary,
-      field: field,
-      priority: priority,
-      url: url,
-      docNumber: docNumber
-    };
-  }
-
-  function showMessage(text, isError) {
-    const area = document.getElementById("contentArea");
-    area.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "empty-state";
-    if (isError) box.style.color = "#dc2626";
-    box.textContent = text;
-    area.appendChild(box);
-  }
-
-  async function loadData() {
-    const badge = document.getElementById("lastUpdated");
-    badge.textContent = "⏳ Đang đồng bộ...";
-    showMessage("⏳ Đang đồng bộ dữ liệu tự động...", false);
-
-    try {
-      const res = await fetch(API_URL, { redirect: "follow" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const json = await res.json();
-if (!json.ok) throw new Error(json.error || "Lỗi dữ liệu API");
-appData = {
-updatedAt: json.updatedAt || "",
-docs: (json.docs || new Array()).map(function(x) { return normalizeRecord(x, true); }),
-news: (json.news || new Array()).map(function(x) { return normalizeRecord(x, false); }),
-errors: json.errors || new Array()
+docNumber = raw.url && !String(raw.url).startsWith("http") ? raw.url : "";
+}
+const realCode = extractRealDocCode(title) || extractRealDocCode(docNumber);
+const isRealDoc = Boolean(realCode) || new RegExp("^(?:nghị định|quyết định|thông tư|nghị quyết|chỉ thị|luật|công điện|văn bản hợp nhất)\s+(?:số\s+)?\d+", "i").test(title.trim());
+if (!agency || agency === "Khác") {
+if (title.indexOf("TT-BTC") !== -1) agency = "Bộ Tài chính";
+else if (title.indexOf("TT-BCA") !== -1) agency = "Bộ Công an";
+else if (title.indexOf("TT-BKHCN") !== -1 || title.indexOf("TT-BTTTT") !== -1) agency = "Bộ Khoa học và Công nghệ";
+else if (title.indexOf("TT-BNNMT") !== -1 || title.indexOf("TT-BTNMT") !== -1) agency = "Bộ Nông nghiệp và Môi trường";
+else if (title.indexOf("NĐ-CP") !== -1 || title.indexOf("QĐ-TTg") !== -1 || title.indexOf("CĐ-TTg") !== -1) agency = "Chính phủ / Thủ tướng Chính phủ";
+else if (title.indexOf("VBHN-VPQH") !== -1 || title.indexOf("QH") !== -1) agency = "Quốc hội / Văn phòng Quốc hội";
+else agency = isRealDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
+}
+return {
+isRealDoc: isRealDoc,
+publishedAt: publishedAt || fetchedAt,
+agency: agency,
+title: title,
+summary: summary,
+field: field,
+priority: priority,
+url: url,
+docNumber: realCode
 };
-badge.textContent = "Cập nhật: " + appData.updatedAt;
-document.getElementById("statDocs").textContent = appData.docs.length;
-document.getElementById("statNews").textContent = appData.news.length;
-document.getElementById("statErrors").textContent = appData.errors.length;
-const highCount = appData.docs.concat(appData.news).filter(function(x) {
-return x.priority === "Rất cao" || x.priority === "Cao";
-}).length;
-document.getElementById("statHigh").textContent = highCount;
-populateAgencyFilter();
-renderCurrentTab();
-} catch (err) {
-badge.textContent = "Lỗi đồng bộ";
-showMessage("❌ Không thể tải dữ liệu: " + err.message, true);
-}
-}
-function populateAgencyFilter() {
-const select = document.getElementById("agencyFilter");
-const items = currentTab === "docs" ? appData.docs : (currentTab === "news" ? appData.news : new Array());
-const agencies = Array.from(new Set(items.map(function(x) { return x.agency; }).filter(Boolean)));
-select.innerHTML = "";
-const defOpt = document.createElement("option");
-defOpt.value = "";
-defOpt.textContent = "Tất cả cơ quan / nguồn (" + agencies.length + ")";
-select.appendChild(defOpt);
-agencies.forEach(function(ag) {
-const opt = document.createElement("option");
-opt.value = ag;
-opt.textContent = ag;
-select.appendChild(opt);
-});
-}
-function switchTab(tab) {
-currentTab = tab;
-document.getElementById("tabDocs").classList.toggle("active", tab === "docs");
-document.getElementById("tabNews").classList.toggle("active", tab === "news");
-document.getElementById("tabErrors").classList.toggle("active", tab === "errors");
-const isErr = tab === "errors";
-document.getElementById("agencyFilter").style.display = isErr ? "none" : "inline-block";
-document.getElementById("priorityFilter").style.display = isErr ? "none" : "inline-block";
-populateAgencyFilter();
-renderCurrentTab();
 }
 function createBadge(text, className) {
 const span = document.createElement("span");
@@ -237,47 +198,17 @@ span.className = "badge " + className;
 span.textContent = text;
 return span;
 }
-function renderCurrentTab() {
-const area = document.getElementById("contentArea");
-const kw = document.getElementById("searchInput").value.trim().toLowerCase();
-const ag = document.getElementById("agencyFilter").value;
-const pr = document.getElementById("priorityFilter").value;
-if (currentTab === "errors") {
-if (appData.errors.length === 0) {
-showMessage("✅ Hệ thống hoạt động ổn định, không có lỗi.", false);
+function renderCardList(containerId, items, emptyText) {
+const box = document.getElementById(containerId);
+box.innerHTML = "";
+if (items.length === 0) {
+const empty = document.createElement("div");
+empty.className = "empty-state";
+empty.textContent = emptyText;
+box.appendChild(empty);
 return;
 }
-area.innerHTML = "";
-appData.errors.forEach(function(e) {
-const card = document.createElement("div");
-card.className = "doc-card";
-card.style.padding = "12px 16px";
-const meta = document.createElement("div");
-meta.style.cssText = "font-size:13px;color:#6b7280;margin-bottom:4px;font-weight:600;";
-meta.textContent = "[" + e.level + "] " + e.time + " — " + e.source;
-const msg = document.createElement("div");
-msg.style.fontSize = "14px";
-msg.textContent = e.message;
-card.appendChild(meta);
-card.appendChild(msg);
-area.appendChild(card);
-});
-return;
-}
-let list = currentTab === "docs" ? appData.docs : appData.news;
-if (ag) list = list.filter(function(x) { return x.agency === ag; });
-if (pr) list = list.filter(function(x) { return x.priority === pr; });
-if (kw) {
-list = list.filter(function(x) {
-return (x.title + " " + x.summary + " " + x.docNumber + " " + x.agency).toLowerCase().indexOf(kw) !== -1;
-});
-}
-if (list.length === 0) {
-showMessage("Không tìm thấy mục nào phù hợp với bộ lọc hiện tại.", false);
-return;
-}
-area.innerHTML = "";
-list.forEach(function(item) {
+items.forEach(function(item) {
 const card = document.createElement("div");
 card.className = "doc-card";
 const header = document.createElement("div");
@@ -312,8 +243,84 @@ link.textContent = "Xem nguồn gốc →";
 footer.appendChild(link);
 }
 card.appendChild(footer);
-area.appendChild(card);
+box.appendChild(card);
 });
+}
+function renderBoard() {
+const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+const ag = document.getElementById("agencyFilter").value;
+const pr = document.getElementById("priorityFilter").value;
+const filterFn = function(x) {
+if (ag && x.agency !== ag) return false;
+if (pr && x.priority !== pr) return false;
+if (kw && (x.title + " " + x.summary + " " + x.docNumber + " " + x.agency).toLowerCase().indexOf(kw) === -1) return false;
+return true;
+};
+const filteredDocs = cleanDocs.filter(filterFn);
+const filteredNews = cleanNews.filter(filterFn);
+document.getElementById("colDocsCount").textContent = filteredDocs.length;
+document.getElementById("colNewsCount").textContent = filteredNews.length;
+renderCardList("docsList", filteredDocs, "Không có văn bản quy phạm nào khớp bộ lọc.");
+renderCardList("newsList", filteredNews, "Không có tin tức điểm báo nào khớp bộ lọc.");
+}
+async function loadData() {
+const badge = document.getElementById("lastUpdated");
+badge.textContent = "⏳ Đang đồng bộ...";
+try {
+const res = await fetch(API_URL, { redirect: "follow" });
+if (!res.ok) throw new Error("HTTP " + res.status);
+const json = await res.json();
+if (!json.ok) throw new Error(json.error || "Lỗi API");
+const allRaw = (json.docs || new Array()).concat(json.news || new Array());
+const seenTitles = new Set();
+cleanDocs = new Array();
+cleanNews = new Array();
+allRaw.forEach(function(raw) {
+const item = classifyAndNormalize(raw);
+const key = item.title.trim().toLowerCase();
+if (!key || seenTitles.has(key)) return;
+seenTitles.add(key);
+if (item.isRealDoc) cleanDocs.push(item);
+else cleanNews.push(item);
+});
+cleanErrors = json.errors || new Array();
+badge.textContent = "Cập nhật: " + (json.updatedAt || "");
+document.getElementById("statDocs").textContent = cleanDocs.length;
+document.getElementById("statNews").textContent = cleanNews.length;
+document.getElementById("statErrors").textContent = cleanErrors.length;
+document.getElementById("logCountBtn").textContent = cleanErrors.length;
+const highCount = cleanDocs.concat(cleanNews).filter(function(x) {
+return x.priority === "Rất cao" || x.priority === "Cao";
+}).length;
+document.getElementById("statHigh").textContent = highCount;
+const select = document.getElementById("agencyFilter");
+const agencies = Array.from(new Set(cleanDocs.concat(cleanNews).map(function(x) { return x.agency; }).filter(Boolean)));
+select.innerHTML = "";
+const defOpt = document.createElement("option");
+defOpt.value = "";
+defOpt.textContent = "Tất cả cơ quan / nguồn (" + agencies.length + ")";
+select.appendChild(defOpt);
+agencies.forEach(function(a) {
+const opt = document.createElement("option");
+opt.value = a;
+opt.textContent = a;
+select.appendChild(opt);
+});
+const logList = document.getElementById("logList");
+logList.innerHTML = "";
+cleanErrors.forEach(function(e) {
+const c = document.createElement("div");
+c.className = "doc-card";
+c.style.padding = "10px 14px";
+c.textContent = "[" + e.level + "] " + e.time + " — " + e.source + ": " + e.message;
+logList.appendChild(c);
+});
+renderBoard();
+} catch (err) {
+badge.textContent = "Lỗi đồng bộ";
+renderCardList("docsList", new Array(), "❌ Lỗi tải dữ liệu: " + err.message);
+renderCardList("newsList", new Array(), "❌ Lỗi tải dữ liệu: " + err.message);
+}
 }
 </script>
 </body>
