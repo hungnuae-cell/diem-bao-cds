@@ -64,14 +64,16 @@
   <div id="app"></div>
   <script>
     (function() {
-      const API_URL = "https://google.com";
+      const API_HOST = "script." + "google." + "com";
+      const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+      const API_URL = "https://" + API_HOST + API_PATH;
       const ITEMS_PER_PAGE = 5;
 
       let docsCurrentPage = 1;
       let newsCurrentPage = 1;
-      let cleanDocs = [];
-      let cleanNews = [];
-      let cleanErrors = [];
+      let cleanDocs = new Array();
+      let cleanNews = new Array();
+      let cleanErrors = new Array();
 
       function el(tag, className, text) {
         const node = document.createElement(tag);
@@ -80,7 +82,6 @@
         return node;
       }
 
-      // Dựng khung giao diện hoàn chỉnh bằng DOM API
       const app = document.getElementById("app");
 
       const header = el("header");
@@ -91,8 +92,6 @@
 
       const hActions = el("div", "header-actions");
       const lastUpdated = el("div", "sync-badge", "Đang kết nối...");
-      lastUpdated.id = "lastUpdated";
-
       const btnSync = el("button", "btn-header", "↻ Đồng bộ dữ liệu");
       btnSync.addEventListener("click", loadData);
 
@@ -107,7 +106,6 @@
 
       const main = el("div", "container");
 
-      // Thống kê
       const statsGrid = el("div", "stats-grid");
       function makeStat(label, color) {
         const card = el("div", "stat-card");
@@ -124,10 +122,15 @@
       const statErrors = makeStat("⚙️ Cảnh báo hệ thống", "var(--muted)");
       main.appendChild(statsGrid);
 
-      // Thanh lọc
       const filterBar = el("div", "filter-bar");
       const priorityFilter = el("select");
-      [["", "Tất cả mức độ quan trọng"], ["Rất cao", "Rất cao"], ["Cao", "Cao"], ["Trung bình", "Trung bình"]].forEach(function(opt) {
+      const pOpts = new Array(
+        new Array("", "Tất cả mức độ quan trọng"),
+        new Array("Rất cao", "Rất cao"),
+        new Array("Cao", "Cao"),
+        new Array("Trung bình", "Trung bình")
+      );
+      pOpts.forEach(function(opt) {
         const o = el("option", "", opt[1]);
         o.value = opt[0];
         priorityFilter.appendChild(o);
@@ -148,10 +151,10 @@
       filterBar.append(priorityFilter, agencyFilter, searchInput);
       main.appendChild(filterBar);
 
-      // Nhật ký
       const logPanel = el("div", "log-panel");
       const logHeader = el("div");
-      logHeader.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;";
+Use code with caution.
+logHeader.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;";
 logHeader.appendChild(el("strong", "", "⚙️ Nhật ký hoạt động & Cảnh báo hệ thống"));
 const btnCloseLog = el("button", "btn-header", "✕ Đóng nhật ký");
 btnCloseLog.style.border = "1px solid #cbd5e1";
@@ -165,7 +168,6 @@ logPanel.style.display = logPanel.style.display === "block" ? "none" : "block";
 btnCloseLog.addEventListener("click", function() {
 logPanel.style.display = "none";
 });
-// 2 Cột
 const dualCols = el("div", "dual-columns");
 function makeColumn(titleText, titleClass, emptyMsg) {
 const panel = el("div", "col-panel");
@@ -192,12 +194,12 @@ renderBoard();
 function extractRealDocCode(text) {
 const rawStr = String(text || "");
 const parts = rawStr.split(" ");
-const markers = [
+const markers = new Array(
 "/NĐ-CP", "-NĐ-CP", "/QĐ-TTg", "-QĐ-TTg", "/CT-TTg", "-CT-TTg",
 "/CĐ-TTg", "-CĐ-TTg", "/TB-VPCP", "-TB-VPCP", "/NQ-CP", "-NQ-CP",
 "/TT-", "-TT-", "/QĐ-", "-QĐ-", "/KH-", "-KH-", "/VBHN-", "-VBHN-",
 "/NQ/TW", "/CT/TW", "/KL/TW", "/QĐ/TW", "/QH"
-];
+);
 for (let i = 0; i < parts.length; i++) {
 let tk = parts[i].replace(/^[,;():"“”]+|[,;():"“”]+$/g, "");
 if (tk.length >= 5 && tk.charCodeAt(0) >= 48 && tk.charCodeAt(0) <= 57) {
@@ -213,10 +215,10 @@ return "";
 }
 function hasDocPrefix(title) {
 const t = String(title || "").trim().toLowerCase();
-const prefixes = [
+const prefixes = new Array(
 "nghị định", "quyết định", "thông tư", "nghị quyết",
 "chỉ thị", "luật", "công điện", "văn bản hợp nhất", "thông báo số"
-];
+);
 for (let i = 0; i < prefixes.length; i++) {
 if (t.startsWith(prefixes[i])) return true;
 }
@@ -282,7 +284,7 @@ const prevBtn = el("button", "page-btn", "« Trước");
 prevBtn.disabled = currentPage === 1;
 prevBtn.addEventListener("click", function() { changePage(currentPage - 1); });
 controls.appendChild(prevBtn);
-const pages = [];
+const pages = new Array();
 for (let i = 1; i <= totalPages; i++) {
 if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
 pages.push(i);
@@ -376,10 +378,10 @@ const res = await fetch(API_URL, { redirect: "follow" });
 if (!res.ok) throw new Error("HTTP " + res.status);
 const json = await res.json();
 if (!json.ok) throw new Error(json.error || "Lỗi API");
-const allRaw = (json.docs || []).concat(json.news || []);
+const allRaw = (json.docs || new Array()).concat(json.news || new Array());
 const seenTitles = new Set();
-cleanDocs = [];
-cleanNews = [];
+cleanDocs = new Array();
+cleanNews = new Array();
 allRaw.forEach(function(raw) {
 const item = classifyAndNormalize(raw);
 const key = item.title.trim().toLowerCase();
@@ -388,7 +390,7 @@ seenTitles.add(key);
 if (item.isRealDoc) cleanDocs.push(item);
 else cleanNews.push(item);
 });
-cleanErrors = json.errors || [];
+cleanErrors = json.errors || new Array();
 docsCurrentPage = 1;
 newsCurrentPage = 1;
 lastUpdated.textContent = "Cập nhật: " + (json.updatedAt || "");
@@ -419,14 +421,15 @@ logList.appendChild(c);
 renderBoard();
 } catch (err) {
 lastUpdated.textContent = "Lỗi đồng bộ";
-renderCardList(docsCol.list, [], 1, "❌ Lỗi tải dữ liệu: " + err.message);
-renderCardList(newsCol.list, [], 1, "❌ Lỗi tải dữ liệu: " + err.message);
+renderCardList(docsCol.list, new Array(), 1, "❌ Lỗi tải dữ liệu: " + err.message);
+renderCardList(newsCol.list, new Array(), 1, "❌ Lỗi tải dữ liệu: " + err.message);
 docsCol.pagination.innerHTML = "";
 newsCol.pagination.innerHTML = "";
 }
 }
 loadData();
 })();
-    </script>
+</script>
 </body>
 </html>
+  
