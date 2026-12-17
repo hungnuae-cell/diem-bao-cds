@@ -5,168 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cổng Điều Hành Văn Bản & Điểm Báo Chuyển Đổi Số</title>
   <style>
-    :root {
-      --primary: #1a56db;
-      --primary-dark: #1e3a8a;
-      --primary-light: #ebf5ff;
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --danger: #dc2626;
-      --warning: #d97706;
-      --success: #059669;
-    }
+    :root { --primary: #1a56db; --primary-light: #ebf5ff; --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --danger: #dc2626; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-      color: #fff;
-      padding: 20px 24px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%); color: #fff; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
     .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .header-top h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+    .header-top h1 { font-size: 20px; font-weight: 700; }
     .header-top p { font-size: 13px; opacity: 0.92; margin-top: 4px; }
     .header-actions { display: flex; align-items: center; gap: 10px; }
-    .sync-badge {
-      background: rgba(255,255,255,0.15);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-    .btn-refresh {
-      padding: 7px 14px;
-      border: 1px solid rgba(255,255,255,0.4);
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      transition: background 0.2s;
-    }
-    .btn-refresh:hover { background: rgba(255,255,255,0.25); }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin: 18px 0;
-    }
-    .stat-card {
-      background: var(--card);
-      padding: 16px 18px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
+    .sync-badge { background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
+    .btn-sync { padding: 8px 16px; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: #1e3a8a; transition: all 0.2s; }
+    .btn-sync:hover { background: #e0e7ff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+    .stat-card { background: var(--card); padding: 16px 18px; border-radius: 10px; border: 1px solid var(--border); }
     .stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
     .stat-card .value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--primary); }
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab {
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #e5e7eb;
-      color: #374151;
-      border: none;
-      transition: all 0.15s;
-    }
+    .tab { padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #e5e7eb; color: #374151; border: none; }
     .tab.active { background: var(--primary); color: #fff; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filters select, .filters input {
-      padding: 8px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 13px;
-      background: #fff;
-    }
+    .filters select, .filters input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
     .filters input { min-width: 220px; }
     .cards-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px; }
-    .doc-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      transition: box-shadow 0.15s;
-    }
-    .doc-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    .card-header {
-      background: var(--primary-light);
-      color: #1e3a8a;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
+    .doc-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-header { background: var(--primary-light); color: #1e3a8a; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; margin-bottom: 12px; }
     .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .badge-priority-high { background: #fee2e2; color: #b91c1c; }
-    .badge-priority-med { background: #fef3c7; color: #b45309; }
-    .badge-priority-low { background: #f3f4f6; color: #4b5563; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-high { background: #fee2e2; color: #b91c1c; }
+    .badge-med { background: #fef3c7; color: #b45309; }
+    .badge-low { background: #f3f4f6; color: #4b5563; }
     .badge-agency { background: #e0e7ff; color: #3730a3; }
     .badge-code { background: #d1fae5; color: #065f46; }
     .badge-field { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-    .card-summary {
-      font-size: 14.5px;
-      color: #1f2937;
-      margin-bottom: 14px;
-      line-height: 1.6;
-    }
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .card-footer a {
-      color: var(--primary);
-      font-weight: 600;
-      text-decoration: none;
-      padding: 4px 10px;
-      background: var(--primary-light);
-      border-radius: 6px;
-    }
+    .card-summary { font-size: 14.5px; color: #1f2937; margin-bottom: 14px; line-height: 1.6; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    .card-footer a { color: var(--primary); font-weight: 600; text-decoration: none; padding: 5px 12px; background: var(--primary-light); border-radius: 6px; }
     .card-footer a:hover { background: #dbeafe; }
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      background: #fff;
-      border-radius: 10px;
-      color: var(--muted);
-      border: 1px dashed #d1d5db;
-    }
+    .empty-state { text-align: center; padding: 40px 20px; background: #fff; border-radius: 10px; color: var(--muted); border: 1px dashed #d1d5db; }
   </style>
 </head>
 <body>
@@ -178,30 +55,18 @@
       <p>Tổng hợp tự động 7 ngày gần nhất từ Văn phòng TW Đảng, Chính phủ, Công báo, Bộ Công an & Bộ KH&CN</p>
     </div>
     <div class="header-actions">
-      <div class="sync-badge" id="lastUpdated">Đang kết nối dữ liệu...</div>
-      <button class="btn-refresh" onclick="loadData()">↻ Làm mới</button>
+      <div class="sync-badge" id="lastUpdated">Đang kết nối...</div>
+      <button class="btn-sync" onclick="loadData()">↻ Đồng bộ dữ liệu</button>
     </div>
   </div>
 </header>
 
 <div class="container">
   <div class="stats-grid">
-    <div class="stat-card">
-      <div class="label">Văn bản mới cập nhật</div>
-      <div class="value" id="statDocs">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Điểm báo Chuyển đổi số</div>
-      <div class="value" id="statNews">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Mức độ Rất cao / Cao</div>
-      <div class="value" id="statHigh" style="color: var(--danger);">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">Nhật ký hệ thống</div>
-      <div class="value" id="statErrors" style="color: var(--muted);">0</div>
-    </div>
+    <div class="stat-card"><div class="label">Văn bản mới cập nhật</div><div class="value" id="statDocs">0</div></div>
+    <div class="stat-card"><div class="label">Điểm báo Chuyển đổi số</div><div class="value" id="statNews">0</div></div>
+    <div class="stat-card"><div class="label">Mức độ Rất cao / Cao</div><div class="value" id="statHigh" style="color: var(--danger);">0</div></div>
+    <div class="stat-card"><div class="label">Nhật ký hệ thống</div><div class="value" id="statErrors" style="color: var(--muted);">0</div></div>
   </div>
 
   <div class="toolbar">
@@ -225,21 +90,17 @@
   </div>
 
   <div id="contentArea" class="cards-list">
-    <div class="empty-state">⏳ Đang đồng bộ dữ liệu tự động từ Google Sheets...</div>
+    <div class="empty-state">⏳ Đang đồng bộ dữ liệu tự động...</div>
   </div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
-
-  let normalizedData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
+  const API_URL = "https://google.com";
+  let appData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
   let currentTab = "docs";
 
-  window.onload = function() {
-    loadData();
-  };
+  window.onload = function() { loadData(); };
 
-  // Bộ chuẩn hóa tự động nhận diện cả dòng 10 cột cũ và 11 cột mới
   function normalizeRecord(raw, isDoc) {
     let fetchedAt = raw.fetchedAt || "";
     let publishedAt = raw.publishedAt || "";
@@ -251,7 +112,6 @@
     let url = raw.url || "";
     let docNumber = raw.docNumber || "";
 
-    // Nhận diện dòng 10 cột cũ (cột priority đang chứa link http)
     if (String(priority).startsWith("http")) {
       url = priority;
       priority = field || "Cao";
@@ -263,7 +123,6 @@
       docNumber = raw.url && !String(raw.url).startsWith("http") ? raw.url : "";
     }
 
-    // Làm sạch tên cơ quan nếu bị ghi là "Khác"
     if (!agency || agency === "Khác") {
       if (title.indexOf("TT-BTC") !== -1) agency = "Bộ Tài chính";
       else if (title.indexOf("TT-BCA") !== -1) agency = "Bộ Công an";
@@ -274,61 +133,63 @@
       else agency = isDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
     }
 
-    // Làm sạch số ký hiệu nếu bị dính ngày tháng hoặc trạng thái
     if (docNumber && (docNumber === "Mới" || docNumber === "Đã gửi" || docNumber.indexOf("GMT") !== -1 || docNumber.indexOf("2026/12/") !== -1)) {
       docNumber = "";
     }
     if (!docNumber && isDoc) {
-      const m = title.match(/\b\d+(?:\/\d{4})?[\/\-][A-ZĐƯƠĂÂÊÔ0-9\/\-]{2,}\b/);
+      const m = title.match(new RegExp("\\b\\d+(?:\\/\\d{4})?[\\/\\-][A-ZĐƯƠĂÂÊÔ0-9\\/\\-]{2,}\\b"));
       if (m) docNumber = m.at(0);
     }
 
     return {
-      fetchedAt: fetchedAt,
-Use code with caution.
-publishedAt: publishedAt || fetchedAt,
-agency: agency,
-title: title,
-summary: summary,
-field: field,
-priority: priority,
-url: url,
-docNumber: docNumber
-};
-}
-async function loadData() {
-const contentArea = document.getElementById("contentArea");
-const badge = document.getElementById("lastUpdated");
-badge.innerText = "⏳ Đang đồng bộ...";
-try {
-const res = await fetch(API_URL);
-const json = await res.json();
-if (!json.ok) throw new Error(json.error || "Lỗi không xác định từ API");
-normalizedData = {
-updatedAt: json.updatedAt || "",
-docs: (json.docs || new Array()).map(function(x) { return normalizeRecord(x, true); }),
-news: (json.news || new Array()).map(function(x) { return normalizeRecord(x, false); }),
-errors: json.errors || new Array()
-};
-badge.innerText = "Đồng bộ lúc: " + normalizedData.updatedAt;
-document.getElementById("statDocs").innerText = normalizedData.docs.length;
-document.getElementById("statNews").innerText = normalizedData.news.length;
-document.getElementById("statErrors").innerText = normalizedData.errors.length;
-const allItems = normalizedData.docs.concat(normalizedData.news);
-const highCount = allItems.filter(function(x) {
-return x.priority === "Rất cao" || x.priority === "Cao";
-}).length;
-document.getElementById("statHigh").innerText = highCount;
-populateAgencyFilter();
+      publishedAt: publishedAt || fetchedAt,
+      agency: agency,
+      title: title,
+      summary: summary,
+      field: field,
+      priority: priority,
+      url: url,
+      docNumber: docNumber
+    };
+  }
+
+  async function loadData() {
+    const area = document.getElementById("contentArea");
+    const badge = document.getElementById("lastUpdated");
+    badge.innerText = "⏳ Đang đồng bộ...";
+
+    try {
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Lỗi API");
+
+      appData = {
+        updatedAt: json.updatedAt || "",
+        docs: (json.docs || new Array()).map(function(x) { return normalizeRecord(x, true); }),
+        news: (json.news || new Array()).map(function(x) { return normalizeRecord(x, false); }),
+        errors: json.errors || new Array()
+      };
+
+      badge.innerText = "Cập nhật: " + appData.updatedAt;
+      document.getElementById("statDocs").innerText = appData.docs.length;
+      document.getElementById("statNews").innerText = appData.news.length;
+      document.getElementById("statErrors").innerText = appData.errors.length;
+
+      const highCount = appData.docs.concat(appData.news).filter(function(x) {
+        return x.priority === "Rất cao" || x.priority === "Cao";
+      }).length;
+      document.getElementById("statHigh").innerText = highCount;
+
+      populateAgencyFilter();
 renderCurrentTab();
 } catch (err) {
-badge.innerText = "Lỗi kết nối";
-contentArea.innerHTML = '❌ Không thể tải dữ liệu: ' + escapeHtml(err.message) + '';
+badge.innerText = "Lỗi đồng bộ";
+area.innerHTML = '❌ Không thể tải dữ liệu: ' + escapeHtml(err.message) + '';
 }
 }
 function populateAgencyFilter() {
 const select = document.getElementById("agencyFilter");
-const items = currentTab === "docs" ? normalizedData.docs : (currentTab === "news" ? normalizedData.news : new Array());
+const items = currentTab === "docs" ? appData.docs : (currentTab === "news" ? appData.news : new Array());
 const agencies = Array.from(new Set(items.map(function(x) { return x.agency; }).filter(Boolean)));
 select.innerHTML = 'Tất cả cơ quan / nguồn (' + agencies.length + ')';
 agencies.forEach(function(ag) {
@@ -344,84 +205,53 @@ document.querySelectorAll(".tab").forEach(function(el) { el.classList.remove("ac
 if (tab === "docs") document.getElementById("tabDocs").classList.add("active");
 if (tab === "news") document.getElementById("tabNews").classList.add("active");
 if (tab === "errors") document.getElementById("tabErrors").classList.add("active");
-const isErrorTab = tab === "errors";
-document.getElementById("agencyFilter").style.display = isErrorTab ? "none" : "inline-block";
-document.getElementById("priorityFilter").style.display = isErrorTab ? "none" : "inline-block";
+const isErr = tab === "errors";
+document.getElementById("agencyFilter").style.display = isErr ? "none" : "inline-block";
+document.getElementById("priorityFilter").style.display = isErr ? "none" : "inline-block";
 populateAgencyFilter();
 renderCurrentTab();
 }
 function renderCurrentTab() {
 const area = document.getElementById("contentArea");
-const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-const agencyVal = document.getElementById("agencyFilter").value;
-const priorityVal = document.getElementById("priorityFilter").value;
+const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+const ag = document.getElementById("agencyFilter").value;
+const pr = document.getElementById("priorityFilter").value;
 if (currentTab === "errors") {
-const errs = normalizedData.errors;
-if (errs.length === 0) {
-area.innerHTML = '✅ Hệ thống hoạt động ổn định, không có nhật ký lỗi.';
+if (appData.errors.length === 0) {
+area.innerHTML = '✅ Hệ thống hoạt động ổn định, không có lỗi.';
 return;
 }
-area.innerHTML = errs.map(function(e) {
-return '' +
-'' +
-'[' + escapeHtml(e.level) + '] ' + escapeHtml(e.time) + ' — Nguồn: ' + escapeHtml(e.source) + '' +
-'' +
-'' + escapeHtml(e.message) + '' +
-'';
+area.innerHTML = appData.errors.map(function(e) {
+return '[' + escapeHtml(e.level) + '] ' + escapeHtml(e.time) + ' — ' + escapeHtml(e.source) + '' + escapeHtml(e.message) + '';
 }).join("");
 return;
 }
-let list = currentTab === "docs" ? normalizedData.docs : normalizedData.news;
-if (agencyVal) {
-list = list.filter(function(x) { return x.agency === agencyVal; });
-}
-if (priorityVal) {
-list = list.filter(function(x) { return x.priority === priorityVal; });
-}
-if (keyword) {
+let list = currentTab === "docs" ? appData.docs : appData.news;
+if (ag) list = list.filter(function(x) { return x.agency === ag; });
+if (pr) list = list.filter(function(x) { return x.priority === pr; });
+if (kw) {
 list = list.filter(function(x) {
-return (x.title || "").toLowerCase().includes(keyword) ||
-(x.summary || "").toLowerCase().includes(keyword) ||
-(x.docNumber || "").toLowerCase().includes(keyword) ||
-(x.agency || "").toLowerCase().includes(keyword);
+return (x.title + " " + x.summary + " " + x.docNumber + " " + x.agency).toLowerCase().indexOf(kw) !== -1;
 });
 }
 if (list.length === 0) {
-area.innerHTML = 'Không tìm thấy mục nào phù hợp với bộ lọc hiện tại.';
+area.innerHTML = 'Không tìm thấy mục nào phù hợp.';
 return;
 }
 area.innerHTML = list.map(function(item) {
-let priorityClass = "badge-priority-med";
-if (item.priority === "Rất cao") priorityClass = "badge-priority-high";
-else if (item.priority === "Thấp") priorityClass = "badge-priority-low";
-let badgesHtml = '' + escapeHtml(item.priority || "Cao") + '';
-if (item.agency) {
-badgesHtml += '🏛️ ' + escapeHtml(item.agency) + '';
-}
-if (item.docNumber) {
-badgesHtml += '📑 Số: ' + escapeHtml(item.docNumber) + '';
-}
-if (item.field) {
-badgesHtml += '' + escapeHtml(item.field) + '';
-}
+let pClass = "badge-med";
+if (item.priority === "Rất cao") pClass = "badge-high";
+else if (item.priority === "Thấp") pClass = "badge-low";
+let badges = '' + escapeHtml(item.priority || "Cao") + '';
+if (item.agency) badges += '🏛️ ' + escapeHtml(item.agency) + '';
+if (item.docNumber) badges += '📑 Số: ' + escapeHtml(item.docNumber) + '';
+if (item.field) badges += '' + escapeHtml(item.field) + '';
 const linkBtn = item.url && item.url.startsWith("http")
 ? 'Xem nguồn gốc →'
 : 'Không có liên kết';
-return '' +
-'' + escapeHtml(item.title) + '' +
-'' + badgesHtml + '' +
-'' + escapeHtml(item.summary || "Đang cập nhật tóm tắt nội dung...") + '' +
-'' +
-'📅 Cập nhật: ' + escapeHtml(item.publishedAt) + '' +
-linkBtn +
-'' +
-'';
+return '' + escapeHtml(item.title) + '' + badges + '' + escapeHtml(item.summary || "Đang cập nhật tóm tắt...") + '📅 Cập nhật: ' + escapeHtml(item.publishedAt) + '' + linkBtn + '';
 }).join("");
 }
 function escapeHtml(str) {
-return String(str || "")
-.replace(/&/g, "&")
-.replace(/</g, "<")
-.replace(/>/g, ">")
-.replace(/"/g, """);
+return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
 }
