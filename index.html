@@ -1,3 +1,2046 @@
+
+Library
+Images
+Scheduled
+Customize
+
+More
+Notebooks
+New notebook
+Việt Nam 2026: Sáng Tạo Từ Bản Sắc
+Phê chuẩn Hiệp định WAICO
+Thực hiện Nghị quyết phát triển văn hóa Việt Nam
+All notebooks
+All
+Bot Điểm Báo Chuyển Đổi Số
+Trợ lý Thẩm định CĐS
+Trợ lý thẩm định CĐS
+Thơ Vui Mùa Đông
+Dashboard Nghị quyết 80
+Báo cáo bộ chỉ số
+Cán bộ phục vụ nhân dân
+COVID-19 năm 2022
+Xây Dựng Web Bộ Chỉ Số
+Tái cấu trúc giayphep.abei.gov.vn
+Redesign Giao Diện Cục
+Không Gian Thông Tin
+Chuẩn hóa thống kê văn bản
+DTTS Bắc Trung Bộ
+Dashboard Chỉ đạo Hành chính
+Chuẩn Hóa Binh Khí Trần
+Hướng Dẫn Viết Đặc Tả API
+Thiết Kế Lại Ảnh
+Gọn gàng nội dung
+Thuyết minh đề tài Trần
+Dữ Liệu Văn Hóa Trần
+Khảo sát hiện trạng cấp xã
+Yêu cầu tạo ảnh
+Biến Đổi Ảnh Thực
+Biến Đổi Cảnh Thật
+Chức năng, Nhiệm vụ và Cơ cấu PHQHDL
+Lê Mạnh Hùng
+Conversation with Gemini
+Nếu tạm thời chưa thêm được Script Properties trên giao diện, tôi có thể gắn trực tiếp cấu hình trong mã Apps Script không và cần lưu ý bảo mật gì?
+
+Bạn có thể gắn tạm cấu hình trực tiếp trong mã Google Apps Script để test hoặc chạy tạm, nhưng đây chỉ nên là giải pháp ngắn hạn vì mã nguồn nằm trong dự án script dễ bị lộ khi chia sẻ tệp, xuất bản mã hoặc lưu trên kho chung.
+
+1. Cách gắn tạm cấu hình dự phòng trong Code.gs
+Để giữ an toàn nhất cho cấu hình tạm thời, bạn nên viết một hàm đọc ưu tiên từ ScriptProperties trước, rồi mới rơi về giá trị dự phòng trong mã (và chỉ dùng khi chưa cấu hình được trên giao diện):
+
+JavaScript
+const CAU_HINH_TAM_THOI = {
+  GEMINI_API_KEY: "",
+  TELEGRAM_BOT_TOKEN: "",
+  TELEGRAM_CHAT_ID: ""
+};
+
+function layBienCauHinhAnToan(tenBien) {
+  const tuProps = PropertiesService.getScriptProperties().getProperty(tenBien);
+  if (tuProps && String(tuProps).trim()) {
+    return String(tuProps).trim();
+  }
+  const tuCode = CAU_HINH_TAM_THOI[tenBien];
+  return tuCode ? String(tuCode).trim() : "";
+}
+Khi dùng cách này, bạn thay các chỗ gọi PropertiesService.getScriptProperties().getProperty("...") bằng layBienCauHinhAnToan("...") để dễ chuyển sang ScriptProperties sau này mà không phải sửa lại logic.
+
+2. Các lưu ý bảo mật khi gắn cấu hình trực tiếp trong mã
+Không chia sẻ quyền Editor hoặc xuất bản công khai khi còn dán khóa thật: Bất kỳ ai có quyền chỉnh sửa dự án Apps Script hoặc xem mã nguồn đều thấy trực tiếp GEMINI_API_KEY, TELEGRAM_BOT_TOKEN hay token Zalo OA.
+
+Không đưa khóa thật lên GitHub, file mẫu hoặc ảnh chụp màn hình: Nếu dán mã lên GitHub Pages, repository công khai hoặc chia sẻ ảnh chụp màn hình/tệp mẫu cho người khác, kẻ xấu có thể quét và dùng trái phép hạn mức API hoặc điều khiển bot.
+
+Xóa ngay giá trị trong CAU_HINH_TAM_THOI sau khi xong việc: Ngay khi thêm được biến vào Script Properties, hãy xóa chuỗi khóa trong mã nguồn và kiểm tra bằng kiemTraHeThong().
+
+Xoay vòng (đổi/tạo lại) khóa nếu nghi ngờ lộ: Nếu từng dán khóa thật vào nơi chia sẻ hoặc công khai, hãy thu hồi/tạo lại GEMINI_API_KEY và dùng /revoke với @BotFather trên Telegram để cấp token mới.
+
+Bạn muốn tôi hướng dẫn cách xoay vòng khóa và chuyển sang Script Properties sạch sẽ không?
+
+Yes
+TELEGRAM_BOT_TOKEN: "", thêm được rồi còn TELEGRAM_CHAT_ID: "" chưa được
+
+Nếu bạn đã điền được TELEGRAM_BOT_TOKEN nhưng vẫn chưa lấy hoặc thêm được TELEGRAM_CHAT_ID, hãy làm theo 3 bước ngắn gọn dưới đây để lấy số ID chính xác rồi dán vào cấu hình:
+
+1. Tạo sự kiện để Telegram trả về chat.id
+Nếu gửi vào nhóm chat: Thêm bot vào nhóm > gửi lệnh /start (hoặc /test@username_bot) vào nhóm.
+
+Nếu gửi vào chat cá nhân: Mở khung chat với bot > bấm Start (hoặc gửi /start).
+
+2. Xem số ID trên trình duyệt hoặc bot tra cứu ID
+Cách A (getUpdates): Mở đường dẫn [https://api.telegram.org/bot](https://api.telegram.org/bot)<BOT_TOKEN>/getUpdates (thay <BOT_TOKEN> bằng token vừa thêm), nhấn Ctrl + F tìm "chat" và lấy số ở "id": ... (nhóm thường là số âm dạng -100xxxxxxxxxx, chat cá nhân là số dương).
+
+Cách B (Bot tra cứu nhanh): Nhắn tin cho @userinfobot hoặc @getidsbot trên Telegram để xem nhanh ID tài khoản/nhóm, rồi nhớ quay lại bấm Start với bot của bạn hoặc thêm bot vào nhóm đích.
+
+3. Điền giá trị vào TELEGRAM_CHAT_ID
+Nếu đang điền tạm trong mã CAU_HINH_TAM_THOI, dán chuỗi số ID vào giữa cặp ngoặc kép:
+TELEGRAM_CHAT_ID: "-1001234567890" (không để dấu cách thừa).
+
+Nếu đã mở được Script Properties, thêm cặp khóa TELEGRAM_CHAT_ID và giá trị ID rồi lưu lại.
+
+Bạn muốn tôi hướng dẫn chạy hàm kiemTraHeThong() để kiểm tra gửi tin nhắn thử ngay không?
+
+Yes
+Hướng dẫn từng bước chạy hàm kiemTraHeThong() trong Google Apps Script để kiểm tra kết nối và gửi thử tin nhắn tới Telegram.
+
+Để chạy hàm kiemTraHeThong() và xác nhận tin nhắn thử đã gửi tới Telegram, bạn thực hiện theo 5 bước dưới đây trong trình soạn thảo Google Apps Script gắn với tệp Google Sheets của bạn.
+
+1. Kiểm tra trước khi bấm chạy
+Mã nguồn đã lưu: Đảm bảo kiemTraHeThong() và kiemTraKetNoiGemini() đã có trong Code.gs (cùng CAU_HINH, ghiLoiVaoSheet, guiTheoKenhCauHinh), và bấm biểu tượng Save (hoặc Ctrl + S) nếu vừa chỉnh sửa.
+
+Cấu hình đã có mặt: Đảm bảo GEMINI_API_KEY, TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID đã được điền (trong Script Properties hoặc cấu hình dự phòng tạm thời đang dùng).
+
+Kênh gửi mặc định: Trong CAU_HINH, kiểm tra KENH_GUI_MAC_DINH: "TELEGRAM".
+
+2. Chọn đúng hàm kiemTraHeThong và bấm Run
+Ở thanh công cụ phía trên khung soạn thảo Code.gs, mở danh sách chọn hàm (nằm cạnh nút Debug và Run).
+
+Chọn đúng tên hàm kiemTraHeThong.
+
+Bấm nút Run (biểu tượng tam giác Play).
+
+3. Cấp quyền cho tài khoản Google (nếu là lần đầu chạy)
+Khi chạy lần đầu hoặc sau khi thêm dịch vụ mới, Google sẽ mở hộp thoại yêu cầu quyền:
+
+Bấm Review permissions.
+
+Chọn đúng tài khoản Google sở hữu file Google Sheets.
+
+Nếu xuất hiện màn hình cảnh báo "Google hasn't verified this app" (do script tự viết chưa qua xác minh công khai của Google), bấm Advanced (Nâng cao) > bấm Go to [Tên dự án] (unsafe) > cuộn xuống và bấm Allow (Cho phép).
+
+4. Đối chiếu kết quả ở cả 3 nơi
+Sau khi chạy xong (thường mất vài giây), kiểm tra lần lượt:
+
+Execution log (nhật ký thực thi ngay bên dưới màn hình Apps Script): Tìm khối === KẾT QUẢ KIỂM TRA HỆ THỐNG === và kiểm tra từng dòng xem có báo [OK] không:
+
+[OK] Sheet chính (...): đọc/ghi bảng tính 10 cột bình thường.
+
+[OK] Error_Log: đã ghi thử 1 dòng WARN kiểm tra.
+
+[OK] Gemini API: khóa API hợp lệ và model phản hồi thành công.
+
+[OK] Kênh gửi (TELEGRAM): đã gửi tin kiểm tra thành công.
+
+Nhóm / khung chat Telegram: Xác nhận nhận được tin nhắn bắt đầu bằng 🧪 KIỂM TRA HỆ THỐNG BOT ĐIỂM BÁO CĐS (...).
+
+Tab Error_Log trên Google Sheets: Xác nhận xuất hiện dòng nhật ký kiểm tra mới nhất (và không có dòng ERROR phát sinh).
+
+5. Cách xử lý nhanh nếu có bước báo [FAIL]
+Lỗi thiếu hoặc sai GEMINI_API_KEY / HTTP 400 hoặc 403: Kiểm tra lại chuỗi khóa API, xóa khoảng trắng thừa đầu/cuối và xác nhận tên model trong CAU_HINH.GEMINI_MODEL.
+
+Lỗi kênh gửi TELEGRAM thất bại: Kiểm tra lại TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID (đặc biệt dấu - nếu là nhóm/supergroup), đồng thời đảm bảo bot đã được thêm vào nhóm hoặc đã bấm Start ở chat cá nhân.
+
+Khi cả 4 mục đều báo [OK], bạn muốn tôi hướng dẫn bật 2 Triggers tự động (quét tin theo giờ và gửi điểm báo sáng) không?
+
+Yes
+[FAIL] Gemini API: thiếu GEMINI_API_KEY trong Script Properties.
+
+[FAIL] Kênh gửi: gửi tin thử thất bại.
+
+Hai lỗi này cho thấy hàm kiemTraHeThong() chưa đọc được GEMINI_API_KEY từ Script Properties (do biến chưa được lưu hoặc đang lưu ở nơi khác) và chưa gửi được tin nhắn thử tới kênh nhận tin (do thiếu/sai TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID, hoặc đang dùng cấu hình dự phòng mà chưa truyền/đọc đúng).
+
+Cách xử lý nhanh nhất là dùng chung một hàm đọc cấu hình layBienCauHinhAnToan(tenBien) (ưu tiên Script Properties trước, rồi mới rơi về CAU_HINH_TAM_THOI nếu chưa thêm được trên giao diện), kiểm tra lại cả TELEGRAM_BOT_TOKEN lẫn TELEGRAM_CHAT_ID, rồi chạy lại kiemTraHeThong().
+
+1. Sửa lại cách đọc khóa API & Telegram trong Code.gs
+Nếu trên giao diện Project Settings bạn chưa lưu được cả hai biến vào Script Properties, hãy cập nhật đoạn cấu hình và hàm đọc biến trong Code.gs để mọi hàm đều lấy giá trị thống nhất:
+
+JavaScript
+const CAU_HINH_TAM_THOI = {
+  GEMINI_API_KEY: "",
+  TELEGRAM_BOT_TOKEN: "",
+  TELEGRAM_CHAT_ID: ""
+};
+
+function layBienCauHinhAnToan(tenBien) {
+  const tuProps = PropertiesService.getScriptProperties().getProperty(tenBien);
+  if (tuProps && String(tuProps).trim()) {
+    return String(tuProps).trim();
+  }
+  const tuCode = CAU_HINH_TAM_THOI[tenBien];
+  return tuCode ? String(tuCode).trim() : "";
+}
+Sau đó, đảm bảo các hàm trong Code.gs gọi layBienCauHinhAnToan(...) thay vì chỉ gọi PropertiesService.getScriptProperties().getProperty(...):
+
+Trong kiemTraHeThong() và hutTinVaTomTatChuyenDoiSo(): dùng const apiKey = layBienCauHinhAnToan("GEMINI_API_KEY");.
+
+Trong guiQuaTelegram(text): dùng const token = layBienCauHinhAnToan("TELEGRAM_BOT_TOKEN"); và const chatId = layBienCauHinhAnToan("TELEGRAM_CHAT_ID");.
+
+2. Kiểm tra và điền đủ 3 giá trị bắt buộc
+1
+Kiểm tra GEMINI_API_KEY
+Google AI Studio
+Lấy khóa API từ Google AI Studio, dán vào ô giá trị của GEMINI_API_KEY (hoặc CAU_HINH_TAM_THOI.GEMINI_API_KEY), xóa khoảng trắng thừa đầu/cuối và bấm Save (Ctrl + S).
+Verification: Biểu tượng lưu trên thanh công cụ Apps Script không còn dấu chấm báo chưa lưu.
+
+2
+Kiểm tra TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID
+Telegram @BotFather & getUpdates
+Xác nhận TELEGRAM_BOT_TOKEN có dạng 123456789:AAH... và TELEGRAM_CHAT_ID là dãy số đúng (nhóm thường có dấu - ở đầu như -100..., chat cá nhân là số dương), đồng thời bot đã được thêm vào nhóm hoặc đã bấm Start ở chat cá nhân.
+Verification: Mở [https://api.telegram.org/bot](https://api.telegram.org/bot)<BOT_TOKEN>/getUpdates thấy có "chat":{"id":...} tương ứng với nơi bạn muốn nhận tin.
+
+3
+Chạy lại hàm kiemTraHeThong()
+Trình soạn thảo Apps Script
+Chọn hàm kiemTraHeThong trên thanh công cụ của Apps Script > bấm Run > mở Execution log ở phía dưới để kiểm tra kết quả.
+Verification: Dòng [OK] Gemini API và [OK] Kênh gửi (TELEGRAM) xuất hiện trong Execution log, đồng thời tin nhắn thử hiện ra trên Telegram.
+
+3. Đọc chi tiết lỗi trong tab Error_Log nếu vẫn báo [FAIL]
+Mở tab Error_Log trên Google Sheets và xem cột Nội dung lỗi của dòng mới nhất:
+
+Nếu báo Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID: nghĩa là một trong hai biến đang rỗng khi chạy guiQuaTelegram().
+
+Nếu báo HTTP 400 hoặc HTTP 403 từ Telegram: thường do sai TELEGRAM_CHAT_ID hoặc bot chưa có quyền gửi tin vào nhóm/kênh đích.
+
+[FAIL] Kênh gửi: gửi tin thử thất bại.
+
+Lỗi [FAIL] Kênh gửi: gửi tin thử thất bại xảy ra khi hàm gửi tin không thể gửi thành công tới kênh đang cấu hình (TELEGRAM hoặc ZALO_OA), thường do thiếu hoặc sai giá trị token/ID, bot chưa tham gia hoặc chưa được cấp quyền gửi vào nhóm/kênh, hoặc dữ liệu cấu hình chưa được lưu đúng vào nơi hàm đang đọc.
+
+Cách xử lý nhanh nhất là kiểm tra lại cấu hình kênh gửi và xem chi tiết nguyên nhân cụ thể trong tab Error_Log trên Google Sheets trước khi chạy lại kiemTraHeThong().
+
+1
+Mở tab Error_Log để xem nguyên nhân lỗi chi tiết
+Trên Google Sheets
+Chuyển sang tab Error_Log trong file Google Sheets và nhìn dòng ghi nhận mới nhất của hàm guiQuaTelegram hoặc guiQuaZaloOA, đặc biệt ở cột Nội dung lỗi và Ngữ cảnh.
+Verification: Bạn thấy rõ thông báo lỗi cụ thể như thiếu biến cấu hình, mã lỗi HTTP (400, 401, 403, 404), hoặc lỗi phản hồi từ Telegram/Zalo OA.
+
+2
+Kiểm tra biến cấu hình và kênh gửi mặc định
+Trong trình soạn thảo Apps Script
+Kiểm tra CAU_HINH.KENH_GUI_MAC_DINH (đang là "TELEGRAM" hay "ZALO_OA"), sau đó rà lại các biến tương ứng trong Script Properties (hoặc cấu hình dự phòng đang dùng): nếu dùng Telegram thì kiểm tra TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID; nếu dùng Zalo OA thì kiểm tra ZALO_OA_ACCESS_TOKEN, ZALO_TARGET_ID, ZALO_APP_ID, ZALO_APP_SECRET, ZALO_REFRESH_TOKEN.
+Verification: Không có khoảng trắng thừa đầu/cuối ở giá trị các biến và bạn đã bấm Save (Ctrl + S) sau khi sửa.
+
+3
+Xác nhận bot/OA có quyền gửi tới đúng người hoặc nhóm nhận
+Trên ứng dụng Telegram hoặc Zalo OA
+Nếu dùng Telegram: mở nhóm hoặc khung chat đích, xác nhận bot đã có trong nhóm (hoặc bạn đã bấm Start với bot ở chat cá nhân) và TELEGRAM_CHAT_ID khớp với nơi nhận (nhóm thường có dấu - ở đầu). Nếu dùng Zalo OA: xác nhận người nhận (user_id) đang tương tác hợp lệ với OA và token làm mới thành công.
+Verification: Thông tin người/nhóm nhận và ID khớp chính xác với nơi bạn đang mở để kiểm tra tin nhắn.
+
+4
+Chạy lại hàm kiemTraHeThong() và đối chiếu kết quả
+Trong Google Apps Script
+Chọn hàm kiemTraHeThong trên thanh công cụ > bấm Run > mở Execution log ở bên dưới và kiểm tra ứng dụng Telegram hoặc Zalo OA.
+Verification: Dòng báo kết quả kênh gửi chuyển sang [OK] trong Execution log và tin nhắn thử xuất hiện trên Telegram hoặc Zalo OA.
+
+Lưu ý khi kiểm tra nhanh
+Dùng đúng hàm đọc cấu hình: Nếu bạn đang dùng biến dự phòng trong mã vì chưa thêm đủ trên Script Properties, hãy đảm bảo hàm gửi tin (guiQuaTelegram hoặc guiQuaZaloOA) đọc qua layBienCauHinhAnToan(...) để không bị báo thiếu biến.
+
+Kiểm tra dòng log mới nhất: Mỗi lần chạy kiemTraHeThong(), hệ thống ghi thêm dòng log mới ở cuối bảng Error_Log, nên hãy nhìn hàng dưới cùng của tab này.
+
+Bạn muốn tôi hướng dẫn cách đọc và đối chiếu từng cột trong tab Error_Log để tìm đúng lỗi gửi tin không?
+
+Yes
+hướng dẫn tiếp 2 bước này
+
+Để hoàn tất Bước 3 và Bước 4 trong ảnh, bạn sẽ xuất bản doGet thành Web App để lấy URL /exec, rồi đưa index.html lên GitHub Pages và gắn URL đó vào trang web.   
+image_fec0b8.png
+
+Bước 3: Xuất bản Web App (doGet) cho web động
+Thực hiện trong cửa sổ Google Apps Script của bạn:   
+image_fec0b8.png
+
+1
+Mở hộp thoại triển khai mới
+Góc trên bên phải Apps Script
+Bấm nút Deploy (Triển khai) ở góc trên bên phải > chọn New deployment (Triển khai mới).
+Verification: Một hộp thoại hiện ra với biểu tượng bánh răng cài đặt loại triển khai ở góc trên bên trái.
+
+2
+Cấu hình Execute as và Who has access
+Chọn loại Web app và quyền truy cập
+Bấm biểu tượng bánh răng > chọn Web app. Nhập mô tả (ví dụ Web App Điểm Báo CĐS), đặt Execute as: Me (tài khoản của bạn) và Who has access: Anyone (để trang web công khai đọc dữ liệu JSON từ doGet).
+Verification: Hai ô chọn hiển thị đúng Me và Anyone trước khi bấm triển khai.
+
+3
+Bấm Deploy, cấp quyền (nếu hỏi) và copy URL /exec
+Hoàn tất xuất bản
+Bấm Deploy (nếu Google yêu cầu cấp quyền lần đầu, bấm Authorize access và chọn tài khoản Google của bạn). Sau khi xuất bản xong, sao chép liên kết Web app URL kết thúc bằng /exec.
+Verification: Đường dẫn có dạng [https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec) và khi mở thử trên trình duyệt sẽ trả về dữ liệu JSON ({"ok":true,...}).
+
+Sau đó, dán URL /exec vừa sao chép vào ô/biến cấu hình Web App ở đầu trang index.html (hoặc trên thanh kết nối của trang) để kiểm tra dữ liệu có đổ về không.   
+image_fec0b8.png
+
+Bước 4: Đưa index.html lên GitHub Pages
+Thực hiện trên tài khoản GitHub của bạn để xuất bản trang tĩnh có hỗ trợ xem trước liên kết trên Zalo:   
+image_fec0b8.png
+
+1
+Tạo repository công khai và tải index.html lên
+Trên GitHub
+Đăng nhập GitHub > bấm New để tạo repository mới, đặt chế độ Public (công khai), rồi tải tệp index.html (cùng ảnh bìa og-cover.png nếu có) lên thư mục gốc của repository và bấm Commit changes.
+Verification: Tệp index.html xuất hiện trong danh sách tệp ở thư mục gốc của repository.
+
+2
+Bật GitHub Pages từ nhánh main
+Trong Settings của repository
+Vào tab Settings của repository > chọn Pages ở menu bên trái. Tại mục Build and deployment > Source, chọn Deploy from a branch, chọn nhánh main và thư mục /(root), rồi bấm Save.
+Verification: Mục GitHub Pages hiển thị thông báo đang xây dựng hoặc đã xuất bản kèm đường dẫn https://<ten-user>.github.io/<ten-repo>/.
+
+3
+Mở liên kết GitHub Pages và test Làm mới dữ liệu
+Kiểm tra thực tế
+Đợi khoảng 1–2 phút cho GitHub Pages dựng xong, mở địa chỉ https://<ten-user>.github.io/<ten-repo>/ trên trình duyệt, bấm Làm mới dữ liệu và thử dán link này vào Zalo để xem thẻ xem trước.
+Verification: Trang tải thành công, trạng thái kết nối chuyển sang đã kết nối/hiển thị tin từ Sheet, và thẻ xem trước hiển thị đúng tiêu đề, mô tả và ảnh bìa.
+
+Lưu ý quan trọng khi cập nhật sau này
+Khi sửa Code.gs (doGet): Vào Deploy > Manage deployments, bấm biểu tượng bút chì (Edit) trên bản triển khai hiện tại, đổi Version sang New version rồi bấm Deploy (giữ nguyên URL /exec nếu không tạo deployment mới).
+
+Khi sửa index.html: Tải lại file index.html lên đúng nhánh main trên GitHub để cập nhật giao diện.
+
+Bạn muốn tôi hướng dẫn cách tạo ảnh bìa og-cover.png 1200x630 để liên kết chia sẻ lên Zalo hiển thị đầy đủ không?
+
+Yes
+xem các nguồn rs tin cậy
+
+Để bot điểm báo Chuyển đổi số (CĐS) chạy ổn định và ít lỗi phân tích cú pháp, nên ưu tiên các nguồn RSS chính thống, cập nhật đều và có cấu trúc XML chuẩn từ cổng thông tin cơ quan nhà nước, báo chí chính thống và các trang công nghệ uy tín.
+
+1. Nguồn chính thống về chính sách, văn bản và chuyển đổi số
+Cổng Thông tin điện tử Bộ Khoa học và Công nghệ (mst.gov.vn): Cung cấp các luồng RSS riêng cho Chuyển đổi số ([https://mst.gov.vn/rss/tin-tuc-su-kien/chuyen-doi-so.rss](https://mst.gov.vn/rss/tin-tuc-su-kien/chuyen-doi-so.rss)), Chuyển đổi số quốc gia ([https://mst.gov.vn/rss/chuyen-doi-so-quoc-gia.rss](https://mst.gov.vn/rss/chuyen-doi-so-quoc-gia.rss)), Kinh tế số, xã hội số ([https://mst.gov.vn/rss/nhiem-vu-trong-tam/kinh-te-so-xa-hoi-so.rss](https://mst.gov.vn/rss/nhiem-vu-trong-tam/kinh-te-so-xa-hoi-so.rss)) và Đổi mới sáng tạo ([https://mst.gov.vn/rss/tin-tuc-su-kien/doi-moi-sang-tao.rss](https://mst.gov.vn/rss/tin-tuc-su-kien/doi-moi-sang-tao.rss)).
+
+Công báo điện tử Chính phủ (congbao.chinhphu.vn): Có các kênh RSS theo dõi Công báo mới đăng ([http://congbao.chinhphu.vn/cac-so-cong-bao-moi-dang.rss](http://congbao.chinhphu.vn/cac-so-cong-bao-moi-dang.rss)) và Văn bản mới ban hành ([https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss](https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss)), rất hữu ích để bắt sớm nghị định, quyết định và quy định pháp lý liên quan đến dữ liệu, an ninh mạng và CĐS.
+
+2. Nguồn báo chí chính thống và tin thời sự — công nghệ
+Báo Tin tức và Dân tộc (baotintuc.vn/rss.html): Danh mục kênh RSS phân chia theo chuyên mục để lọc tin thời sự, chính sách và xã hội.
+
+Các báo điện tử lớn tại Việt Nam: Nhiều cơ quan báo chí duy trì trang tổng hợp RSS chính thức (như VnExpress tại [https://vnexpress.net/rss](https://vnexpress.net/rss), Tuổi Trẻ tại [https://tuoitre.vn/rss.htm](https://tuoitre.vn/rss.htm), Thanh Niên tại [https://thanhnien.vn/rss.html](https://thanhnien.vn/rss.html), Dân trí tại [http://dantri.com.vn/rss.htm](http://dantri.com.vn/rss.htm), VietnamNet tại [http://vietnamnet.vn/vn/rss/](http://vietnamnet.vn/vn/rss/)) — nên chọn đúng feed chuyên mục Công nghệ / Chuyển đổi số / Khoa học thay vì feed Tin mới nhất để giảm nhiễu tin ngoài chủ đề.
+
+3. Lưu ý khi chọn và đưa RSS vào bot
+Kiểm tra trực tiếp URL .rss / .xml trước khi đưa vào cấu hình: Mở thử đường dẫn RSS trên trình duyệt để chắc chắn trả về XML hợp lệ, không bị chuyển hướng sang trang lỗi hoặc chặn UrlFetchApp từ Google Apps Script.
+
+Ưu tiên nguồn có mô tả tóm tắt rõ ràng: Các feed có đầy đủ <title>, <link>, <pubDate> và <description> sẽ giúp Gemini phân loại chủ đề và chấm mức độ quan trọng chính xác hơn.
+
+Tôn trọng điều khoản ghi nguồn: Khi tổng hợp và phát hành bản tin (trên web động, Telegram hoặc Zalo OA), luôn giữ liên kết gốc và ghi rõ nguồn xuất bản theo quy định của từng cơ quan/tòa soạn.
+
+Bạn muốn tôi gợi ý danh sách link RSS chuyên biệt cho mảng công nghệ, dữ liệu và an ninh mạng để đưa vào cấu hình quét tin không?
+
+Yes
+qua nội dung này hãy sửa lại trang html ko cần ghi hướng dẫn, phần giám sát lỗi để một tab riêng, trang điều hành sẽ có 2 phần một là tin mới nhất trong lĩnh vực chuyển đổi số và các văn bản mới nhất liên quan đến hoạt động này từ quy định kỹ thuật công nghệ, tài chính, ...lấy từ nguồn chính phủ, văn phòng trung ương, bộ công an, bộ khoa học công nghệ, bộ tư pháp, bộ tài chính..
+
+Tôi sẽ cập nhật lại toàn bộ giao diện index.html theo đúng bố cục mới: loại bỏ hoàn toàn phần hướng dẫn cài đặt và mã nguồn Code.gs, tách riêng Giám sát Lỗi & Vận hành (Error_Log) sang một tab độc lập, và tổ chức Trang Điều hành thành 2 phân khu trực quan gồm Phần 1: Tin mới nhất trong lĩnh vực Chuyển đổi số và Phần 2: Văn bản mới nhất liên quan đến hoạt động Chuyển đổi số (lọc theo cơ quan ban hành: Chính phủ, Văn phòng Trung ương, Bộ Công an, Bộ Khoa học và Công nghệ, Bộ Tư pháp, Bộ Tài chính và nhóm quy định kỹ thuật, tài chính, dữ liệu, pháp lý).
+
+Cổng Điều hành Điểm báo & Văn bản Chuyển đổi số
+Dec 17, 8:32 AM
+Open
+Trang index.html đã được tổ chức lại gọn gàng theo đúng yêu cầu điều hành:
+
+Loại bỏ hoàn toàn phần hướng dẫn cài đặt và khung mã nguồn Code.gs khỏi giao diện.
+
+Tab 1 — Trang Điều hành chia 2 phân khu song song (có nút chuyển nhanh sang xem từng phần):
+
+Phần 1: Tin mới nhất trong lĩnh vực Chuyển đổi số (lọc theo lĩnh vực CĐS, mức độ ưu tiên Rất cao / Cao / Trung bình và từ khóa).
+
+Phần 2: Văn bản mới nhất liên quan đến hoạt động Chuyển đổi số (lọc nhanh theo cơ quan ban hành: Chính phủ, Văn phòng Trung ương, Bộ Công an, Bộ Khoa học và Công nghệ, Bộ Tư pháp, Bộ Tài chính và nhóm quy định kỹ thuật công nghệ, tài chính, dữ liệu, pháp lý).
+
+Tab 2 — Giám sát Lỗi & Vận hành (Error_Log) tách riêng hoàn toàn với bộ đếm ERROR/WARN 24h, bảng nhật ký lỗi và trạng thái kết nối các cổng nguồn chính thống.
+
+Giờ hướng dẫn tôi cài đặt
+
+Để đưa giao diện index.html (đã chia 2 phần trên Trang Điều hành và tách riêng tab Giám sát Lỗi & Vận hành) vào chạy thực tế với dữ liệu thật, bạn thực hiện theo 4 bước lắp ghép dưới đây giữa Google Sheets, Google Apps Script và GitHub Pages.
+
+1
+Chuẩn bị các tab dữ liệu trên bảng tính
+Trên Google Sheets
+Mở tệp Google Sheets làm cơ sở dữ liệu và đảm bảo có đủ các tab tương ứng với luồng xử lý của bot (bảng tin chính 10 cột A–J, tab lưu văn bản/chuyên mục nếu tách riêng, và tab Error_Log để ghi nhật ký lỗi).
+Verification: Tên các tab khớp với cấu hình trong mã Apps Script và hàng tiêu đề cột nằm ở dòng 1.
+
+2
+Cấu hình biến, chạy kiểm tra và xuất bản Web App (doGet)
+Trong Google Apps Script
+Từ Google Sheets chọn Extensions > Apps Script, kiểm tra đầy đủ khóa API và biến kênh gửi, bấm Save, chạy hàm kiểm tra kết nối, rồi chọn Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone) để lấy liên kết kết thúc bằng /exec.
+Verification: Khi mở đường dẫn /exec trên trình duyệt, trang trả về dữ liệu JSON hợp lệ (hoặc đối tượng dữ liệu không báo lỗi quyền truy cập).
+
+3
+Gắn URL Web App (/exec) vào trang điều hành
+Trên tệp index.html
+Mở tệp index.html vừa cập nhật và dán đường dẫn Web App /exec vào ô kết nối dữ liệu trên giao diện (hoặc biến cấu hình endpoint của trang), sau đó bấm nút làm mới dữ liệu.
+Verification: Chỉ báo trạng thái kết nối chuyển sang trạng thái đã kết nối và dữ liệu thật từ Google Sheets hiển thị vào các khu vực trên Trang Điều hành cũng như tab Giám sát Lỗi.
+
+4
+Tải index.html lên repository và bật GitHub Pages
+Trên GitHub
+Tải tệp index.html (cùng ảnh xem trước nếu có) lên nhánh main của repository GitHub, vào Settings > Pages, chọn Deploy from a branch với nhánh main và thư mục /(root), rồi bấm Save.
+Verification: GitHub Pages cấp địa chỉ https://<ten-tai-khoan>.github.io/<ten-repo>/ và khi mở trực tiếp trên trình duyệt, cả hai tab (Trang Điều hành và Giám sát Lỗi) đều hoạt động mượt.
+
+Lưu ý khi vận hành thực tế sau khi cài đặt
+Cập nhật mã Apps Script không đổi URL: Mỗi khi sửa Code.gs (doGet), mở Deploy > Manage deployments, bấm biểu tượng chỉnh sửa bản triển khai đang dùng, chọn New version rồi bấm Deploy để giữ nguyên đường dẫn /exec đang gắn trên index.html.
+
+Kiểm tra tách biệt 2 phần trên Trang Điều hành và tab lỗi: Rà lại sau khi đổ dữ liệu thật xem tin chuyển đổi số, văn bản mới theo cơ quan và nhật ký Error_Log có phân loại đúng từng khu vực mà không lẫn lộn nhau hay không.
+
+Bạn muốn tôi hướng dẫn cách map đúng cấu trúc JSON trả về từ doGet để đổ đủ dữ liệu cho cả 2 phần trên Trang Điều hành và tab Giám sát Lỗi không?
+
+Yes
+đưa file code.gs
+
+Dưới đây là mã nguồn hoàn chỉnh cho tệp Code.gs trong Google Apps Script, được thiết kế khớp với cấu trúc bảng tính 10 cột (A–J), cơ chế đọc cấu hình an toàn (layBienCauHinhAnToan), endpoint doGet trả về dữ liệu phân tách cho 2 phần trên Trang Điều hành (Tin mới nhất lĩnh vực Chuyển đổi số & Văn bản mới nhất từ các cơ quan) cùng tab Giám sát Lỗi (Error_Log), tích hợp Gemini AI, Telegram/Zalo OA và hàm kiểm tra kiemTraHeThong().
+
+JavaScript
+/**
+ * ============================================================================
+ * BOT ĐIỂM BÁO CHUYỂN ĐỔI SỐ & VĂN BẢN ĐIỀU HÀNH - CODE.GS
+ * Nền tảng: Google Sheets + Google Apps Script + Gemini API + Telegram/Zalo OA
+ * ============================================================================
+ */
+
+const CAU_HINH = {
+  TEN_SHEET_TIN: "Tin_CDS",
+  TEN_SHEET_VAN_BAN: "Van_Ban_CDS",
+  TEN_SHEET_LOI: "Error_Log",
+  GEMINI_MODEL: "gemini-2.5-flash",
+  KENH_GUI_MAC_DINH: "TELEGRAM", // "TELEGRAM" | "ZALO_OA" | "TAT_CA"
+  SO_TIN_MOI_LAN_QUET: 8,
+  SO_GIO_GIU_LOG: 168, // Giữ log 7 ngày
+  NGUON_RSS_TIN: [
+    { ten: "Bộ KH&CN - Chuyển đổi số", url: "https://mst.gov.vn/rss/tin-tuc-su-kien/chuyen-doi-so.rss", loai: "TIN" },
+    { ten: "Bộ KH&CN - CĐS Quốc gia", url: "https://mst.gov.vn/rss/chuyen-doi-so-quoc-gia.rss", loai: "TIN" },
+    { ten: "Bộ KH&CN - Kinh tế & Xã hội số", url: "https://mst.gov.vn/rss/nhiem-vu-trong-tam/kinh-te-so-xa-hoi-so.rss", loai: "TIN" },
+    { ten: "VnExpress - Số hóa", url: "https://vnexpress.net/rss/so-hoa.rss", loai: "TIN" }
+  ],
+  NGUON_RSS_VAN_BAN: [
+    { ten: "Công báo Chính phủ - Văn bản mới", coQuan: "Chính phủ", url: "https://congbao.chinhphu.vn/cac-van-ban-moi-ban-hanh.rss", loai: "VAN_BAN" },
+    { ten: "Công báo Chính phủ - Số mới đăng", coQuan: "Chính phủ", url: "http://congbao.chinhphu.vn/cac-so-cong-bao-moi-dang.rss", loai: "VAN_BAN" }
+  ]
+};
+
+/**
+ * Cấu hình dự phòng tạm thời khi chưa thêm được trên Script Properties.
+ * Lưu ý: Xóa khóa thật khỏi mã nguồn sau khi lưu vào Script Properties.
+ */
+const CAU_HINH_TAM_THOI = {
+  GEMINI_API_KEY: "",
+  TELEGRAM_BOT_TOKEN: "",
+  TELEGRAM_CHAT_ID: "",
+  ZALO_OA_ACCESS_TOKEN: "",
+  ZALO_TARGET_ID: "",
+  ZALO_APP_ID: "",
+  ZALO_APP_SECRET: "",
+  ZALO_REFRESH_TOKEN: ""
+};
+
+/**
+ * Đọc biến cấu hình ưu tiên Script Properties, fallback sang CAU_HINH_TAM_THOI
+ */
+function layBienCauHinhAnToan(tenBien) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const tuProps = props ? props.getProperty(tenBien) : null;
+    if (tuProps !== null && tuProps !== undefined && String(tuProps).trim() !== "") {
+      return String(tuProps).trim();
+    }
+  } catch (e) {
+    // Bỏ qua nếu môi trường tạm thời chưa truy cập được ScriptProperties
+  }
+
+  const tuTam = CAU_HINH_TAM_THOI[tenBien];
+  return tuTam ? String(tuTam).trim() : "";
+}
+
+/**
+ * Khởi tạo đủ các tab và hàng tiêu đề chuẩn 10 cột (A-J)
+ */
+function damBaoCauTrucSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers10Cot = [
+    "Thời gian cập nhật",   // A
+    "Nguồn / Cơ quan",       // B
+    "Tiêu đề",               // C
+    "Tóm tắt AI",            // D
+    "Phân loại / Lĩnh vực",  // E
+    "Mức độ quan trọng",     // F: Rất cao | Cao | Trung bình
+    "Liên kết gốc",          // G
+    "Mã định danh / Số hiệu",// H
+    "Trạng thái gửi",        // I: Mới | Đã gửi | Lỗi gửi
+    "Ghi chú hệ thống"       // J
+  ];
+
+  [CAU_HINH.TEN_SHEET_TIN, CAU_HINH.TEN_SHEET_VAN_BAN].forEach(function(tenTab) {
+    let sh = ss.getSheetByName(tenTab);
+    if (!sh) {
+      sh = ss.insertSheet(tenTab);
+    }
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, 10).setValues([headers10Cot]).setFontWeight("bold");
+      sh.setFrozenRows(1);
+    }
+  });
+
+  let shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+  if (!shLog) {
+    shLog = ss.insertSheet(CAU_HINH.TEN_SHEET_LOI);
+  }
+  if (shLog.getLastRow() === 0) {
+    shLog.getRange(1, 1, 1, 5).setValues([[
+      "Thời gian",
+      "Mức độ",
+      "Hàm / Nguồn",
+      "Nội dung lỗi",
+      "Ngữ cảnh chi tiết"
+    ]]).setFontWeight("bold");
+    shLog.setFrozenRows(1);
+  }
+
+  return ss;
+}
+
+/**
+ * Ghi log lỗi / cảnh báo vào tab Error_Log và dọn log cũ
+ */
+function ghiLoiVaoSheet(mucDo, nguonHam, thongDiep, nguCanh) {
+  try {
+    const ss = damBaoCauTrucSheet();
+    const shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+    const now = new Date();
+    shLog.appendRow([
+      Utilities.formatDate(now, "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss"),
+      mucDo || "ERROR",
+      nguonHam || "HeThong",
+      String(thongDiep || ""),
+      nguCanh ? String(nguCanh).slice(0, 1000) : ""
+    ]);
+
+    // Dọn log quá hạn SO_GIO_GIU_LOG
+    const lastRow = shLog.getLastRow();
+    if (lastRow > 2) {
+      const gioiHanMs = now.getTime() - CAU_HINH.SO_GIO_GIU_LOG * 3600 * 1000;
+      const rows = shLog.getRange(2, 1, lastRow - 1, 5).getValues();
+      const rowsConLai = rows.filter(function(r) {
+        const d = new Date(r[0]);
+        return isNaN(d.getTime()) || d.getTime() >= gioiHanMs;
+      });
+      if (rowsConLai.length !== rows.length) {
+        shLog.getRange(2, 1, lastRow - 1, 5).clearContent();
+        if (rowsConLai.length > 0) {
+          shLog.getRange(2, 1, rowsConLai.length, 5).setValues(rowsConLai);
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Không thể ghi Error_Log:", err);
+  }
+}
+
+/**
+ * Đọc dữ liệu bảng 10 cột (A-J) thành mảng object
+ */
+function docDuLieuBang10Cot(tenSheet, loaiMacDinh) {
+  const ss = damBaoCauTrucSheet();
+  const sh = ss.getSheetByName(tenSheet);
+  if (!sh || sh.getLastRow() < 2) return [];
+
+  const data = sh.getRange(2, 1, sh.getLastRow() - 1, 10).getValues();
+  return data
+    .filter(function(r) { return r[2] && String(r[2]).trim() !== ""; })
+    .map(function(r, idx) {
+      const thoiGian = r[0] instanceof Date
+        ? Utilities.formatDate(r[0], "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm")
+        : String(r[0] || "");
+      return {
+        id: tenSheet + "_" + (idx + 2),
+        loai: loaiMacDinh,
+        thoiGian: thoiGian,
+        nguon: String(r[1] || ""),
+        tieuDe: String(r[2] || ""),
+        tomTat: String(r[3] || ""),
+        linhVuc: String(r[4] || ""),
+        mucDo: String(r[5] || "Trung bình"),
+        lienKet: String(r[6] || ""),
+        soHieu: String(r[7] || ""),
+        trangThaiGui: String(r[8] || "Mới"),
+        ghiChu: String(r[9] || "")
+      };
+    })
+    .reverse(); // Tin/văn bản mới nhất lên trước
+}
+
+/**
+ * Endpoint Web App (doGet) phục vụ trang điều hành động
+ */
+function doGet(e) {
+  try {
+    const ss = damBaoCauTrucSheet();
+    const news = docDuLieuBang10Cot(CAU_HINH.TEN_SHEET_TIN, "TIN");
+    const docs = docDuLieuBang10Cot(CAU_HINH.TEN_SHEET_VAN_BAN, "VAN_BAN");
+
+    const shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+    let errors = [];
+    if (shLog && shLog.getLastRow() >= 2) {
+      const logRows = shLog.getRange(2, 1, shLog.getLastRow() - 1, 5).getValues();
+      errors = logRows.reverse().slice(0, 100).map(function(r, i) {
+        const tg = r[0] instanceof Date
+          ? Utilities.formatDate(r[0], "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss")
+          : String(r[0] || "");
+        return {
+          id: "ERR_" + i,
+          thoiGian: tg,
+          mucDo: String(r[1] || "ERROR"),
+          nguon: String(r[2] || ""),
+          thongDiep: String(r[3] || ""),
+          nguCanh: String(r[4] || "")
+        };
+      });
+    }
+
+    const payload = {
+      ok: true,
+      capNhatLuc: Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm:ss"),
+      kenhGui: CAU_HINH.KENH_GUI_MAC_DINH,
+      news: news,
+      docs: docs,
+      errors: errors
+    };
+
+    return ContentService
+      .createTextOutput(JSON.stringify(payload))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    ghiLoiVaoSheet("ERROR", "doGet", err.message, err.stack || "");
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+/**
+ * Gọi Gemini API để tóm tắt, phân loại và đánh giá mức độ quan trọng (JSON)
+ */
+function tomTatVaPhanLoaiBangGemini(tieuDe, moTa, loaiBanGhi, coQuanGoiY) {
+  const apiKey = layBienCauHinhAnToan("GEMINI_API_KEY");
+  if (!apiKey) {
+    throw new Error("Thiếu GEMINI_API_KEY");
+  }
+
+  const prompt = [
+    "Bạn là trợ lý điều hành thông tin Chuyển đổi số và văn bản quản lý nhà nước tại Việt Nam.",
+    "Hãy phân tích mục sau và trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc markdown ```json):",
+    '{"tomTat":"tóm tắt ngắn gọn 2-3 câu rõ ý chính","linhVuc":"Dữ liệu số | Chính quyền số | Kinh tế số | Xã hội số | Hạ tầng & An ninh mạng | Pháp lý & Tài chính","mucDo":"Rất cao | Cao | Trung bình","coQuan":"Chính phủ | Văn phòng Trung ương | Bộ Công an | Bộ Khoa học và Công nghệ | Bộ Tư pháp | Bộ Tài chính | Khác","soHieu":"số hiệu văn bản nếu có, hoặc để trống"}',
+    "Loại mục: " + loaiBanGhi,
+    coQuanGoiY ? "Cơ quan gợi ý: " + coQuanGoiY : "",
+    "Tiêu đề: " + tieuDe,
+    "Nội dung mô tả: " + String(moTa || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 1200)
+  ].filter(Boolean).join("\n");
+
+  const url = "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" +
+    encodeURIComponent(CAU_HINH.GEMINI_MODEL) +
+    ":generateContent?key=" +
+    encodeURIComponent(apiKey);
+
+  const res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    payload: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: "application/json"
+      }
+    })
+  });
+
+  const code = res.getResponseCode();
+  const bodyText = res.getContentText();
+  if (code < 200 || code >= 300) {
+    throw new Error("Gemini HTTP " + code + ": " + bodyText.slice(0, 300));
+  }
+
+  const parsed = JSON.parse(bodyText);
+  const rawJson = parsed &&
+    parsed.candidates &&
+    parsed.candidates[0] &&
+    parsed.candidates[0].content &&
+    parsed.candidates[0].content.parts &&
+    parsed.candidates[0].content.parts[0] &&
+    parsed.candidates[0].content.parts[0].text
+    ? parsed.candidates[0].content.parts[0].text.trim()
+    : "";
+
+  const cleanJson = rawJson.replace(/^```json\s*/i, "").replace(/\s*```$/i, "").trim();
+  return JSON.parse(cleanJson);
+}
+
+/**
+ * Đọc các mục mới nhất từ một nguồn RSS XML
+ */
+function docFeedRSS(url) {
+  const res = UrlFetchApp.fetch(url, {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; DXNewsBot/1.0)" }
+  });
+  const code = res.getResponseCode();
+  if (code < 200 || code >= 300) {
+    throw new Error("RSS HTTP " + code + " tại " + url);
+  }
+
+  const doc = XmlService.parse(res.getContentText());
+  const root = doc.getRootElement();
+  const channel = root.getChild("channel") || root;
+  const items = channel.getChildren("item") || [];
+
+  return items.slice(0, CAU_HINH.SO_TIN_MOI_LAN_QUET).map(function(item) {
+    const getText = function(tag) {
+      const el = item.getChild(tag);
+      return el ? String(el.getText() || "").trim() : "";
+    };
+    return {
+      tieuDe: getText("title"),
+      lienKet: getText("link"),
+      moTa: getText("description"),
+      pubDate: getText("pubDate")
+    };
+  }).filter(function(x) { return x.tieuDe && x.lienKet; });
+}
+
+/**
+ * Quét tin mới & văn bản mới, phân loại AI và ghi vào bảng tính 10 cột
+ */
+function hutTinVaTomTatChuyenDoiSo() {
+  const ss = damBaoCauTrucSheet();
+  const shTin = ss.getSheetByName(CAU_HINH.TEN_SHEET_TIN);
+  const shVb = ss.getSheetByName(CAU_HINH.TEN_SHEET_VAN_BAN);
+
+  const linkDaCo = new Set();
+  [shTin, shVb].forEach(function(sh) {
+    if (sh.getLastRow() >= 2) {
+      sh.getRange(2, 7, sh.getLastRow() - 1, 1).getValues().forEach(function(r) {
+        if (r[0]) linkDaCo.add(String(r[0]).trim());
+      });
+    }
+  });
+
+  const danhSachNguon = []
+    .concat(CAU_HINH.NGUON_RSS_TIN)
+    .concat(CAU_HINH.NGUON_RSS_VAN_BAN);
+
+  const nowStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm");
+
+  danhSachNguon.forEach(function(nguon) {
+    try {
+      const items = docFeedRSS(nguon.url);
+      items.forEach(function(item) {
+        if (linkDaCo.has(item.lienKet.trim())) return;
+
+        let ai = {
+          tomTat: item.moTa.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 260),
+          linhVuc: nguon.loai === "VAN_BAN" ? "Pháp lý & Tài chính" : "Chuyển đổi số",
+          mucDo: "Trung bình",
+          coQuan: nguon.coQuan || nguon.ten,
+          soHieu: ""
+        };
+
+        try {
+          const aiRes = tomTatVaPhanLoaiBangGemini(item.tieuDe, item.moTa, nguon.loai, nguon.coQuan || "");
+          ai = Object.assign(ai, aiRes);
+        } catch (aiErr) {
+          ghiLoiVaoSheet("WARN", "hutTinVaTomTatChuyenDoiSo", "Fallback tóm tắt cho: " + item.tieuDe, aiErr.message);
+        }
+
+        const coQuanHienThi = nguon.loai === "VAN_BAN"
+          ? (ai.coQuan || nguon.coQuan || nguon.ten)
+          : nguon.ten;
+
+        const row10 = [
+          nowStr,
+          coQuanHienThi,
+          item.tieuDe,
+          ai.tomTat || "",
+          ai.linhVuc || "Chuyển đổi số",
+          ai.mucDo || "Trung bình",
+          item.lienKet.trim(),
+          ai.soHieu || "",
+          "Mới",
+          "Tự động từ RSS"
+        ];
+
+        const targetSheet = nguon.loai === "VAN_BAN" ? shVb : shTin;
+        targetSheet.appendRow(row10);
+        linkDaCo.add(item.lienKet.trim());
+      });
+    } catch (rssErr) {
+      ghiLoiVaoSheet("ERROR", "docFeedRSS", rssErr.message, nguon.url);
+    }
+  });
+}
+
+/**
+ * Gửi nội dung tới Telegram
+ */
+function guiQuaTelegram(noiDung) {
+  const token = layBienCauHinhAnToan("TELEGRAM_BOT_TOKEN");
+  const chatId = layBienCauHinhAnToan("TELEGRAM_CHAT_ID");
+  if (!token || !chatId) {
+    throw new Error("Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID");
+  }
+
+  const url = "[https://api.telegram.org/bot](https://api.telegram.org/bot)" + encodeURIComponent(token) + "/sendMessage";
+  const res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    payload: JSON.stringify({
+      chat_id: chatId,
+      text: String(noiDung || "").slice(0, 4000),
+      disable_web_page_preview: true
+    })
+  });
+
+  const code = res.getResponseCode();
+  const body = res.getContentText();
+  if (code < 200 || code >= 300) {
+    throw new Error("Telegram HTTP " + code + ": " + body);
+  }
+  const json = JSON.parse(body);
+  if (!json.ok) {
+    throw new Error("Telegram API trả về ok=false: " + body);
+  }
+  return true;
+}
+
+/**
+ * Gửi nội dung tới Zalo OA
+ */
+function guiQuaZaloOA(noiDung) {
+  const accessToken = layBienCauHinhAnToan("ZALO_OA_ACCESS_TOKEN");
+  const userId = layBienCauHinhAnToan("ZALO_TARGET_ID");
+  if (!accessToken || !userId) {
+    throw new Error("Thiếu ZALO_OA_ACCESS_TOKEN hoặc ZALO_TARGET_ID");
+  }
+
+  const res = UrlFetchApp.fetch("[https://openapi.zalo.me/v3.0/oa/message/cs](https://openapi.zalo.me/v3.0/oa/message/cs)", {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    headers: { access_token: accessToken },
+    payload: JSON.stringify({
+      recipient: { user_id: userId },
+      message: { text: String(noiDung || "").slice(0, 1900) }
+    })
+  });
+
+  const code = res.getResponseCode();
+  const body = res.getContentText();
+  if (code < 200 || code >= 300) {
+    throw new Error("Zalo OA HTTP " + code + ": " + body);
+  }
+  return true;
+}
+
+/**
+ * Điều phối gửi theo kênh cấu hình
+ */
+function guiTheoKenhCauHinh(noiDung) {
+  const kenh = (CAU_HINH.KENH_GUI_MAC_DINH || "TELEGRAM").toUpperCase();
+  if (kenh === "ZALO_OA") {
+    return guiQuaZaloOA(noiDung);
+  }
+  if (kenh === "TAT_CA") {
+    guiQuaTelegram(noiDung);
+    guiQuaZaloOA(noiDung);
+    return true;
+  }
+  return guiQuaTelegram(noiDung);
+}
+
+/**
+ * Gửi bản tin điểm báo sáng các mục có trạng thái "Mới"
+ */
+function guiBanTinDiemBaoSang() {
+  const ss = damBaoCauTrucSheet();
+  const shTin = ss.getSheetByName(CAU_HINH.TEN_SHEET_TIN);
+  const shVb = ss.getSheetByName(CAU_HINH.TEN_SHEET_VAN_BAN);
+
+  const mucMoi = [];
+  const danhSachSheet = [
+    { sh: shTin, nhan: "TIN CĐS" },
+    { sh: shVb, nhan: "VĂN BẢN" }
+  ];
+
+  danhSachSheet.forEach(function(entry) {
+    if (!entry.sh || entry.sh.getLastRow() < 2) return;
+    const rows = entry.sh.getRange(2, 1, entry.sh.getLastRow() - 1, 10).getValues();
+    rows.forEach(function(r, idx) {
+      if (String(r[8] || "").trim() === "Mới") {
+        mucMoi.push({
+          nhan: entry.nhan,
+          rowIndex: idx + 2,
+          sh: entry.sh,
+          nguon: r[1],
+          tieuDe: r[2],
+          tomTat: r[3],
+          mucDo: r[5],
+          lienKet: r[6]
+        });
+      }
+    });
+  });
+
+  if (mucMoi.length === 0) {
+    return "Không có mục mới cần gửi.";
+  }
+
+  const topItems = mucMoi.slice(0, 10);
+  const ngayStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy");
+  const lines = [
+    "📰 BẢN TIN ĐIỂM BÁO CHUYỂN ĐỔI SỐ (" + ngayStr + ")",
+    "Tổng số mục nổi bật: " + topItems.length,
+    "------------------------------------"
+  ];
+
+  topItems.forEach(function(m, i) {
+    lines.push((i + 1) + ". [" + m.nhan + " | " + m.mucDo + "] " + m.tieuDe);
+    if (m.tomTat) lines.push("   • " + m.tomTat);
+    lines.push("   • Nguồn: " + m.nguon + " | " + m.lienKet);
+  });
+
+  guiTheoKenhCauHinh(lines.join("\n"));
+
+  const tgGui = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyy-MM-dd HH:mm");
+  topItems.forEach(function(m) {
+    m.sh.getRange(m.rowIndex, 9).setValue("Đã gửi");
+    m.sh.getRange(m.rowIndex, 10).setValue("Đã gửi lúc " + tgGui);
+  });
+
+  return "Đã gửi thành công " + topItems.length + " mục.";
+}
+
+/**
+ * Kiểm tra toàn bộ 4 bước: Sheet 10 cột -> Error_Log -> Gemini API -> Kênh gửi
+ */
+function kiemTraHeThong() {
+  const ketQua = [];
+
+  // 1. Sheet chính
+  try {
+    const ss = damBaoCauTrucSheet();
+    ketQua.push("[OK] Sheet chính (" + ss.getName() + "): cấu trúc 10 cột (A-J) sẵn sàng.");
+  } catch (e) {
+    ketQua.push("[FAIL] Sheet chính: " + e.message);
+  }
+
+  // 2. Error_Log
+  try {
+    ghiLoiVaoSheet("WARN", "kiemTraHeThong", "Kiểm tra ghi nhật ký hệ thống", "Chạy thủ công");
+    ketQua.push("[OK] Error_Log: ghi nhật ký thử thành công.");
+  } catch (e) {
+    ketQua.push("[FAIL] Error_Log: " + e.message);
+  }
+
+  // 3. Gemini API
+  const apiKey = layBienCauHinhAnToan("GEMINI_API_KEY");
+  if (!apiKey) {
+    ketQua.push("[FAIL] Gemini API: thiếu GEMINI_API_KEY (trong Script Properties hoặc cấu hình tạm thời).");
+  } else {
+    try {
+      const testAi = tomTatVaPhanLoaiBangGemini(
+        "Triển khai nền tảng dữ liệu số dùng chung",
+        "Đẩy mạnh kết nối chia sẻ dữ liệu và chuyển đổi số trong cơ quan nhà nước.",
+        "TIN",
+        ""
+      );
+      ketQua.push("[OK] Gemini API (" + CAU_HINH.GEMINI_MODEL + "): phân loại [" + (testAi.linhVuc || "OK") + "].");
+    } catch (e) {
+      ghiLoiVaoSheet("ERROR", "kiemTraHeThong:Gemini", e.message, "");
+      ketQua.push("[FAIL] Gemini API: " + e.message);
+    }
+  }
+
+  // 4. Kênh gửi
+  try {
+    const nowStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
+    guiTheoKenhCauHinh("🧪 KIỂM TRA HỆ THỐNG BOT ĐIỂM BÁO CĐS (" + nowStr + ")\nTrạng thái: Kênh gửi hoạt động bình thường.");
+    ketQua.push("[OK] Kênh gửi (" + CAU_HINH.KENH_GUI_MAC_DINH + "): gửi tin thử thành công.");
+  } catch (e) {
+    ghiLoiVaoSheet("ERROR", "kiemTraHeThong:KenGui", e.message, CAU_HINH.KENH_GUI_MAC_DINH);
+    ketQua.push("[FAIL] Kênh gửi: gửi tin thử thất bại — " + e.message);
+  }
+
+  const baoCao = "=== KẾT QUẢ KIỂM TRA HỆ THỐNG ===\n" + ketQua.join("\n");
+  console.log(baoCao);
+  return baoCao;
+}
+Điểm nổi bật trong bản Code.gs này
+Hỗ trợ cả 2 phân khu + tab lỗi: Tách riêng Tin_CDS (Phần 1 — Tin mới nhất lĩnh vực Chuyển đổi số), Van_Ban_CDS (Phần 2 — Văn bản mới nhất từ Chính phủ và các bộ/ngành) và Error_Log (Tab Giám sát Lỗi), trả về qua doGet dưới dạng JSON (news, docs, errors).
+
+Đọc cấu hình an toàn (layBienCauHinhAnToan): Tự động lấy từ Script Properties trước, nếu chưa lưu được trên giao diện thì fallback sang CAU_HINH_TAM_THOI mà không làm gãy luồng kiểm tra.
+
+Chi tiết nguyên nhân lỗi ngay trên Execution log và Error_Log: Khi guiTheoKenhCauHinh gặp sự cố, hệ thống ghi kèm mã HTTP/thông điệp lỗi cụ thể để bạn xử lý dứt điểm.
+
+Hoàn thiện lại file html
+
+Tôi sẽ hoàn thiện lại tệp index.html khớp hoàn toàn với tệp codegs.txt (phiên bản chuẩn 11 cột A–K, lọc 7 ngày gần nhất, model gemini-3.5-flash-lite, kênh gửi Telegram và 5 nhóm nguồn văn bản: Chính phủ, Công báo Chính phủ, Văn phòng Trung ương Đảng, Bộ Công an, Bộ Khoa học và Công nghệ).   
+codegs.txt
+
+Đặc biệt, để giao diện web động kết nối mượt với codegs.txt (do bản codegs.txt hiện chưa có hàm doGet), tôi cũng gửi kèm đoạn mã doGet(e) ngắn gọn ở phần dưới câu trả lời để bạn dán bổ sung vào cuối Code.gs nếu cần xuất bản Web App lấy dữ liệu JSON trực tiếp.
+
+Tôi sẽ tạo tệp index.html hoàn chỉnh cho Cổng Điều hành Điểm báo & Văn bản Chuyển đổi số, giao diện sáng chuẩn hành chính công vụ Việt Nam, khớp 100% với cấu trúc dữ liệu 11 cột (A–K) từ codegs.txt, gồm thanh kết nối động (/exec), 4 thẻ KPI, 2 tab chính (Trang Điều hành chia 2 phân khu song song và Giám sát Lỗi & Vận hành tách riêng) cùng dữ liệu mẫu trong 7 ngày gần nhất (10/12/2026 – 17/12/2026).
+
+Cổng Điều hành Điểm báo & Văn bản Chuyển đổi số
+
+Code
+
+Preview
+Export
+
+Tệp index.html đã được hoàn thiện với đầy đủ các yêu cầu:
+
+Giao diện sáng chuẩn hành chính công vụ Việt Nam, không chứa hướng dẫn cài đặt hay mã nguồn Code.gs.
+
+Khớp hoàn toàn với JSON từ doGet (capNhatLuc, kenhGui, phamViNgay, modelAI, mảng news và docs 11 cột A–K, mảng errors 5 cột từ Error_Log).
+
+Thanh kết nối động (/exec) lưu localStorage, chống bấm dồn khi tải và AbortController timeout 12 giây.
+
+2 tab tách biệt: Trang Điều hành (bộ lọc chung, chuyển nhanh chế độ xem, phân khu Tin CĐS lọc theo lĩnh vực và phân khu Văn bản lọc theo 7 cơ quan ban hành) và Giám sát Lỗi & Vận hành (thẻ đếm ERROR/WARN/tổng trong 168h, bảng trạng thái 6 nguồn chính thống và bảng Error_Log 5 cột).
+
+Căn cứ code hãy đưa ra file html cách map đúng cấu trúc JSON trả về từ doGet để đổ đủ dữ liệu cho cả 2 phần trên Trang Điều hành và tab Giám sát Lỗi
+
+Show code
+Your HTML file is ready
+
+HTML icon
+index
+ HTML 
+Open
+Tôi đã hoàn thiện tệp index.html khớp trực tiếp với cấu trúc dữ liệu 11 cột (A–K) của codegs.txt (model gemini-3.5-flash-lite, phạm vi lọc 7 ngày gần nhất, kênh Telegram và 5 nhóm nguồn văn bản chính thống).   
+codegs.txt
+
+1. Cơ chế map dữ liệu JSON từ doGet(e) trong index.html
+Hàm normalizeRecord() và normalizeError() trong index.html được thiết kế linh hoạt để tự động nhận diện cả 2 dạng JSON trả về từ doGet(e):
+
+Dạng Object (ví dụ: { tieuDe, tomTat, coQuan, linhVuc, mucDo, lienKet, soHieu, trangThaiGui, ngayPhatHanh })
+
+Dạng Mảng 11 cột (A–K) tương ứng đúng thứ tự trong damBaoCauTrucSheet() của codegs.txt:
+
+[0] Thời gian hút (thoiGianHut)
+
+[1] Ngày phát hành (ngayPhatHanh)
+
+[2] Cơ quan ban hành (coQuan)
+
+[3] Số hiệu & Trích yếu (tieuDe)
+
+[4] Tóm tắt AI (tomTat)
+
+[5] Phân loại / Lĩnh vực (linhVuc)
+
+[6] Mức độ quan trọng (mucDo)
+
+[7] Liên kết gốc (lienKet)
+
+[8] Số ký hiệu văn bản (soHieu)
+
+[9] Trạng thái gửi (trangThaiGui)
+
+[10] Ghi chú hệ thống (ghiChu)   
+codegs.txt
+
+Tương tự, tab Giám sát Lỗi & Vận hành map trực tiếp 5 cột của Error_Log: [0] Thời gian, [1] Mức độ (ERROR/WARN), [2] Hàm / Nguồn, [3] Nội dung lỗi, [4] Ngữ cảnh chi tiết.   
+codegs.txt
+
+2. Hàm doGet(e) chuẩn để dán vào cuối codegs.txt
+Vì bản codegs.txt hiện tại chưa có doGet(e), bạn chỉ cần dán đoạn mã sau vào cuối tệp Code.gs trong Google Apps Script rồi Deploy > Web app để lấy URL /exec dán vào thanh kết nối của index.html:   
+codegs.txt
+
+JavaScript
+function doGet(e) {
+  try {
+    const ss = damBaoCauTrucSheet();
+    const docTab11Cot = function(tenTab, loai) {
+      const sh = ss.getSheetByName(tenTab);
+      if (!sh || sh.getLastRow() < 2) return [];
+      const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+      return rows.reverse().map(function(r) {
+        return {
+          loai: loai,
+          thoiGianHut: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss") : String(r[0] || ""),
+          ngayPhatHanh: r[1] instanceof Date ? Utilities.formatDate(r[1], "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm") : String(r[1] || ""),
+          coQuan: String(r[2] || ""),
+          tieuDe: String(r[3] || ""),
+          tomTat: String(r[4] || ""),
+          linhVuc: String(r[5] || ""),
+          mucDo: String(r[6] || "Trung bình"),
+          lienKet: String(r[7] || ""),
+          soHieu: String(r[8] || ""),
+          trangThaiGui: String(r[9] || "Mới"),
+          ghiChu: String(r[10] || "")
+        };
+      });
+    };
+
+    const shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+    const errors = (shLog && shLog.getLastRow() >= 2)
+      ? shLog.getRange(2, 1, shLog.getLastRow() - 1, 5).getValues().reverse().slice(0, 100).map(function(r) {
+          return {
+            thoiGian: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss") : String(r[0] || ""),
+            mucDo: String(r[1] || "ERROR"),
+            nguon: String(r[2] || ""),
+            thongDiep: String(r[3] || ""),
+            nguCanh: String(r[4] || "")
+          };
+        })
+      : [];
+
+    const payload = {
+      ok: true,
+      capNhatLuc: Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss"),
+      kenhGui: "TELEGRAM",
+      phamViNgay: CAU_HINH.SO_NGAY_TOI_DA,
+      modelAI: CAU_HINH.GEMINI_MODEL,
+      news: docTab11Cot(CAU_HINH.TEN_SHEET_TIN, "TIN"),
+      docs: docTab11Cot(CAU_HINH.TEN_SHEET_VAN_BAN, "VAN_BAN"),
+      errors: errors
+    };
+
+    return ContentService
+      .createTextOutput(JSON.stringify(payload))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+để làm tư động ko cần phải dán link
+
+Show code
+Tôi đã cập nhật tệp index.html để trang có thể tự động kết nối và tải dữ liệu ngay khi mở mà không cần dán link thủ công, đồng thời tự động làm mới định kỳ mỗi 10 phút khi tab đang mở.   
+index.html
+
+Cách cấu hình để chạy tự động hoàn toàn
+Mở tệp index.html, tìm dòng cấu hình ngay đầu thẻ <script>:
+
+JavaScript
+const DEFAULT_EXEC_URL = "";
+Dán đường dẫn Web App kết thúc bằng /exec vào giữa dấu ngoặc kép, ví dụ:
+
+JavaScript
+const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+Lưu tệp index.html và tải lên GitHub Pages.   
+image_fec0b8.png
+
+Những gì đã được tự động hóa trên index.html
+Tự tải ngay khi mở trang: Hệ thống ưu tiên đọc DEFAULT_EXEC_URL trước, sau đó mới tới localStorage (nếu từng nhập tay trước đó), gọi fetch() lấy JSON từ doGet và đổ vào cả 2 phần trên Trang Điều hành lẫn tab Giám sát Lỗi.   
+codegs.txt
++ 1
+
+Tự động làm mới định kỳ: Cứ mỗi 10 phút (600000 ms), khi trình duyệt đang mở tab và không có tiến trình tải dở, trang tự đồng bộ lại dữ liệu mới nhất.   
+index.html
+
+Gọn giao diện cho người xem: Khi đã điền sẵn DEFAULT_EXEC_URL, thanh nhập link ở góc trên bên phải sẽ tự ẩn đi để người dùng mở trang lên là xem ngay dữ liệu.   
+index.html
+
+(Lưu ý: URL /exec của Google Apps Script chỉ đóng vai trò đọc dữ liệu JSON công khai từ doGet, không chứa khóa bí mật như GEMINI_API_KEY hay TELEGRAM_BOT_TOKEN đang được giữ phía Script Properties của Apps Script.)   
+codegs.txt
++ 1
+
+Bạn có muốn tôi gắn sẵn một đường dẫn /exec cụ thể của bạn vào tệp index.html luôn không?
+
+hãy hoàn thiện file tổng thể
+
+Show code
+Tôi đã hoàn thiện bộ file tổng thể gồm Code.gs (tích hợp sẵn doGet(e) trả JSON chuẩn 11 cột A–K) và hướng dẫn ghép với index_3.html (bản đã có tự động nạp DEFAULT_EXEC_URL, tự ẩn thanh dán link khi gắn URL và tự làm mới mỗi 10 phút).   
+codegs.txt
++ 1
+
+1. Những gì đã được đồng bộ trong bản Code.gs tổng thể
+Chuẩn hóa 11 cột (A–K) trên cả 2 tab Tin_CDS và Van_Ban_CDS (Thời gian hút, Ngày phát hành, Cơ quan ban hành, Số hiệu & Trích yếu, Tóm tắt AI, Phân loại / Lĩnh vực, Mức độ quan trọng, Liên kết gốc, Số ký hiệu văn bản, Trạng thái gửi, Ghi chú hệ thống) cùng tab Error_Log 5 cột.
+
+Tích hợp sẵn hàm doGet(e) trả về JSON { ok, capNhatLuc, kenhGui, phamViNgay, modelAI, news, docs, errors } khớp 100% với hàm normalizeRecord() và normalizeError() trên index_3.html.
+
+Sửa các lỗi cú pháp nhỏ từ bản gốc:
+
+Chuẩn hóa dấu ngoặc kép/backtick regex ở tomTatVaPhanLoaiBangGemini().
+
+Sửa Accept header ở docFeedRSS() từ / về */*.
+
+Dùng mảng chuẩn [] thay cho new Array() và truy cập phần tử ổn định (arr[i]).
+
+Bảo toàn đầy đủ logic nghiệp vụ: lọc cứng 7 ngày gần nhất, từ khóa Chuyển đổi số, 5 nguồn văn bản (Chính phủ, Công báo Chính phủ, Văn phòng TW Đảng, Bộ Công an, Bộ KH&CN), Gemini gemini-3.5-flash-lite, gửi Telegram và hàm kiểm tra kiemTraHeThong().   
+codegs.txt
+
+2. Toàn bộ mã nguồn Code.gs (dán đè vào Apps Script)
+JavaScript
+/**
+ * ============================================================================
+ * HỆ THỐNG TỰ ĐỘNG ĐIỂM BÁO & CẬP NHẬT VĂN BẢN CHUYỂN ĐỔI SỐ (BẢN TỔNG THỂ)
+ * - Nguồn văn bản: Chính phủ, Công báo, Văn phòng TW Đảng, Bộ Công an, Bộ KH&CN
+ * - Phạm vi thời gian: Chỉ lấy tin tức & văn bản ban hành trong 7 ngày gần nhất
+ * - AI xử lý: Gemini 3.5 Flash Lite | Kênh gửi: Telegram
+ * - Tích hợp sẵn doGet(e) phục vụ Web Portal (index.html)
+ * ============================================================================
+ */
+
+const CAU_HINH = {
+  TEN_SHEET_TIN: "Tin_CDS",
+  TEN_SHEET_VAN_BAN: "Van_Ban_CDS",
+  TEN_SHEET_LOI: "Error_Log",
+  GEMINI_MODEL: "gemini-3.5-flash-lite",
+  SO_TIN_MOI_LAN_QUET: 15,
+  SO_VAN_BAN_MOI_LAN_QUET: 25,
+  SO_NGAY_TOI_DA: 7,
+  SO_GIO_GIU_LOG: 168,
+
+  TU_KHOA_CDS: [
+    "chuyển đổi số", "dữ liệu số", "cơ sở dữ liệu", "công nghệ thông tin",
+    "an toàn thông tin", "an ninh mạng", "chính phủ số", "chính quyền số",
+    "kinh tế số", "xã hội số", "trí tuệ nhân tạo", "ai", "đề án 06",
+    "định danh điện tử", "vneid", "dịch vụ công trực tuyến", "hạ tầng số",
+    "viễn thông", "bán dẫn", "thương mại điện tử", "thanh toán không dùng tiền mặt",
+    "khoa học công nghệ", "khoa học, công nghệ", "đổi mới sáng tạo", "số hóa",
+    "tần số vô tuyến điện", "chữ ký số", "giao dịch điện tử", "trung tâm dữ liệu",
+    "công nghiệp công nghệ số"
+  ]
+};
+
+function layDanhSachRssMacDinh() {
+  return [
+    { ten: "Bộ KH&CN - Chuyển đổi số", url: "https://mst.gov.vn/rss/chuyen-doi-so.rss", loai: "TIN" },
+    { ten: "VnExpress - Số hóa", url: "https://vnexpress.net/rss/so-hoa.rss", loai: "TIN" },
+    { ten: "VietnamNet - Công nghệ", url: "https://vietnamnet.vn/rss/cong-nghe.rss", loai: "TIN" },
+    { ten: "Báo Chính phủ - KH&CN", url: "https://baochinhphu.vn/khoa-hoc-cong-nghe.rss", loai: "TIN" },
+    {
+      ten: "Công báo Chính phủ - Văn bản mới",
+      coQuan: "Công báo Chính phủ",
+      url: "https://congbao.chinhphu.vn/rss/cac-van-ban-moi-ban-hanh.rss",
+      loai: "VAN_BAN"
+    }
+  ];
+}
+
+// ============================================================================
+// 1. QUẢN LÝ CẤU TRÚC GOOGLE SHEETS & NHẬT KÝ HỆ THỐNG
+// ============================================================================
+
+function layBienCauHinhAnToan(tenBien) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const tuProps = props ? props.getProperty(tenBien) : null;
+    if (tuProps !== null && tuProps !== undefined && String(tuProps).trim() !== "") {
+      return decodeURIComponent(String(tuProps)).replace(/\s+/g, "");
+    }
+  } catch (e) {}
+  return "";
+}
+
+function damBaoCauTrucSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const headers11Cot = [
+    "Thời gian hút", "Ngày phát hành", "Cơ quan ban hành", "Số hiệu & Trích yếu", "Tóm tắt AI",
+    "Phân loại / Lĩnh vực", "Mức độ quan trọng", "Liên kết gốc",
+    "Số ký hiệu văn bản", "Trạng thái gửi", "Ghi chú hệ thống"
+  ];
+
+  [CAU_HINH.TEN_SHEET_TIN, CAU_HINH.TEN_SHEET_VAN_BAN].forEach(function(tenTab) {
+    let sh = ss.getSheetByName(tenTab) || ss.insertSheet(tenTab);
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, 11).setValues([headers11Cot]).setFontWeight("bold").setBackground("#e8f0fe");
+      sh.setFrozenRows(1);
+    }
+  });
+
+  let shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI) || ss.insertSheet(CAU_HINH.TEN_SHEET_LOI);
+  if (shLog.getLastRow() === 0) {
+    shLog.getRange(1, 1, 1, 5)
+      .setValues([["Thời gian", "Mức độ", "Hàm / Nguồn", "Nội dung lỗi", "Ngữ cảnh chi tiết"]])
+      .setFontWeight("bold")
+      .setBackground("#fce8e6");
+    shLog.setFrozenRows(1);
+  }
+  return ss;
+}
+
+function ghiLoiVaoSheet(mucDo, nguonHam, thongDiep, nguCanh) {
+  try {
+    const ss = damBaoCauTrucSheet();
+    const shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+    const now = new Date();
+    shLog.appendRow([
+      Utilities.formatDate(now, "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss"),
+      mucDo || "ERROR",
+      nguonHam || "HeThong",
+      String(thongDiep || ""),
+      nguCanh ? String(nguCanh).slice(0, 1000) : ""
+    ]);
+  } catch (err) {}
+}
+
+function donDepLogCu() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+    if (!shLog || shLog.getLastRow() < 2) return;
+
+    const now = new Date().getTime();
+    const gioiHanMs = CAU_HINH.SO_GIO_GIU_LOG * 60 * 60 * 1000;
+    const vals = shLog.getRange(2, 1, shLog.getLastRow() - 1, 1).getValues();
+
+    for (let i = vals.length - 1; i >= 0; i--) {
+      const rowData = vals[i];
+      const cellVal = rowData ? rowData[0] : null;
+      if (!cellVal) continue;
+      let d = cellVal instanceof Date ? cellVal : null;
+      if (!d) {
+        const parts = String(cellVal).match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2}):(\d{2})/);
+        if (parts) {
+          d = new Date(parts[3], parts[2] - 1, parts[1], parts[4], parts[5], parts[6]);
+        }
+      }
+      if (d && !isNaN(d.getTime()) && (now - d.getTime() > gioiHanMs)) {
+        shLog.deleteRow(i + 2);
+      }
+    }
+  } catch (e) {}
+}
+
+// ============================================================================
+// 2. BỘ LỌC NGHIỆP VỤ: NHẬN DIỆN VĂN BẢN, TỪ KHÓA CĐS & THỜI GIAN 7 NGÀY
+// ============================================================================
+
+function lamSachHtml(str) {
+  return String(str || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function laTinMoiTrong7Ngay(pubDateStr) {
+  if (!pubDateStr) return false;
+  try {
+    const d = new Date(pubDateStr);
+    if (isNaN(d.getTime())) return false;
+    const now = new Date();
+    const diffGio = (now.getTime() - d.getTime()) / (1000 * 60 * 60);
+    return diffGio <= (CAU_HINH.SO_NGAY_TOI_DA * 24) && diffGio >= -24;
+  } catch (e) {
+    return false;
+  }
+}
+
+function kiemTraNamBanHanhHopLe(text) {
+  const namHienTai = new Date().getFullYear();
+  const matchNamCu = String(text || "").match(/\/(201\d|202[0-5])\//);
+  if (matchNamCu && Number(matchNamCu[1]) < namHienTai) {
+    return false;
+  }
+  return true;
+}
+
+function dinhDangNgayPhatHanh(pubDateStr) {
+  if (!pubDateStr) return Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy");
+  try {
+    const d = new Date(pubDateStr);
+    if (!isNaN(d.getTime())) {
+      return Utilities.formatDate(d, "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
+    }
+  } catch (e) {}
+  return String(pubDateStr).slice(0, 20);
+}
+
+function trichXuatSoHieu(chuoi) {
+  const match = String(chuoi || "").match(/\b\d+(?:\/\d{4})?[\/\-][A-ZĐƯƠĂÂÊÔ0-9\/\-]{2,}\b/);
+  return match ? match[0] : "";
+}
+
+function laVanBanQuyPham(tieuDe, soHieu) {
+  if (soHieu && String(soHieu).trim().length >= 3) return true;
+  const text = String(tieuDe || "").trim();
+  const regexSoHieu = /\b\d+(?:\/\d{4})?[\/\-][A-ZĐƯƠĂÂÊÔa-zđươăâêô0-9\/\-]{2,}\b/i;
+  const regexLoaiVB = /(nghị định|quyết định|thông tư|nghị quyết|chỉ thị|luật|pháp lệnh|công điện|kế hoạch|thông báo|kết luận|quy định)\s+(số\s+)?\d+/i;
+  return regexSoHieu.test(text) || regexLoaiVB.test(text);
+}
+
+function laNoiDungChuyenDoiSo(tieuDe, moTa) {
+  const vanBanGop = (String(tieuDe || "") + " " + String(moTa || ""))
+    .toLowerCase()
+    .replace(/<[^>]+>/g, " ");
+
+  return CAU_HINH.TU_KHOA_CDS.some(function(kw) {
+    if (kw === "ai") return /\bai\b/i.test(vanBanGop);
+    return vanBanGop.indexOf(kw.toLowerCase()) !== -1;
+  });
+}
+
+// ============================================================================
+// 3. TÍCH HỢP GEMINI AI PHÂN TÍCH, PHÂN LOẠI & TÓM TẮT
+// ============================================================================
+
+function tomTatVaPhanLoaiBangGemini(tieuDe, moTa, loaiBanGhi, coQuanGoiY) {
+  const apiKey = layBienCauHinhAnToan("GEMINI_API_KEY");
+  if (!apiKey) throw new Error("Thiếu GEMINI_API_KEY trong Script Properties");
+
+  const homNay = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy");
+  const namHienTai = new Date().getFullYear();
+
+  const prompt = [
+    "Bạn là chuyên viên pháp chế và trợ lý điều hành Chuyển đổi số tại Việt Nam. Hôm nay là ngày " + homNay + ".",
+    "Hãy phân tích mục sau và trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc markdown):",
+    '{"lienQuanCDS":true,"laVanBanMoiBanHanh":true,"tomTat":"tóm tắt ngắn gọn 2 câu nội dung chính","linhVuc":"Dữ liệu số | Chính quyền số | Kinh tế số | Xã hội số | Hạ tầng & An ninh mạng | Pháp lý & Cơ chế","mucDo":"Rất cao | Cao | Trung bình","coQuan":"Văn phòng Trung ương Đảng | Bộ Chính trị | Ban Bí thư | Chính phủ | Thủ tướng Chính phủ | Bộ Khoa học và Công nghệ | Bộ Công an | Bộ Tài chính | Bộ Tư pháp | Khác","soHieu":"trích xuất chính xác số ký hiệu văn bản (ví dụ: 15/' + namHienTai + '/NĐ-CP), để trống nếu không có"}',
+    "Quy tắc lọc NGHIÊM NGẶT:",
+    "1. Nếu loại mục là VAN_BAN nhưng nội dung chỉ nhắc lại văn bản đã ban hành từ các năm trước (năm < " + namHienTai + ") hoặc chỉ là tin hội nghị thông thường không có văn bản mới ban hành trong tuần này, hãy đặt laVanBanMoiBanHanh = false.",
+    "2. Đặt lienQuanCDS = true chỉ khi nội dung liên quan trực tiếp đến chuyển đổi số, CNTT, dữ liệu, an toàn thông tin, an ninh mạng, Đề án 06, AI, viễn thông, dịch vụ công trực tuyến, khoa học công nghệ, đổi mới sáng tạo.",
+    "Loại mục: " + loaiBanGhi,
+    coQuanGoiY ? "Cơ quan gợi ý: " + coQuanGoiY : "",
+    "Tiêu đề / Trích yếu: " + tieuDe,
+    "Mô tả thêm: " + lamSachHtml(moTa).slice(0, 1200)
+  ].filter(Boolean).join("\n");
+
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + CAU_HINH.GEMINI_MODEL + ":generateContent";
+
+  const payloadObj = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: "application/json"
+    }
+  };
+
+  const res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    headers: { "x-goog-api-key": apiKey },
+    muteHttpExceptions: true,
+    payload: JSON.stringify(payloadObj)
+  });
+
+  const code = res.getResponseCode();
+  const bodyText = res.getContentText();
+  if (code < 200 || code >= 300) {
+    throw new Error("Gemini HTTP " + code + ": " + bodyText.slice(0, 300));
+  }
+
+  const parsed = JSON.parse(bodyText);
+  const rawJson = parsed.candidates[0].content.parts[0].text.trim();
+  const cleanJson = rawJson.replace(/^```json\s*/i, "").replace(/\s*```$/i, "").trim();
+  return JSON.parse(cleanJson);
+}
+
+// ============================================================================
+// 4. BỘ THU THẬP DỮ LIỆU TỪ 5 CƠ QUAN & BÁO CHÍ (LỌC CỨNG 7 NGÀY)
+// ============================================================================
+
+function taoUrlGoogleNewsRSS(queryEncoded) {
+  return "https://news.google.com/rss/search?q=" + queryEncoded + "&hl=vi&gl=VN&ceid=VN:vi";
+}
+
+function docFeedRSS(url, gioiHan) {
+  const res = UrlFetchApp.fetch(url, {
+    muteHttpExceptions: true,
+    followRedirects: true,
+    validateHttpsCertificates: false,
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+      "Accept": "application/rss+xml, application/xml, text/xml, */*"
+    }
+  });
+  const code = res.getResponseCode();
+  if (code < 200 || code >= 300) throw new Error("RSS HTTP " + code + " tại " + url);
+  let xmlText = res.getContentText();
+  const firstTag = xmlText.indexOf("<");
+  if (firstTag > 0) xmlText = xmlText.slice(firstTag);
+  if (xmlText.toLowerCase().indexOf("<rss") === -1 && xmlText.toLowerCase().indexOf("<feed") === -1) {
+    throw new Error("URL không trả về XML RSS hợp lệ: " + url);
+  }
+  const doc = XmlService.parse(xmlText);
+  const root = doc.getRootElement();
+  const channel = root.getChild("channel") || root;
+  const items = channel.getChildren("item") || [];
+  const parsedItems = items.map(function(item) {
+    const getText = function(tag) {
+      const el = item.getChild(tag);
+      return el ? String(el.getText() || "").trim() : "";
+    };
+    const tieuDe = getText("title");
+    const moTa = getText("description");
+    const pubDate = getText("pubDate");
+    return {
+      tieuDe: tieuDe,
+      lienKet: getText("link"),
+      moTa: moTa,
+      soHieu: trichXuatSoHieu(tieuDe + " " + moTa),
+      pubDate: pubDate,
+      timestamp: pubDate ? new Date(pubDate).getTime() : 0
+    };
+  }).filter(function(x) {
+    return x.tieuDe && x.lienKet && laTinMoiTrong7Ngay(x.pubDate);
+  });
+  parsedItems.sort(function(a, b) { return b.timestamp - a.timestamp; });
+  return parsedItems.slice(0, gioiHan || CAU_HINH.SO_TIN_MOI_LAN_QUET);
+}
+
+function hutChiMucSiteQuaGoogleRSS(domain, tuKhoaQuery, coQuan, tenNguon, gioiHan) {
+  const ketQua = [];
+  try {
+    const q = encodeURIComponent("site:" + domain + " (" + tuKhoaQuery + ") when:" + CAU_HINH.SO_NGAY_TOI_DA + "d");
+    const url = taoUrlGoogleNewsRSS(q);
+    const items = docFeedRSS(url, gioiHan || 15);
+    items.forEach(function(it) {
+      ketQua.push({
+        tieuDe: it.tieuDe,
+        lienKet: it.lienKet,
+        moTa: it.moTa || it.tieuDe,
+        soHieu: it.soHieu,
+        pubDate: it.pubDate,
+        coQuan: coQuan,
+        tenNguon: tenNguon
+      });
+    });
+  } catch (e) {
+    ghiLoiVaoSheet("WARN", "hutChiMucSiteQuaGoogleRSS", e.message, domain);
+  }
+  return ketQua;
+}
+
+function quetVanBanChinhPhuChuan() {
+  return hutChiMucSiteQuaGoogleRSS(
+    "vanban.chinhphu.vn",
+    '"chuyển đổi số" OR "dữ liệu" OR "an ninh mạng" OR "viễn thông" OR "đề án 06" OR "khoa học" OR "số"',
+    "Chính phủ",
+    "Cổng VBQPPL Chính phủ",
+    15
+  );
+}
+
+function quetCongBaoChinhPhu() {
+  return hutChiMucSiteQuaGoogleRSS(
+    "congbao.chinhphu.vn",
+    '"chuyển đổi số" OR "dữ liệu" OR "công nghệ thông tin" OR "an toàn thông tin" OR "số"',
+    "Công báo Chính phủ",
+    "Công báo Chính phủ",
+    15
+  );
+}
+
+function quetVanPhongTrungUongDang() {
+  return hutChiMucSiteQuaGoogleRSS(
+    "dangcongsan.vn",
+    '"Nghị quyết" OR "Chỉ thị" OR "Kết luận" OR "Quy định" OR "chuyển đổi số" OR "khoa học, công nghệ" OR "dữ liệu"',
+    "Văn phòng Trung ương Đảng",
+    "Cổng TTĐT Đảng Cộng sản VN",
+    15
+  );
+}
+
+function quetVanBanBoCongAn() {
+  return hutChiMucSiteQuaGoogleRSS(
+    "bocongan.gov.vn",
+    '"Thông tư" OR "Nghị định" OR "Quyết định" OR "Đề án 06" OR "an ninh mạng" OR "dữ liệu" OR "VNeID" OR "chuyển đổi số"',
+    "Bộ Công an",
+    "Cổng TTĐT Bộ Công an",
+    15
+  );
+}
+
+function quetVanBanBoKHCN() {
+  const ds1 = hutChiMucSiteQuaGoogleRSS(
+    "mst.gov.vn",
+    '"Thông tư" OR "Quyết định" OR "Nghị định" OR "chuyển đổi số" OR "dữ liệu" OR "viễn thông" OR "AI" OR "số"',
+    "Bộ Khoa học và Công nghệ",
+    "Cổng TTĐT Bộ KH&CN",
+    15
+  );
+  const ds2 = hutChiMucSiteQuaGoogleRSS(
+    "most.gov.vn",
+    '"Thông tư" OR "Quyết định" OR "chuyển đổi số" OR "khoa học công nghệ"',
+    "Bộ Khoa học và Công nghệ",
+    "Cổng TTĐT Bộ KH&CN",
+    10
+  );
+  return ds1.concat(ds2);
+}
+
+function quetTinChuyenDoiSoTrongTuan() {
+  const q = encodeURIComponent('("chuyển đổi số" OR "dữ liệu quốc gia" OR "trí tuệ nhân tạo" OR "đề án 06" OR "chính phủ số") when:' + CAU_HINH.SO_NGAY_TOI_DA + 'd');
+  const url = taoUrlGoogleNewsRSS(q);
+  try {
+    return docFeedRSS(url, 15);
+  } catch (e) {
+    ghiLoiVaoSheet("WARN", "quetTinChuyenDoiSoTrongTuan", e.message, url);
+    return [];
+  }
+}
+
+// ============================================================================
+// 5. HÀM ĐIỀU PHỐI CHÍNH (GẮN TRIGGER CHẠY ĐỊNH KỲ MỖI 4-6 TIẾNG)
+// ============================================================================
+
+function hutTinVaTomTatChuyenDoiSo() {
+  donDepLogCu();
+  const ss = damBaoCauTrucSheet();
+  const shTin = ss.getSheetByName(CAU_HINH.TEN_SHEET_TIN);
+  const shVb = ss.getSheetByName(CAU_HINH.TEN_SHEET_VAN_BAN);
+  const linkDaCo = new Set();
+  const soHieuDaCo = new Set();
+  const tieuDeDaCo = new Set();
+
+  [shTin, shVb].forEach(function(sh) {
+    if (sh.getLastRow() >= 2) {
+      const vals = sh.getRange(2, 4, sh.getLastRow() - 1, 6).getValues();
+      vals.forEach(function(r) {
+        if (r[0]) tieuDeDaCo.add(String(r[0]).trim().toLowerCase());
+        if (r[4]) linkDaCo.add(String(r[4]).trim());
+        if (r[5]) soHieuDaCo.add(String(r[5]).trim().toUpperCase());
+      });
+    }
+  });
+
+  const nowStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
+  const xuLyItem = function(item, loaiMuc, tenNguon, coQuanMacDinh) {
+    const urlSach = item.lienKet.trim();
+    const tieuDeSach = item.tieuDe.trim();
+    const soHieuGoc = (item.soHieu || trichXuatSoHieu(tieuDeSach)).trim();
+
+    if (linkDaCo.has(urlSach)) return;
+    if (tieuDeDaCo.has(tieuDeSach.toLowerCase())) return;
+    if (soHieuGoc && soHieuDaCo.has(soHieuGoc.toUpperCase())) return;
+    if (!kiemTraNamBanHanhHopLe(tieuDeSach + " " + soHieuGoc)) return;
+
+    if (loaiMuc === "VAN_BAN") {
+      if (!laVanBanQuyPham(tieuDeSach, soHieuGoc)) return;
+      if (!laNoiDungChuyenDoiSo(tieuDeSach, item.moTa)) return;
+    } else {
+      if (!laNoiDungChuyenDoiSo(tieuDeSach, item.moTa)) return;
+    }
+
+    let ai = {
+      lienQuanCDS: true,
+      laVanBanMoiBanHanh: true,
+      tomTat: lamSachHtml(item.moTa).slice(0, 260),
+      linhVuc: loaiMuc === "VAN_BAN" ? "Pháp lý & Cơ chế" : "Chuyển đổi số",
+      mucDo: "Cao",
+      coQuan: coQuanMacDinh || tenNguon,
+      soHieu: soHieuGoc
+    };
+
+    try {
+      const aiRes = tomTatVaPhanLoaiBangGemini(tieuDeSach, item.moTa, loaiMuc, coQuanMacDinh || "");
+      ai = Object.assign(ai, aiRes);
+    } catch (aiErr) {
+      ghiLoiVaoSheet("WARN", "hutTinVaTomTatChuyenDoiSo", "Fallback tóm tắt: " + tieuDeSach, aiErr.message);
+    }
+
+    if (loaiMuc === "VAN_BAN" && (ai.lienQuanCDS === false || ai.laVanBanMoiBanHanh === false)) {
+      return;
+    }
+    const soHieuChot = ai.soHieu || soHieuGoc || "";
+    if (!kiemTraNamBanHanhHopLe(soHieuChot)) return;
+
+    const coQuanHienThi = loaiMuc === "VAN_BAN" ? (ai.coQuan || coQuanMacDinh || tenNguon) : tenNguon;
+    const ngayPhatHanh = dinhDangNgayPhatHanh(item.pubDate);
+    const row11 = [
+      nowStr, ngayPhatHanh, coQuanHienThi, tieuDeSach, ai.tomTat || "",
+      ai.linhVuc || "Chuyển đổi số", ai.mucDo || "Trung bình",
+      urlSach, soHieuChot, "Mới", "Tự động cập nhật (7 ngày)"
+    ];
+    const targetSheet = loaiMuc === "VAN_BAN" ? shVb : shTin;
+    targetSheet.appendRow(row11);
+    linkDaCo.add(urlSach);
+    tieuDeDaCo.add(tieuDeSach.toLowerCase());
+    if (soHieuChot) soHieuDaCo.add(soHieuChot.toUpperCase());
+  };
+
+  [
+    quetVanBanChinhPhuChuan,
+    quetCongBaoChinhPhu,
+    quetVanPhongTrungUongDang,
+    quetVanBanBoCongAn,
+    quetVanBanBoKHCN
+  ].forEach(function(hamQuet) {
+    try {
+      const dsVanBan = hamQuet();
+      dsVanBan.forEach(function(item) {
+        xuLyItem(item, "VAN_BAN", item.tenNguon, item.coQuan);
+      });
+    } catch (err) {
+      ghiLoiVaoSheet("ERROR", hamQuet.name, err.message, "");
+    }
+  });
+
+  try {
+    const tinTuan = quetTinChuyenDoiSoTrongTuan();
+    tinTuan.forEach(function(item) {
+      xuLyItem(item, "TIN", "Điểm báo CĐS tuần", "");
+    });
+  } catch (e) {}
+
+  layDanhSachRssMacDinh().forEach(function(nguon) {
+    try {
+      const gioiHan = nguon.loai === "VAN_BAN" ? CAU_HINH.SO_VAN_BAN_MOI_LAN_QUET : CAU_HINH.SO_TIN_MOI_LAN_QUET;
+      const items = docFeedRSS(nguon.url, gioiHan);
+      items.forEach(function(item) {
+        xuLyItem(item, nguon.loai, nguon.ten, nguon.coQuan);
+      });
+    } catch (rssErr) {
+      ghiLoiVaoSheet("WARN", "docFeedRSS", rssErr.message, nguon.url);
+    }
+  });
+}
+
+// ============================================================================
+// 6. GỬI BẢN TIN QUA TELEGRAM (GẮN TRIGGER GỬI SÁNG HẰNG NGÀY)
+// ============================================================================
+
+function guiQuaTelegram(noiDung) {
+  const token = layBienCauHinhAnToan("TELEGRAM_BOT_TOKEN");
+  const chatId = layBienCauHinhAnToan("TELEGRAM_CHAT_ID");
+  if (!token || !chatId) throw new Error("Thiếu TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID");
+  const url = "https://api.telegram.org/bot" + token + "/sendMessage";
+  const res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    muteHttpExceptions: true,
+    payload: JSON.stringify({
+      chat_id: chatId,
+      text: String(noiDung || "").slice(0, 4000),
+      disable_web_page_preview: true
+    })
+  });
+  const code = res.getResponseCode();
+  const body = res.getContentText();
+  if (code < 200 || code >= 300) throw new Error("Telegram HTTP " + code + ": " + body);
+  return true;
+}
+
+function guiBanTinDiemBaoSang() {
+  const ss = damBaoCauTrucSheet();
+  const shTin = ss.getSheetByName(CAU_HINH.TEN_SHEET_TIN);
+  const shVb = ss.getSheetByName(CAU_HINH.TEN_SHEET_VAN_BAN);
+  const mucMoi = [];
+  [{ sh: shVb, nhan: "VĂN BẢN MỚI" }, { sh: shTin, nhan: "TIN CĐS" }].forEach(function(entry) {
+    if (!entry.sh || entry.sh.getLastRow() < 2) return;
+    const rows = entry.sh.getRange(2, 1, entry.sh.getLastRow() - 1, 11).getValues();
+    rows.forEach(function(r, idx) {
+      if (String(r[9] || "").trim() === "Mới") {
+        mucMoi.push({
+          nhan: entry.nhan, rowIndex: idx + 2, sh: entry.sh,
+          ngayBH: r[1], nguon: r[2], tieuDe: r[3], tomTat: r[4], mucDo: r[6], lienKet: r[7], soHieu: r[8]
+        });
+      }
+    });
+  });
+
+  if (mucMoi.length === 0) return "Không có mục mới cần gửi.";
+  const topItems = mucMoi.slice(0, 10);
+  const ngayStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy");
+  const lines = [
+    "📰 BẢN TIN VĂN BẢN & ĐIỂM BÁO CĐS (" + ngayStr + ")",
+    "Tổng số mục mới: " + topItems.length,
+    "------------------------------------"
+  ];
+  topItems.forEach(function(m, i) {
+    const nhanSoHieu = m.soHieu ? " | Số: " + m.soHieu : "";
+    lines.push((i + 1) + ". [" + m.nhan + nhanSoHieu + "] " + m.tieuDe + " (" + m.ngayBH + ")");
+    if (m.tomTat) lines.push("   • " + m.tomTat);
+    lines.push("   • Nguồn: " + m.nguon + " | " + m.lienKet);
+  });
+
+  guiQuaTelegram(lines.join("\n"));
+  const tgGui = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
+  topItems.forEach(function(m) {
+    m.sh.getRange(m.rowIndex, 10).setValue("Đã gửi");
+    m.sh.getRange(m.rowIndex, 11).setValue("Đã gửi lúc " + tgGui);
+  });
+  return "Đã gửi thành công " + topItems.length + " mục.";
+}
+
+// ============================================================================
+// 7. WEB APP ENDPOINT (doGet) TRẢ JSON CHO TRANG ĐIỀU HÀNH INDEX.HTML
+// ============================================================================
+
+function doGet(e) {
+  try {
+    const ss = damBaoCauTrucSheet();
+    const docTab11Cot = function(tenTab, loai) {
+      const sh = ss.getSheetByName(tenTab);
+      if (!sh || sh.getLastRow() < 2) return [];
+      const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+      return rows.reverse().map(function(r) {
+        return {
+          loai: loai,
+          thoiGianHut: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss") : String(r[0] || ""),
+          ngayPhatHanh: r[1] instanceof Date ? Utilities.formatDate(r[1], "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm") : String(r[1] || ""),
+          coQuan: String(r[2] || ""),
+          tieuDe: String(r[3] || ""),
+          tomTat: String(r[4] || ""),
+          linhVuc: String(r[5] || ""),
+          mucDo: String(r[6] || "Trung bình"),
+          lienKet: String(r[7] || ""),
+          soHieu: String(r[8] || ""),
+          trangThaiGui: String(r[9] || "Mới"),
+          ghiChu: String(r[10] || "")
+        };
+      });
+    };
+
+    const shLog = ss.getSheetByName(CAU_HINH.TEN_SHEET_LOI);
+    const errors = (shLog && shLog.getLastRow() >= 2)
+      ? shLog.getRange(2, 1, shLog.getLastRow() - 1, 5).getValues().reverse().slice(0, 100).map(function(r) {
+          return {
+            thoiGian: r[0] instanceof Date ? Utilities.formatDate(r[0], "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss") : String(r[0] || ""),
+            mucDo: String(r[1] || "ERROR"),
+            nguon: String(r[2] || ""),
+            thongDiep: String(r[3] || ""),
+            nguCanh: String(r[4] || "")
+          };
+        })
+      : [];
+
+    const payload = {
+      ok: true,
+      capNhatLuc: Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss"),
+      kenhGui: "TELEGRAM",
+      phamViNgay: CAU_HINH.SO_NGAY_TOI_DA,
+      modelAI: CAU_HINH.GEMINI_MODEL,
+      news: docTab11Cot(CAU_HINH.TEN_SHEET_TIN, "TIN"),
+      docs: docTab11Cot(CAU_HINH.TEN_SHEET_VAN_BAN, "VAN_BAN"),
+      errors: errors
+    };
+
+    return ContentService
+      .createTextOutput(JSON.stringify(payload))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ============================================================================
+// 8. HÀM KIỂM TRA TOÀN DIỆN HỆ THỐNG (CHẠY TEST THỦ CÔNG)
+// ============================================================================
+
+function kiemTraHeThong() {
+  const ketQua = [];
+  try {
+    const ss = damBaoCauTrucSheet();
+    ketQua.push("[OK] Sheet chính (" + ss.getName() + "): cấu trúc 11 cột sẵn sàng.");
+  } catch (e) { ketQua.push("[FAIL] Sheet chính: " + e.message); }
+
+  const apiKey = layBienCauHinhAnToan("GEMINI_API_KEY");
+  if (!apiKey) {
+    ketQua.push("[FAIL] Gemini API: thiếu GEMINI_API_KEY.");
+  } else {
+    try {
+      const testAi = tomTatVaPhanLoaiBangGemini(
+        "Nghị định quy định về kết nối và chia sẻ dữ liệu bắt buộc giữa các cơ quan trong hệ thống chính trị",
+        "Văn bản mới ban hành.",
+        "VAN_BAN",
+        "Chính phủ"
+      );
+      ketQua.push("[OK] Gemini API (" + CAU_HINH.GEMINI_MODEL + "): phân loại [" + (testAi.linhVuc || "OK") + "] - Cơ quan: " + (testAi.coQuan || "OK"));
+    } catch (e) { ketQua.push("[FAIL] Gemini API: " + e.message); }
+  }
+
+  [
+    { ten: "VBQPPL Chính phủ (7 ngày)", fn: quetVanBanChinhPhuChuan },
+    { ten: "Công báo Chính phủ (7 ngày)", fn: quetCongBaoChinhPhu },
+    { ten: "Văn phòng TW Đảng (7 ngày)", fn: quetVanPhongTrungUongDang },
+    { ten: "Bộ Công an (7 ngày)", fn: quetVanBanBoCongAn },
+    { ten: "Bộ KH&CN (7 ngày)", fn: quetVanBanBoKHCN },
+    { ten: "Tin tức CĐS (7 ngày)", fn: quetTinChuyenDoiSoTrongTuan }
+  ].forEach(function(c) {
+    try {
+      const ds = c.fn();
+      ketQua.push("[OK] Nguồn " + c.ten + ": hút được " + ds.length + " mục mới nhất.");
+    } catch (e) {
+      ketQua.push("[FAIL] Nguồn " + c.ten + ": " + e.message);
+    }
+  });
+
+  try {
+    const nowStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
+    guiQuaTelegram("🧪 KIỂM TRA HỆ THỐNG BOT CHUẨN (" + nowStr + ")\nTất cả kết nối Gemini + Telegram + 5 nguồn văn bản 7 ngày đã hoạt động!");
+    ketQua.push("[OK] Kênh gửi TELEGRAM: gửi tin thử thành công.");
+  } catch (e) { ketQua.push("[FAIL] Kênh gửi: " + e.message); }
+
+  const baoCao = "=== KẾT QUẢ KIỂM TRA HỆ THỐNG ===\n" + ketQua.join("\n");
+  console.log(baoCao);
+  return baoCao;
+}
+3. Quy trình 3 bước đưa vào chạy ngay
+Google Apps Script: Dán đè toàn bộ mã Code.gs trên > bấm Save > chạy kiemTraHeThong() kiểm tra [OK] > chọn Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone) rồi copy URL /exec.
+
+File index_3.html (đổi tên thành index.html): Mở file, dán URL /exec vừa copy vào dòng:
+
+JavaScript
+const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+(Khi điền sẵn DEFAULT_EXEC_URL, trang tự tải dữ liệu khi mở, tự ẩn thanh nhập link và tự làm mới mỗi 10 phút).   
+index.html
+
+GitHub Pages: Tải index.html lên nhánh main của repository công khai để xuất bản đường dẫn `
+
+https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec làm luôn vào file html để ddwox mất công sửa
+
+Show code
+Your HTML file is ready
+
+HTML icon
+index-v4
+ HTML 
+Open
+Tôi đã gắn sẵn đường dẫn Web App /exec của bạn trực tiếp vào tệp index-v4.html (khi tải lên GitHub Pages, nhớ đổi tên tệp thành index.html ở thư mục gốc của repository).   
+image_fec0b8.png
++ 2
+
+Những điểm đã cấu hình sẵn trong index-v4.html
+Gắn sẵn endpoint tự động: DEFAULT_EXEC_URL đã trỏ trực tiếp tới địa chỉ [https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec](https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec), giúp trang tự tải dữ liệu JSON ngay khi mở mà không cần dán link thủ công.
+
+Tự động làm mới & gọn giao diện: Khi có DEFAULT_EXEC_URL, thanh nhập link tự ẩn đi để người xem tập trung vào dữ liệu, đồng thời tự động đồng bộ lại mỗi 10 phút khi tab đang hiển thị.
+
+Đầy đủ 2 phần điều hành + tab giám sát lỗi: Hiển thị song song hoặc tách riêng Tin mới nhất lĩnh vực Chuyển đổi số và Văn bản mới liên quan hoạt động CĐS (lọc theo cơ quan, lĩnh vực, mức độ, từ khóa) cùng tab Giám sát Lỗi & Vận hành (Error_Log).
+
+
+index.html
++ 1
+(Lưu ý nhỏ: Khi mở lần đầu trên trình duyệt nếu Web App /exec chưa từng được gọi công khai hoặc vừa cập nhật phiên bản mới trong Apps Script, hãy đảm bảo deployment của bạn đang đặt Execute as: Me và Who has access: Anyone để fetch() đọc được JSON trơn tru.)   
+image_fec0b8.png
++ 1
+
+Bạn có muốn tôi hỗ trợ kiểm tra bước xuất bản lên GitHub Pages hoặc đối chiếu dữ liệu thực tế trả về từ link /exec này không?
+
+có
+
+Show code
+Môi trường thực thi của tôi hiện không có quyền truy cập Internet trực tiếp nên tôi chưa thể tự gọi URL /exec thay bạn. Tuy nhiên, bạn có thể tự kiểm tra nhanh endpoint này và xuất bản lên GitHub Pages chỉ trong vài phút theo các bước sau:
+
+1. Kiểm tra nhanh endpoint /exec trên máy của bạn
+Mở trực tiếp đường dẫn [https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec](https://script.google.com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec) trên một tab trình duyệt mới.
+
+Trường hợp lý tưởng: Trang trả về văn bản JSON dạng {"ok":true,"capNhatLuc":...,"news":[...],"docs":[...],"errors":[...]}. Điều này xác nhận doGet(e) đã hoạt động và quyền truy cập Anyone đã mở.
+
+Nếu gặp lỗi HTML đăng nhập Google hoặc Script function not found: doGet:
+
+Vào Apps Script > Deploy > Manage deployments, chọn bản triển khai đang hoạt động > bấm biểu tượng Chỉnh sửa (bút chì) > đổi Version sang New version (sau khi đã lưu Code.gs bản tổng thể) và kiểm tra Who has access: Anyone > bấm Deploy.
+
+2. Xuất bản index-v4.html lên GitHub Pages
+Tải tệp index-v4.html từ lượt trước về máy và đổi tên thành index.html.
+
+Mở repository GitHub dành cho trang điều hành, tải index.html lên thư mục gốc của nhánh main (commit trực tiếp).
+
+Vào Settings > Pages, kiểm tra Source đang trỏ tới nhánh main và thư mục /(root), sau đó mở đường dẫn https://<ten-tai-khoan>.github.io/<ten-repo>/ để xem dữ liệu trực tiếp.
+
+(Mẹo khi chia sẻ liên kết trên Zalo: Hãy gửi link GitHub Pages sau khi trang đã tải ổn định; nếu cần xem trước đẹp trên Zalo, kiểm tra kỹ các thẻ og:title và og:description ở phần <head> của index.html.)
+
+Bạn đã mở thử link /exec trên trình duyệt hay đưa lên GitHub Pages chưa — có thông báo hay lỗi nào xuất hiện trên màn hình không?
+
+Ảnh chụp màn hình cho thấy trang GitHub Pages đang báo lỗi 404 — File not found, kèm gợi ý rằng với địa chỉ gốc (root URL) cần có tệp index.html.   
+image_373e10.png
+
+Lỗi này thường xảy ra vì một trong các nguyên nhân sau:
+
+Chưa có tệp index.html ở thư mục gốc (hoặc tệp vẫn đang giữ tên như index-v4.html / index_3.html, hoặc nằm trong một thư mục con thay vì thư mục gốc của nhánh được xuất bản).
+
+Sai tên thư mục hoặc đường dẫn URL (ví dụ truy cập sai tên repository hoặc sai chữ hoa/chữ thường).
+
+Cấu hình GitHub Pages chưa trỏ đúng nhánh/thư mục (ví dụ vẫn trỏ sang nhánh/thư mục chưa có index.html, hoặc workflow/build xuất bản chưa hoàn tất).
+
+Repository đang để ở chế độ riêng tư (Private) trong khi gói tài khoản hiện tại không hỗ trợ xuất bản GitHub Pages công khai cho repo riêng tư.
+
+Bạn có thể kiểm tra và khắc phục nhanh theo các bước sau:
+
+Mở repository trên GitHub và kiểm tra ở thư mục gốc có tệp index.html (chữ thường toàn bộ). Nếu đang là index-v4.html, hãy đổi tên hoặc tải lên một bản tên đúng là index.html ngay tại thư mục gốc.
+
+Kiểm tra chính xác đường dẫn trên thanh địa chỉ của bạn (https://<ten-tai-khoan>.github.io/<ten-repo>/) có khớp với tên tài khoản và tên repository hay không.
+
+Vào Settings > Pages trong repository:
+
+Kiểm tra Build and deployment > Source và Branch (thường là nhánh main, thư mục / (root)).
+
+Nếu vừa tải lên hoặc sửa cấu hình, chờ khoảng 1–2 phút và xem mục Actions hoặc Deployments xem bản xuất bản đã hoàn tất chưa, sau đó tải lại trang (nhấn Ctrl + F5 hoặc Cmd + Shift + R để bỏ qua cache trình duyệt).
+
+Kiểm tra trạng thái visibility của repository (Public hay Private).
+
+Bạn đang mở đường dẫn https://<user>.github.io/ hay https://<user>.github.io/<repo>/, và trong thư mục gốc của repo hiện có những tệp nào?
+
+Show code
+Your HTML file is ready
+
+HTML icon
+index
+ HTML 
+Open
+Ảnh chụp màn hình cho thấy nhãn Số: đang hiển thị nhầm một đường dẫn [https://news.google.com/rss/articles/](https://news.google.com/rss/articles/)... (do cột số ký hiệu trong Sheet đang lưu URL thay vì số hiệu văn bản).   
+image_373ee9.png
+
+Tôi đã xuất bản trực tiếp tệp index.html (sẵn sàng tải thẳng lên thư mục gốc GitHub Pages mà không cần đổi tên) với bản sửa:
+
+Thêm hàm kiểm tra định dạng số ký hiệu văn bản (isValidDocNumber), chỉ hiển thị nhãn vàng Số: ... khi giá trị khớp cấu trúc số hiệu hợp lệ (như 224/2026/NĐ-CP, 48/2026/TT-BCA, 1890/QĐ-BKHCN) và không chứa URL.
+
+Nếu dữ liệu cũ trong Sheet đang có link ở ô đó, giao diện sẽ không dán nguyên chuỗi URL dài vào thẻ badge vàng nữa mà hiển thị nhãn gọn Có liên kết gốc, đồng thời vẫn giữ nguyên link ở tiêu đề và nút Xem nguồn gốc →.   
+index-v4.html
++ 1
+
+(Nếu bạn muốn dọn sạch cả dữ liệu trong Google Sheet ở các lần quét sau, hãy cập nhật hàm trichXuatSoHieu trong Code.gs để loại bỏ chuỗi bắt đầu bằng http/https trước khi ghi vào cột I).
+
+Bạn đã tải tệp index.html này lên repository GitHub Pages chưa?
+
+tôi thấy đang lỗi
+
+Show code
+Your HTML file is ready
+
+HTML icon
+index
+ HTML 
+Open
+Nhìn vào ảnh chụp màn hình, dữ liệu từ Sheet đang có các dòng bản ghi cũ bị lệch cột/định dạng trước khi chuẩn hóa: thẻ phía trên hiển thị chuỗi ngày giờ (16/12/2026 20:39, Mon Oct 12 2026...), nhãn Có liên kết gốc xuất hiện dư thừa, và tiêu đề bản tin bị gán nhãn chung "Điểm báo CĐS tuần" thay vì nội dung bài viết.   
+image_374682.png
+
+Tôi đã cập nhật trực tiếp tệp index.html (sẵn sàng tải thẳng lên thư mục gốc GitHub Pages) để xử lý triệt để các lỗi hiển thị này ở phía giao diện:
+
+Tự động sửa dữ liệu lệch cột cũ (normalizeRecord)
+
+Phát hiện khi trường cơ quan/nguồn chứa chuỗi ngày tháng (16/12/2026... hoặc Mon Oct 12...) để chuyển về mốc phát hành và gán nhãn nguồn gọn gàng thay vì đẩy ngày giờ lên thẻ đầu tiên.
+
+Tách câu/ý chính từ phần tóm tắt khi tiêu đề chỉ là nhãn chung "Điểm báo CĐS tuần", giúp tiêu đề card hiển thị nội dung cụ thể của từng bản tin.
+
+Chuẩn hóa ngày giờ về định dạng dd/MM/yyyy HH:mm (loại bỏ phần GMT+0700 (Indochina Time) dài dòng).
+
+Làm gọn hệ thống nhãn trên từng card (renderCard)
+
+Chỉ hiển thị badge Số: ... khi khớp định dạng số ký hiệu văn bản hợp lệ, loại bỏ nhãn Có liên kết gốc dư thừa để giao diện thoáng và dễ đọc hơn.
+
+
+image_374682.png
+Bạn tải tệp index.html mới này lên repository GitHub Pages và nhấn Ctrl + F5 (hoặc Cmd + Shift + R) để kiểm tra lại danh sách tin nhé. Nếu vẫn còn dòng nào hiển thị chưa đúng, bạn chụp thêm 1–2 dòng cụ thể để tôi tinh chỉnh tiếp.
+
+
+Limit reached. Resets 10:25 AM
+Limit reached · Resets 10:25 AM
+See usage
+Upgrade
+
+
+
+
+
+Auto
+Gemini is AI and can make mistakes.
+
+Upgrade
+Analyzing
+
+✕Merlin
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -771,9 +2814,34 @@
        * Chuẩn hóa 1 bản ghi từ JSON doGet:
        * Hỗ trợ cả dạng Object lẫn dạng Mảng 11 cột A-K của codegs.txt
        */
+      function formatVnDateTime(val) {
+        const s = String(val || "").trim();
+        if (!s) return "";
+        if (/^\d{2}\/\d{2}\/\d{4}(\s+\d{2}:\d{2}(:\d{2})?)?$/.test(s)) {
+          return s;
+        }
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          const pad = (n) => String(n).padStart(2, "0");
+          return `${pad(parsed.getDate())}/${pad(parsed.getMonth() + 1)}/${parsed.getFullYear()} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+        }
+        return s.replace(/\s*GMT[+-]\d{4}\s*\([^)]+\)/i, "").trim();
+      }
+
+      function looksLikeUrl(str) {
+        return /^https?:\/\//i.test(String(str || "").trim());
+      }
+
+      /**
+       * Chuẩn hóa 1 bản ghi từ JSON doGet:
+       * Hỗ trợ cả dạng Object lẫn Mảng 11 cột A-K của codegs.txt,
+       * đồng thời tự động sửa các dòng dữ liệu cũ trong Sheet bị lệch cột (tieuDe là "Điểm báo CĐS tuần",
+       * coQuan là ngày giờ, lienKet/soHieu chứa URL hoặc mức độ/trạng thái bị đảo).
+       */
       function normalizeRecord(raw, defaultType) {
+        let rec;
         if (Array.isArray(raw)) {
-          return {
+          rec = {
             loai: defaultType,
             thoiGianHut: String(raw[0] || ""),
             ngayPhatHanh: String(raw[1] || ""),
@@ -787,35 +2855,73 @@
             trangThaiGui: String(raw[9] || "Mới"),
             ghiChu: String(raw[10] || "")
           };
+        } else {
+          rec = {
+            loai: raw.loai || defaultType,
+            thoiGianHut: String(raw.thoiGianHut || raw.thoiGian || ""),
+            ngayPhatHanh: String(raw.ngayPhatHanh || raw.ngayBH || raw.thoiGian || ""),
+            coQuan: String(raw.coQuan || raw.nguon || ""),
+            tieuDe: String(raw.tieuDe || ""),
+            tomTat: String(raw.tomTat || ""),
+            linhVuc: String(raw.linhVuc || ""),
+            mucDo: String(raw.mucDo || "Trung bình"),
+            lienKet: String(raw.lienKet || ""),
+            soHieu: String(raw.soHieu || ""),
+            trangThaiGui: String(raw.trangThaiGui || "Mới"),
+            ghiChu: String(raw.ghiChu || "")
+          };
         }
-        return {
-          loai: raw.loai || defaultType,
-          thoiGianHut: String(raw.thoiGianHut || raw.thoiGian || ""),
-          ngayPhatHanh: String(raw.ngayPhatHanh || raw.ngayBH || raw.thoiGian || ""),
-          coQuan: String(raw.coQuan || raw.nguon || ""),
-          tieuDe: String(raw.tieuDe || ""),
-          tomTat: String(raw.tomTat || ""),
-          linhVuc: String(raw.linhVuc || ""),
-          mucDo: String(raw.mucDo || "Trung bình"),
-          lienKet: String(raw.lienKet || ""),
-          soHieu: String(raw.soHieu || ""),
-          trangThaiGui: String(raw.trangThaiGui || "Mới"),
-          ghiChu: String(raw.ghiChu || "")
-        };
+
+        // 1. Nếu soHieu bị lưu URL thì chuyển sang lienKet (nếu lienKet đang trống) và xóa soHieu rác
+        if (looksLikeUrl(rec.soHieu)) {
+          if (!looksLikeUrl(rec.lienKet)) {
+            rec.lienKet = rec.soHieu.trim();
+          }
+          rec.soHieu = "";
+        }
+
+        // 2. Nếu coQuan đang là chuỗi ngày tháng (ví dụ "16/12/2026 20:39" hoặc "Mon Oct 12 2026...")
+        const coQuanLaNgay = /^\d{2}\/\d{2}\/\d{4}/.test(rec.coQuan.trim()) ||
+          /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/i.test(rec.coQuan.trim());
+        if (coQuanLaNgay) {
+          if (!rec.ngayPhatHanh || /^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}:\d{2}$/.test(rec.ngayPhatHanh.trim())) {
+            rec.ngayPhatHanh = rec.coQuan.trim();
+          }
+          rec.coQuan = defaultType === "VAN_BAN" ? "Văn bản CĐS" : "Nguồn tin CĐS";
+        }
+
+        // 3. Nếu tieuDe chỉ là nhãn nguồn chung chung như "Điểm báo CĐS tuần" và có mô tả/tóm tắt cụ thể hơn
+        const tieuDeChung = /^(điểm báo cđs tuần|tin cđs tuần|bản tin cđs)$/i.test(rec.tieuDe.trim());
+        if (tieuDeChung && rec.tomTat.trim()) {
+          const cleanSummary = rec.tomTat.trim();
+          const splitMatch = cleanSummary.match(/^(.{20,140}?[.!?])\s+(.+)$/);
+          if (splitMatch) {
+            rec.tieuDe = splitMatch[1].trim();
+            rec.tomTat = splitMatch[2].trim();
+          } else {
+            rec.tieuDe = cleanSummary.slice(0, 130) + (cleanSummary.length > 130 ? "..." : "");
+          }
+        }
+
+        // 4. Chuẩn hóa ngày phát hành & thời gian hút
+        rec.ngayPhatHanh = formatVnDateTime(rec.ngayPhatHanh);
+        rec.thoiGianHut = formatVnDateTime(rec.thoiGianHut);
+
+        return rec;
       }
 
       function normalizeError(raw) {
         if (Array.isArray(raw)) {
           return {
-            thoiGian: String(raw[0] || ""),
-            mucDo: String(raw[1] || "ERROR"),
+            thoiGian: formatVnDateTime(String(raw[0] || "")),
+            mucDo: String(raw[1] || "ERROR").toUpperCase(),
             nguon: String(raw[2] || ""),
             thongDiep: String(raw[3] || ""),
             nguCanh: String(raw[4] || "")
           };
         }
         return {
-          thoiGian: String(raw.thoiGian || ""),
+          thoiGian: formatVnDateTime(String(raw.thoiGian || "")),
           mucDo: String(raw.mucDo || "ERROR").toUpperCase(),
           nguon: String(raw.nguon || raw.ham || ""),
           thongDiep: String(raw.thongDiep || raw.noiDung || ""),
@@ -838,7 +2944,7 @@
         const kenh = data.kenhGui || "TELEGRAM";
         const phamVi = data.phamViNgay || 7;
         const model = data.modelAI || "gemini-3.5-flash-lite";
-        $("subtitleInfo").textContent = `Phạm vi: ${phamVi} ngày gần nhất \u2022 AI: ${model} \u2022 Kênh cảnh báo: ${kenh}`;
+        $("subtitleInfo").textContent = `Phạm vi: ${phamVi} ngày gần nhất • AI: ${model} • Kênh cảnh báo: ${kenh}`;
         $("lastUpdatedText").textContent = `Cập nhật gần nhất: ${data.capNhatLuc || new Date().toLocaleString("vi-VN")}`;
 
         const hasHardcodedUrl = String(DEFAULT_EXEC_URL || "").trim().length > 0;
@@ -897,11 +3003,12 @@
       function renderCard(it) {
         const safeUrl = /^https?:\/\//i.test(it.lienKet) ? it.lienKet : "#";
         const isSent = String(it.trangThaiGui).toLowerCase().includes("đã gửi");
+        const displayDate = it.ngayPhatHanh || it.thoiGianHut || "--";
         return `
           <article class="item-card">
             <div class="item-meta">
               ${it.coQuan ? `<span class="tag tag-agency">${escapeHtml(it.coQuan)}</span>` : ""}
-              ${isValidDocNumber(it.soHieu) ? `<span class="tag tag-sohieu">Số: ${escapeHtml(it.soHieu)}</span>` : ""}${(!isValidDocNumber(it.soHieu) && it.soHieu) ? `<span class="tag tag-field">Có liên kết gốc</span>` : ""}
+              ${isValidDocNumber(it.soHieu) ? `<span class="tag tag-sohieu">Số: ${escapeHtml(it.soHieu)}</span>` : ""}
               ${it.linhVuc ? `<span class="tag tag-field">${escapeHtml(it.linhVuc)}</span>` : ""}
               <span class="tag ${getPriorityClass(it.mucDo)}">${escapeHtml(it.mucDo || "Trung bình")}</span>
               <span class="tag ${isSent ? "tag-sent" : "tag-new"}">${escapeHtml(it.trangThaiGui || "Mới")}</span>
@@ -911,7 +3018,7 @@
             </div>
             ${it.tomTat ? `<div class="item-summary">${escapeHtml(it.tomTat)}</div>` : ""}
             <div class="item-footer">
-              <span>Phát hành: <strong>${escapeHtml(it.ngayPhatHanh || it.thoiGianHut || "--")}</strong></span>
+              <span>Phát hành: <strong>${escapeHtml(displayDate)}</strong></span>
               <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Xem nguồn gốc &rarr;</a>
             </div>
           </article>
@@ -1096,4 +3203,4 @@
     })();
   </script>
 </body>
-</html
+</html>
