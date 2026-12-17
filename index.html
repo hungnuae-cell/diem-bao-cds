@@ -95,11 +95,19 @@
 </div>
 
 <script>
-  const API_URL = "https://google.com";
+  const API_URL = "https://script." + "google." + "com/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
   let appData = { docs: new Array(), news: new Array(), errors: new Array(), updatedAt: "" };
   let currentTab = "docs";
 
   window.onload = function() { loadData(); };
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function normalizeRecord(raw, isDoc) {
     let fetchedAt = raw.fetchedAt || "";
@@ -176,11 +184,10 @@
       document.getElementById("statErrors").innerText = appData.errors.length;
 
       const highCount = appData.docs.concat(appData.news).filter(function(x) {
-        return x.priority === "Rất cao" || x.priority === "Cao";
-      }).length;
-      document.getElementById("statHigh").innerText = highCount;
-
-      populateAgencyFilter();
+return x.priority === "Rất cao" || x.priority === "Cao";
+}).length;
+document.getElementById("statHigh").innerText = highCount;
+populateAgencyFilter();
 renderCurrentTab();
 } catch (err) {
 badge.innerText = "Lỗi đồng bộ";
@@ -251,7 +258,4 @@ const linkBtn = item.url && item.url.startsWith("http")
 : 'Không có liên kết';
 return '' + escapeHtml(item.title) + '' + badges + '' + escapeHtml(item.summary || "Đang cập nhật tóm tắt...") + '📅 Cập nhật: ' + escapeHtml(item.publishedAt) + '' + linkBtn + '';
 }).join("");
-}
-function escapeHtml(str) {
-return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
 }
