@@ -1,0 +1,390 @@
+  <script>
+    (function() {
+      const API_HOST = "script." + "google." + "com";
+      const API_PATH = "/macros/s/AKfycbxRXTyF5M8ng2qyPctP7bQuZYB7pr5TPMgechualgcIP3Sldx-Tl1cDzADFhSRkFJ_s/exec";
+      const API_URL = "https://" + API_HOST + API_PATH;
+
+      const PREF_KEY = "cds_portal_prefs_v4";
+      let prefs = {
+        perPage: 5,
+        layout: "both",
+        density: "full",
+        sortBy: "newest",
+        darkMode: false,
+        autoSyncSec: 300
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+        Object.assign(prefs, saved);
+      } catch (e) {}
+
+      function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+      }
+
+      let pDoc = 1, pNews = 1, docs = new Array(), news = new Array(), errs = new Array();
+      let knownTitles = new Set(), isFirstLoad = true, countdown = prefs.autoSyncSec;
+
+      const h = function(tag, cls, txt) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (txt !== undefined) el.textContent = txt;
+        return el;
+      };
+
+      const root = document.getElementById("root");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        setTimeout(function() { toastEl.style.display = "none"; }, 4500);
+      }
+
+      const hdr = h("header"), hc = h("div", "container header-top"), hl = h("div"), ha = h("div", "header-actions");
+      hl.append(
+        h("h1", "", "🏛️ CỔNG ĐIỀU HÀNH VĂN BẢN & ĐIỂM BÁO CHUYỂN ĐỔI SỐ"),
+        h("p", "", "Tùy chỉnh hiển thị linh hoạt & Tự động đồng bộ định kỳ trên trình duyệt")
+      );
+
+      const bSync = h("div", "sync-badge", "Đang kết nối...");
+      const bTimer = h("div", "sync-badge", "");
+      const btnR = h("button", "btn-header", "↻ Đồng bộ ngay");
+      const btnDark = h("button", "btn-header btn-glass", prefs.darkMode ? "☀️ Sáng" : "🌙 Tối");
+      const btnL = h("button", "btn-header btn-glass", "⚙️ Nhật ký (0)");
+      ha.append(bSync, bTimer, btnR, btnDark, btnL);
+      hc.append(hl, ha);
+      hdr.append(hc);
+      root.append(hdr);
+
+      function applyTheme() {
+        if (prefs.darkMode) {
+          document.body.classList.add("dark");
+          btnDark.textContent = "☀️ Sáng";
+        } else {
+          document.body.classList.remove("dark");
+          btnDark.textContent = "🌙 Tối";
+        }
+      }
+      applyTheme();
+
+      btnDark.onclick = function() {
+        prefs.darkMode = !prefs.darkMode;
+        savePrefs();
+        applyTheme();
+      };
+
+      const main = h("div", "container");
+      const st = h("div", "stats-grid");
+      const mkSt = function(label, col) {
+        const d = h("div", "stat-card"), v = h("div", "value", "0");
+        if (col) v.style.color = col;
+        d.append(h("div", "label", label), v);
+        st.append(d);
+        return v;
+      };
+      const vDoc = mkSt("📜 Văn bản quy phạm & Chỉ đạo");
+      const vNews = mkSt("📰 Điểm báo Chuyển đổi số", "var(--emerald)");
+      const vHi = mkSt("🔥 Mức độ Rất cao / Cao", "var(--danger)");
+      const vErr = mkSt("⚙️ Cảnh báo hệ thống", "var(--muted)");
+      main.append(st);
+
+      const tb = h("div", "toolbar");
+      const row1 = h("div", "toolbar-row");
+      const sPr = h("select"), sAg = h("select"), sKw = h("input");
+      new Array(
+        new Array("", "Tất cả mức độ quan trọng"),
+        new Array("Rất cao", "Rất cao"),
+        new Array("Cao", "Cao"),
+        new Array("Trung bình", "Trung bình")
+      ).forEach(function(x) {
+        const o = h("option", "", x[1]); o.value = x[0]; sPr.append(o);
+      });
+      const oAg = h("option", "", "Tất cả cơ quan / nguồn"); oAg.value = ""; sAg.append(oAg);
+      sKw.placeholder = "Tìm nhanh theo số hiệu (171/2026/TT-BTC), cơ quan hoặc từ khóa...";
+      row1.append(sPr, sAg, sKw);
+
+      const row2 = h("div", "toolbar-row");
+      function makeSelect(labelTxt, options, currentVal, onChange) {
+        const wrap = h("label", "custom-label", labelTxt);
+        const sel = h("select");
+        options.forEach(function(opt) {
+          const o = h("option", "", opt[1]);
+          o.value = opt[0];
+          if (String(opt[0]) === String(currentVal)) o.selected = true;
+          sel.append(o);
+        });
+        sel.onchange = function() { onChange(sel.value); };
+        wrap.append(sel);
+        return wrap;
+      }
+
+      const selLayout = makeSelect("Bố cục:", new Array(
+        new Array("both", "Song song 2 cột"),
+        new Array("docs", "Chỉ Văn bản quy phạm"),
+        new Array("news", "Chỉ Điểm báo CĐS")
+      ), prefs.layout, function(val) {
+        prefs.layout = val; savePrefs(); applyLayout();
+      });
+
+      const selDensity = makeSelect("Hiển thị:", new Array(
+        new Array("full", "Đầy đủ tóm tắt"),
+        new Array("compact", "Thu gọn (Chỉ tiêu đề)")
+      ), prefs.density, function(val) {
+        prefs.density = val; savePrefs(); applyLayout();
+      });
+
+      const selPerPage = makeSelect("Số tin/trang:", new Array(
+        new Array(5, "5 tin / trang"),
+        new Array(10, "10 tin / trang"),
+        new Array(15, "15 tin / trang"),
+        new Array(20, "20 tin / trang"),
+        new Array(9999, "Tất cả")
+      ), prefs.perPage, function(val) {
+        prefs.perPage = Number(val); savePrefs(); pDoc = 1; pNews = 1; render();
+      });
+
+      const selSort = makeSelect("Sắp xếp:", new Array(
+        new Array("newest", "Mới nhất trước"),
+        new Array("priority", "Ưu tiên Rất cao -> Thấp"),
+        new Array("agency", "Cơ quan (A - Z)")
+      ), prefs.sortBy, function(val) {
+        prefs.sortBy = val; savePrefs(); pDoc = 1; pNews = 1; render();
+      });
+
+      const selAuto = makeSelect("Tự động đồng bộ:", new Array(
+        new Array(0, "Tắt (Thủ công)"),
+        new Array(60, "Mỗi 1 phút"),
+        new Array(300, "Mỗi 5 phút"),
+        new Array(900, "Mỗi 15 phút"),
+        new Array(1800, "Mỗi 30 phút")
+      ), prefs.autoSyncSec, function(val) {
+        prefs.autoSyncSec = Number(val);
+        countdown = prefs.autoSyncSec;
+        savePrefs();
+        updateTimerBadge();
+      });
+
+      row2.append(selLayout, selDensity, selPerPage, selSort, selAuto);
+      tb.append(row1, row2);
+      main.append(tb);
+
+      const lp = h("div", "log-panel"), lh = h("div"), ll = h("div", "cards-list");
+      lh.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px";
+      const btnC = h("button", "btn-header", "✕ Đóng");
+      btnC.style.border = "1px solid var(--border)";
+      lh.append(h("strong", "", "⚙️ Nhật ký hệ thống"), btnC);
+      lp.append(lh, ll);
+      main.append(lp);
+
+      const cols = h("div", "dual-columns");
+      const mkCol = function(t, cls) {
+        const p = h("div", "col-panel"), tr = h("div", "col-title " + cls), c = h("span", "col-count", "0"), l = h("div", "cards-list"), pg = h("div");
+        tr.append(h("span", "", t), c);
+        p.append(tr, l, pg);
+        cols.append(p);
+        return { p: p, c: c, l: l, pg: pg };
+      };
+      const cDoc = mkCol("📜 VĂN BẢN QUY PHẠM & CHỈ ĐẠO", "col-title-docs");
+      const cNews = mkCol("📰 ĐIỂM BÁO CHUYỂN ĐỔI SỐ", "col-title-news");
+      main.append(cols);
+      root.append(main);
+
+      function applyLayout() {
+        cDoc.p.style.display = (prefs.layout === "both" || prefs.layout === "docs") ? "block" : "none";
+        cNews.p.style.display = (prefs.layout === "both" || prefs.layout === "news") ? "block" : "none";
+        if (prefs.layout === "both") cols.classList.remove("single-col");
+        else cols.classList.add("single-col");
+
+        if (prefs.density === "compact") cols.classList.add("compact-mode");
+        else cols.classList.remove("compact-mode");
+      }
+      applyLayout();
+
+      btnL.onclick = function() { lp.style.display = lp.style.display === "block" ? "none" : "block"; };
+      btnC.onclick = function() { lp.style.display = "none"; };
+      btnR.onclick = function() { countdown = prefs.autoSyncSec; load(false); };
+      const reset = function() { pDoc = 1; pNews = 1; render(); };
+      sPr.onchange = reset; sAg.onchange = reset; sKw.oninput = reset;
+
+      function getCode(t) {
+        const mk = new Array("/NĐ-CP", "-NĐ-CP", "/QĐ-TTg", "-QĐ-TTg", "/CT-TTg", "-CT-TTg", "/CĐ-TTg", "-CĐ-TTg", "/TB-VPCP", "-TB-VPCP", "/NQ-CP", "-NQ-CP", "/TT-", "-TT-", "/QĐ-", "-QĐ-", "/KH-", "-KH-", "/VBHN-", "-VBHN-", "/NQ/TW", "/CT/TW", "/KL/TW", "/QĐ/TW", "/QH");
+        const words = String(t || "").split(" ");
+        for (let i = 0; i < words.length; i++) {
+          const k = words[i].replace(/^[,;():"“”]+|[,;():"“”]+$/g, "");
+          if (k.length >= 5 && k[0] >= "0" && k[0] <= "9") {
+            const up = k.toUpperCase();
+            for (let j = 0; j < mk.length; j++) {
+              if (up.indexOf(mk[j]) !== -1) return k;
+            }
+          }
+        }
+        return "";
+      }
+
+      function norm(r) {
+        let fa = r.fetchedAt || "", pa = r.publishedAt || "", ag = r.agency || "", ti = r.title || "", su = r.summary || "", fi = r.field || "", pr = r.priority || "Cao", ur = r.url || "", dn = r.docNumber || "";
+        if (String(pr).startsWith("http")) {
+          ur = pr; pr = fi || "Cao"; fi = su || "Chuyển đổi số"; su = ti; ti = ag; ag = pa; pa = fa;
+          dn = r.url && !String(r.url).startsWith("http") ? r.url : "";
+        }
+        const cd = getCode(ti) || getCode(dn);
+        const lo = ti.trim().toLowerCase();
+        const prefixes = new Array("nghị định", "quyết định", "thông tư", "nghị quyết", "chỉ thị", "luật", "công điện", "văn bản hợp nhất");
+        const isDoc = Boolean(cd) || prefixes.some(function(x) { return lo.startsWith(x); });
+        if (!ag || ag === "Khác" || ag === "Chính phủ") {
+          if (ti.indexOf("TT-BTC") !== -1) ag = "Bộ Tài chính";
+else if (ti.indexOf("TT-BCA") !== -1) ag = "Bộ Công an";
+else if (ti.indexOf("TT-BKHCN") !== -1 || ti.indexOf("TT-BTTTT") !== -1) ag = "Bộ Khoa học và Công nghệ";
+else if (ti.indexOf("NĐ-CP") !== -1 || ti.indexOf("QĐ-TTg") !== -1 || ti.indexOf("CĐ-TTg") !== -1) ag = "Chính phủ / Thủ tướng Chính phủ";
+else if (!ag || ag === "Khác") ag = isDoc ? "Cổng TTĐT Chính phủ" : "Điểm báo CĐS";
+}
+return { isDoc: isDoc, pa: pa || fa, ag: ag, ti: ti, su: su, fi: fi, pr: pr, ur: ur, cd: cd };
+}
+function sortItems(arr) {
+const copy = arr.slice();
+if (prefs.sortBy === "priority") {
+const rank = { "Rất cao": 1, "Cao": 2, "Trung bình": 3, "Thấp": 4 };
+copy.sort(function(a, b) { return (rank[a.pr] || 5) - (rank[b.pr] || 5); });
+} else if (prefs.sortBy === "agency") {
+copy.sort(function(a, b) { return a.ag.localeCompare(b.ag, "vi"); });
+}
+return copy;
+}
+function drawPg(box, tot, cur, cb, target) {
+box.innerHTML = "";
+const per = prefs.perPage;
+if (tot <= per) return;
+const tp = Math.ceil(tot / per), bar = h("div", "pagination-bar"), ctrl = h("div", "page-controls");
+bar.append(h("div", "page-info", "Hiển thị " + ((cur - 1) * per + 1) + "–" + Math.min(cur * per, tot) + " / " + tot + " mục"));
+const go = function(n) { cb(n); target.scrollIntoView({ behavior: "smooth", block: "start" }); };
+const prev = h("button", "page-btn", "« Trước"); prev.disabled = cur === 1; prev.onclick = function() { go(cur - 1); }; ctrl.append(prev);
+for (let i = 1; i <= tp; i++) {
+if (i === 1 || i === tp || Math.abs(i - cur) <= 1) {
+const b = h("button", "page-btn" + (i === cur ? " active" : ""), String(i));
+b.onclick = function() { go(i); };
+ctrl.append(b);
+} else if (ctrl.lastChild.textContent !== "...") {
+ctrl.append(h("span", "", "..."));
+}
+}
+const next = h("button", "page-btn", "Sau »"); next.disabled = cur === tp; next.onclick = function() { go(cur + 1); }; ctrl.append(next);
+bar.append(ctrl);
+box.append(bar);
+}
+function drawList(box, arr, cur, empty) {
+box.innerHTML = "";
+if (!arr.length) { box.append(h("div", "empty-state", empty)); return; }
+const per = prefs.perPage;
+arr.slice((cur - 1) * per, cur * per).forEach(function(x) {
+const c = h("div", "doc-card"), bg = h("div", "badges"), ft = h("div", "card-footer");
+c.append(h("div", "card-header", x.ti));
+bg.append(h("span", "badge " + (x.pr === "Rất cao" ? "badge-high" : x.pr === "Thấp" ? "badge-low" : "badge-med"), x.pr || "Cao"));
+if (x.ag) bg.append(h("span", "badge badge-agency", "🏛️ " + x.ag));
+if (x.cd) bg.append(h("span", "badge badge-code", "📑 Số: " + x.cd));
+if (x.fi) bg.append(h("span", "badge badge-field", x.fi));
+c.append(bg, h("div", "card-summary", x.su || "Đang cập nhật tóm tắt..."));
+ft.append(h("span", "", "📅 " + x.pa));
+if (x.ur && x.ur.startsWith("http")) {
+const a = h("a", "", "Xem nguồn gốc →"); a.href = x.ur; a.target = "_blank"; ft.append(a);
+}
+c.append(ft);
+box.append(c);
+});
+}
+function render() {
+const kw = sKw.value.trim().toLowerCase(), ag = sAg.value, pr = sPr.value, per = prefs.perPage;
+const fn = function(x) {
+return (!ag || x.ag === ag) && (!pr || x.pr === pr) && (!kw || (x.ti + " " + x.su + " " + x.cd + " " + x.ag).toLowerCase().indexOf(kw) !== -1);
+};
+const fd = sortItems(docs.filter(fn)), fnw = sortItems(news.filter(fn));
+pDoc = Math.min(pDoc, Math.max(1, Math.ceil(fd.length / per)));
+pNews = Math.min(pNews, Math.max(1, Math.ceil(fnw.length / per)));
+cDoc.c.textContent = fd.length;
+cNews.c.textContent = fnw.length;
+drawList(cDoc.l, fd, pDoc, "Không có văn bản nào khớp bộ lọc.");
+drawPg(cDoc.pg, fd.length, pDoc, function(n) { pDoc = n; render(); }, cDoc.p);
+drawList(cNews.l, fnw, pNews, "Không có tin tức nào khớp bộ lọc.");
+drawPg(cNews.pg, fnw.length, pNews, function(n) { pNews = n; render(); }, cNews.p);
+}
+function updateTimerBadge() {
+if (prefs.autoSyncSec <= 0) {
+bTimer.style.display = "none";
+return;
+}
+bTimer.style.display = "inline-block";
+const m = Math.floor(countdown / 60);
+const s = countdown % 60;
+bTimer.textContent = "⏱️ Tự động sau: " + m + ":" + (s < 10 ? "0" + s : s);
+}
+setInterval(function() {
+if (prefs.autoSyncSec <= 0 || document.hidden) return;
+countdown--;
+if (countdown <= 0) {
+countdown = prefs.autoSyncSec;
+load(true);
+}
+updateTimerBadge();
+}, 1000);
+document.addEventListener("visibilitychange", function() {
+if (!document.hidden && prefs.autoSyncSec > 0 && countdown <= 5) {
+countdown = prefs.autoSyncSec;
+load(true);
+}
+});
+async function load(isAuto) {
+bSync.textContent = isAuto ? "⏳ Tự động đồng bộ..." : "⏳ Đang đồng bộ...";
+try {
+const r = await fetch(API_URL, { redirect: "follow" });
+if (!r.ok) throw new Error("HTTP " + r.status);
+const j = await r.json();
+if (!j.ok) throw new Error(j.error || "Lỗi API");
+const seen = new Set();
+let newItemsCount = 0;
+docs = new Array();
+news = new Array();
+(j.docs || new Array()).concat(j.news || new Array()).forEach(function(raw) {
+const it = norm(raw), k = it.ti.trim().toLowerCase();
+if (!k || seen.has(k)) return;
+seen.add(k);
+if (!isFirstLoad && !knownTitles.has(k)) newItemsCount++;
+knownTitles.add(k);
+if (it.isDoc) docs.push(it);
+else news.push(it);
+});
+if (!isFirstLoad && newItemsCount > 0) {
+showToast("🔔 Đã cập nhật thêm " + newItemsCount + " văn bản / tin tức mới!");
+}
+isFirstLoad = false;
+errs = j.errors || new Array();
+bSync.textContent = "Cập nhật: " + (j.updatedAt || "");
+vDoc.textContent = docs.length;
+vNews.textContent = news.length;
+vErr.textContent = errs.length;
+btnL.textContent = "⚙️ Nhật ký (" + errs.length + ")";
+vHi.textContent = docs.concat(news).filter(function(x) { return x.pr === "Rất cao" || x.pr === "Cao"; }).length;
+const curAg = sAg.value;
+const ags = Array.from(new Set(docs.concat(news).map(function(x) { return x.ag; }).filter(Boolean)));
+sAg.innerHTML = "";
+const oAll = h("option", "", "Tất cả cơ quan / nguồn (" + ags.length + ")"); oAll.value = ""; sAg.append(oAll);
+ags.forEach(function(a) {
+const o = h("option", "", a); o.value = a;
+if (a === curAg) o.selected = true;
+sAg.append(o);
+});
+ll.innerHTML = "";
+errs.forEach(function(e) {
+ll.append(h("div", "doc-card", "[" + e.level + "] " + e.time + " — " + e.source + ": " + e.message));
+});
+render();
+updateTimerBadge();
+} catch (e) {
+bSync.textContent = "Lỗi đồng bộ";
+if (!isAuto) {
+drawList(cDoc.l, new Array(), 1, "❌ Lỗi: " + e.message);
+drawList(cNews.l, new Array(), 1, "❌ Lỗi: " + e.message);
+}
+}
+}
+load(false);
+})();
