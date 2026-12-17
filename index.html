@@ -51,7 +51,7 @@
     .empty-state { text-align: center; padding: 30px 16px; background: #fff; border-radius: 8px; color: var(--muted); border: 1px dashed #d1d5db; font-size: 13.5px; }
     .log-panel { display: none; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 40px; }
 
-    /* CSS Phân trang */
+    /* Phân trang */
     .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
     .page-info { font-size: 12.5px; color: var(--muted); font-weight: 500; }
     .page-controls { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
@@ -163,9 +163,15 @@ newsCurrentPage = 1;
 renderBoard();
 }
 function extractRealDocCode(text) {
-const regex = new RegExp("\b\d{1,4}(?:\/\d{4})?\/\-\b", "i");
+const suffixes = [
+"NĐ-CP", "QĐ-TTg", "CT-TTg", "CĐ-TTg", "TB-VPCP", "NQ-CP",
+"TT-[A-ZĐ]{2,10}", "QĐ-[A-ZĐ]{2,10}", "KH-[A-ZĐ]{2,10}", "VBHN-[A-ZĐ]{2,10}",
+"NQ/TW", "CT/TW", "KL/TW", "QĐ/TW", "QH\d{2}"
+];
+const pattern = "\b\d{1,4}(?:\/\d{4})?[\/\-](" + suffixes.join("|") + ")\b";
+const regex = new RegExp(pattern, "i");
 const m = String(text || "").match(regex);
-return m ? m.at(0) : "";
+return m ? m[0] : "";
 }
 function classifyAndNormalize(raw) {
 let fetchedAt = raw.fetchedAt || "";
@@ -187,8 +193,10 @@ agency = publishedAt;
 publishedAt = fetchedAt;
 docNumber = raw.url && !String(raw.url).startsWith("http") ? raw.url : "";
 }
+const docPrefixes = ["nghị định", "quyết định", "thông tư", "nghị quyết", "chỉ thị", "luật", "công điện", "văn bản hợp nhất"];
+const prefixRegex = new RegExp("^(" + docPrefixes.join("|") + ")\s+(?:số\s+)?\d+", "i");
 const realCode = extractRealDocCode(title) || extractRealDocCode(docNumber);
-const isRealDoc = Boolean(realCode) || new RegExp("^(?:nghị định|quyết định|thông tư|nghị quyết|chỉ thị|luật|công điện|văn bản hợp nhất)\s+(?:số\s+)?\d+", "i").test(title.trim());
+const isRealDoc = Boolean(realCode) || prefixRegex.test(title.trim());
 if (!agency || agency === "Khác") {
 if (title.indexOf("TT-BTC") !== -1) agency = "Bộ Tài chính";
 else if (title.indexOf("TT-BCA") !== -1) agency = "Bộ Công an";
